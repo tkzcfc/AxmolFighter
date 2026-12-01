@@ -180,7 +180,7 @@ powershell -File AxmolFighter-Tools/config_converter/run_config_converter.ps1 --
 
 联网战斗采用「服务器权威 lockstep + 客户端回滚」，取代旧的 30Hz 全量 `world_dump` 快照模型：
 
-- battle 服以 30 Hz 墙钟固定 tick 推进共享的 mugen `sim::World`（`frame_ms`≈33），收集各槽位输入、确认后广播每帧输入（`BattleFramesPush`）。
+- battle 服以 30 Hz 墙钟固定 tick 推进共享的 mugen `sim::World`，收集各槽位输入、确认后广播每帧输入（`BattleFramesPush`）。广播与房间墙钟调度的整数毫秒间隔 `kBattleFrameMs` 由 `sim::kLogicDtMs.toInt()` 得到（当前 33 ms），保留现有截断节奏；sim 内部仍使用完整定点帧时长。
 - 客户端本地预测推进；收到服务器确认后按帧对账，确认与预测不一致时回滚到最早不一致帧并重推（`sim/rollback/RollbackSession`，见「战斗核心」）。
 - **自适应输入领先量**：客户端在「估计服务器帧 + 输入领先量」处预测并提交输入。估计服务器帧由 `BattleFramesPush` 到达时刻校时得出，天然落后真实帧约一个单向时延 d，输入再花 d 才到服务器，所以输入到达时约领先服务器「领先量 − 2d」帧，领先量至少要覆盖一个 RTT 加抖动，否则输入会在目标帧被 tick 之后才到达（迟到）。固定 4 帧领先量只能容忍约 66 ms 单向时延，因此领先量改为闭环自适应，由 `BattleStartPush.input_delay_frames`（当前 4，`kInputDelayFrames`）给出初值。
   - **服务器反馈**（`BattleFramesPush`，按接收方槽位个性化）：`input_slack_min/frame/samples` = 自上次推送以来该槽位首次到达的输入帧里最小的「到达富余帧数」（输入帧号 − 到达时已 tick 帧 − 1，负数为迟到）及对应帧号；`late_inputs` = 该槽位累计迟到帧数；`echo_client_time_ms` = 回显该槽位最近一条 `BattleInputPush.client_time_ms`（只回显一次），客户端用它测 RTT（含至多一个服务器 tick 的持有时间，略偏大）。`LockstepAuthority` 用每槽位已收帧号集合（回溯 `kReceivedWindowFrames`=64 帧）区分冗余重发与首次到达。
