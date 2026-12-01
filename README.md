@@ -70,6 +70,8 @@ AxmolFighter/
 
 `RoomDirectorSystem` 推进 PVE 房间状态机（清场、Clear/Defense/Survive、波次、复活、KO 慢放）与 PVP 决斗（按 `WorldSetup::pvp` 分支，不按房间类型猜测：禁用复活，出生位置不读房间 `actorPos*`，而按阵营分左右两队；玩家阵营不得为中立 1，`bootstrapBattle` 会拒绝中立玩家；一方被清空判 KO，超时按剩余生命比例判定）。复活和返回城镇通过 `FrameInput.systemCommands`；房间提示与胜负只发出表现事件。限时与出生生命倍率来自 `WorldSetup::pvpTimeLimit`（默认 100 秒）与 `pvpHpScale`。
 
+命中与 DOT 共用 `combat::rules::standardHurt`：英雄用物攻与等级伤害表，召唤物递归取最终主人的标准伤害，其它角色用基础伤害与十级分段伤害表；召唤物没有有效最终主人时标准伤害为零。命中公式的攻防倍率、暴击与增伤仍读取直接攻击者的属性。
+
 ## 配置流水线
 
 1. 源表在参照工程 `heiyue/src/imports/table`。
