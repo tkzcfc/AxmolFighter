@@ -25,6 +25,22 @@ The Axmol engine is not in the repo. It needs `AX_ROOT` and the `axmol` CLI from
 - Don't add defensive null checks. Results after ensureXxx are never null; `ECSManager::tryGet<T>()` (or `MG_GET_COMPONENT`) can return null.
 - C++ `class` non-public data members use the `m_` prefix; `struct` fields use bare `camelCase` names without `m_`. Restrict `struct` to public data aggregates (ECS components/singletons/events/views, config/IO records, value types, with at most lightweight helpers); types encapsulating private state, invariants, or resource lifecycles must be `class`. Rust uses `snake_case` / `CamelCase`.
 
+## Coding constraints (readability first)
+1. Config ids, runtime indices, enum codes and bitsets use distinct types. Sparse enums have no `Count` member.
+2. Never infer relations from decimal digits, string length or prefixes.
+3. No special cases keyed on content ids (buff/item/role numbers). Put the rule in config fields instead. A `switch` over a rule-kind enum has no `default` (rely on `-Wswitch`).
+4. Bit flags are `1u << n` (use `MG_ENUM_FLAGS`), with named combinations and a comment on every member.
+5. Validate input at boundaries (converter, server, room setup). Never silently fall back to a default.
+6. Query functions have no side effects.
+7. Each rule has exactly one entry point (HP change, buff admission, cast commit). UI reads facts and never recomputes rules.
+8. Every input or timer that affects the sim is in the snapshot and the hash.
+9. The config converter parses command/DSL strings. The sim never parses strings.
+10. Behavior-preserving refactors and behavior fixes go in separate commits. Behavior-preserving ones must give byte-identical scenario summaries. Behavior fixes explain each summary diff.
+11. Comments explain meaning and reasons, not what the code does.
+12. Enforce the parts that can be checked mechanically in `AxmolFighter-Client/TestsHeadless/check_rules.ps1`.
+
+Refactor roadmap and decisions: `Reference/重构总计划.md`.
+
 ## Porting from heiyue
 - Before porting, read the `Reference/heiyue-*.md` docs first, then only the specific `.lua` files they cite (`path:line`). **Don't bulk-scan `heiyue/src`.** Lua sources are UTF-8.
 - Only systems that are actually loaded are authoritative: `SkillPool`, `SkillBase`, `AttackRole`, AEBT for roles and behaviac for AI.
