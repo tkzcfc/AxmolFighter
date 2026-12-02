@@ -397,6 +397,8 @@ game 服装配：启动时用 mlua 读取 Lua 源表 `hotbar_slot`/`profession`/
 
 ## 构建入口
 
+英雄基础属性导入时，将显式职业分段的系数行展开为 1..150 级的精确属性行（上限来源：`heiyue/src/imports/table/other_level_limit.lua:9`）。公式为分段起始值加百级系数线性插值，各属性向下取整；运行期只查 `attributeProfileId + level`。更改系数后运行表导入的 `--kinds attribute`，再运行配置打包脚本。转换器校验每个英雄分段的全部等级行；游戏服拒绝超范围等级，战斗服继续独立校验属性行。没有房间等级档位的矿类零级角色，直接读取分段起始行并乘角色属性倍率，不执行正等级的怪物插值。来源与边界说明见 `Reference/P4-attribute-levels.md`。
+
 | 目标 | 入口 |
 |------|------|
 | 客户端 | `AxmolFighter-Client/CMakeLists.txt` |
