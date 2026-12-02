@@ -87,6 +87,8 @@ AxmolFighter/
 表现层显示节点复用与伤害飘字（`WorldPresenter`）：`AvatarPresenter` 按实体句柄逐帧比对外观身份（实体组 + 配置行 id + 是否绑定动作文件），回滚恢复快照后同一句柄指向另一个实体时回收并重建显示节点（同时丢弃该句柄的宠物与换装覆盖）。无时装的 Avatar / 无动作文件的 Spine 节点摘下后按外观键进入复用池（每键上限 8、合计上限 64，复位颜色/缩放后重放动作），`loadMap` 与表现层析构时清空；时装角色实例私有，不入池。P-7：`render/` 与 `ui/` 只读 `sim/view/{WorldView,HudView,DebugView}` 与 `sim/present/PresentationEvent.h`，不 include 组件头。`PresentationEvent` 的 `HurtNumber` 载荷携带 `critical`、`hasContact`、`contact`（命中接触点，屏幕平面），不进入追踪输出。伤害飘字用位图字体 `Content/mugen/font/hurt_{normal,hero,crit,word}.fnt`（共用图集 `hurt_number.png`，由参考战斗文字图集转出：玩家方伤害 / 敌方打玩家 / 暴击 / 未命中·闪避文字），`ax::Label::createWithBMFont` 按字体池化，按 50ms 步进播放 20 步（放大回落 → 停留 → 上升淡出），最多同时 64 条。新增 `Content` 资源后需重新 configure（`cmake -S AxmolFighter-Client -B AxmolFighter-Client/build`）才会进入 Xcode 产物。
 
 
+特效预建与材质：转换器保留 `effect.preloadCount` 到 `EffectDef`（参与配置 schema hash），本地与联网战斗在加载地图后通过 `collectBattleEffectIds(setup)` 收集装配和房间怪物可达的特效，并按外观键预建节点；同键汇总可达配置的预建数，配置容量优先于普通 8/64 回收上限。`WorldView` 复用快照字符串，`AvatarPresenter` 用实体状态标记存活。`RoleIntensity` 通过独享材质 uniform 传入真实倍率；`Ghost` 每 0.12s 捕获一次插值姿态并在 0.5s 内淡出，`SuperArmorBorder` 使用离屏轮廓的一像素描边、0.09s 起始缩放和 0.3s 金红闪烁。自定义 shader 位于 `Client/Source/shaders`，由 Axmol 自动编译。联网面板额外统计 snapshot 克隆次数及平均/最大耗时；`RollbackSession` 仅提供非序列化探针，墙钟和计时结果留在 `NetBattleMode`，耗时包含在已有 sim/net 统计内。
+
 连击与评价由 `ComboMeterComponent` 提供：命中时累加连击数并结算评价经验，超时（`kComboTimeMs` 2000ms）清零，并按评价等级每帧衰减。评价经验按 `kComboStageExp` 阈值（200/500/1000/1700/2500）映射为评价等级，封顶 2500；击杀与眩晕各额外增加 `kComboKillExp`/`kComboStunExp`（50），首领（roleType 4）按 `kComboBossExpRate`（3）倍率结算，击杀奖励按目标去重。评价等级供 Buff/能力条件读取；连击规则按评价等级写入 `ComboExpScale` 倍率。
 
 `core/ecs` 是数据 ECS，不含 `core/bt` 与 `core/ecs/System.h`。`Entity` 是低 20 位 index、高 12 位 generation 的句柄，0 无效。`ECSManager<ComponentTuple, SingletonTuple>` 按登记顺序固定类型 id，以 sparse/dense 数组保存可拷贝的反射组件，tuple 保存单例。生产登记表在 `sim/Components.h` / `sim/Singletons.h`；核心不依赖测试头文件。系统是 `void runXxx(World&)` 自由函数。
@@ -397,7 +399,7 @@ game 服装配：启动时用 mlua 读取 Lua 源表 `hotbar_slot`/`profession`/
 
 ## 构建入口
 
-英雄基础属性导入时，将显式职业分段的系数行展开为 1..150 级的精确属性行（上限来源：`heiyue/src/imports/table/other_level_limit.lua:9`）。公式为分段起始值加百级系数线性插值，各属性向下取整；运行期只查 `attributeProfileId + level`。更改系数后运行表导入的 `--kinds attribute`，再运行配置打包脚本。转换器校验每个英雄分段的全部等级行；游戏服拒绝超范围等级，战斗服继续独立校验属性行。没有房间等级档位的矿类零级角色，直接读取分段起始行并乘角色属性倍率，不执行正等级的怪物插值。来源与边界说明见 `Reference/P4-attribute-levels.md`。
+英雄基础属性导入时，将显式职业分段的系数行展开为 1..150 级的精确属性行（上限来源：`heiyue/src/imports/table/other_level_limit.lua:9`）。公式为分段起始值加百级系数线性插值，各属性向下取整；运行期只按 `(profileId, level)` 联合键（`KeyByProfileAndLevel`）查询，不从行 `id` 解码曲线或等级。更改系数后运行表导入的 `--kinds attribute`，再运行配置打包脚本。转换器校验每个英雄分段的全部等级行；游戏服拒绝超范围等级，战斗服继续独立校验属性行。没有房间等级档位的矿类零级角色，直接读取分段起始行并乘角色属性倍率，不执行正等级的怪物插值。来源与边界说明见 `Reference/P4-attribute-levels.md`。
 
 | 目标 | 入口 |
 |------|------|
