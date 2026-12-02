@@ -99,11 +99,14 @@ powershell -File AxmolFighter-Tools/config_converter/run_config_converter.ps1 --
 | battle | 1 | C++20 |
 | town | 2 | Rust |
 
-- 客户端只连 gateway；后端启动后向 gateway 注册，gateway 按 `msg_id` 范围路由。
+- 客户端只连 gateway；后端启动后向 gateway 注册，gateway 按 `msg_id` 范围路由。默认客户端监听 `0.0.0.0:17000`，内部监听 `127.0.0.1:17100`（`game/gateway/gateway.toml`）。
 - msg_id 范围：game 1–19999，battle 20000–29999，town 30000–39999；game↔battle 内部 60000–60999，game↔town 内部 61000–61999。
 - 帧头：客户端 `len:u32 + cmd:u8 + msg_id:u16 + serial:i32`（11 字节）；后端多一个 `session_id:u32`（15 字节）；大端。
 - serial：0 = push；请求 `-request_id`；响应 `request_id`；后端回包取负。
 - 服务间转发外层是 `PB::Gateway::ForwardToServerReq`（cmd=GatewayControl），payload 为完整后端帧。
+- **服务断连语义**：game 自身与 gateway 断开后由 `backend-framework/src/gateway_client.rs` 重连；清除账号/战斗/城镇会话绑定、待定决斗、选角缓存与场景切换锁，但保留 `active_battles` 和 `player_battles`，接受迟到的结果并支持玩家重新登录后回到进行中战斗。game 正式关闭时才清空全部运行时记录。battle / town 自身与 gateway 断开则退出，由外部 watchdog 重启；game 实例下线不会让它们退出。
+
+账号表 `accounts.password_hash` 直接定义为 `VARCHAR(255) NOT NULL`，注册时保存带随机盐的 Argon2 密码哈希，登录时验证哈希；不保存明文密码。开发数据库由使用者清空后重建，不提供旧密码数据迁移。
 
 ## Protobuf
 
@@ -150,6 +153,7 @@ powershell -File AxmolFighter-Tools/config_converter/run_config_converter.ps1 --
 4. **外观变化**：game 服换装/切宠物后发 `TownUpdateAppearanceReq` → town 广播 `ScenePlayerAppearancePush`。
 5. **AOI**：可配置半径；开启时进入/离开半径触发 enter/leave 推送，广播仅达半径内玩家；默认 `aoi_radius=0`（整个场景可见）。
 6. **离开**：客户端进入本地副本/决斗时发 `LeaveSceneReq`（1308）→ game 转发 `TownLeaveSceneReq`（61002）→ town 把玩家移出场景并向同场景广播 `ScenePlayerLeavePush`；返回城镇时重新 `EnterSceneReq`。
+7. **game 下线**：town 记录每次进入请求的来源 game 实例；该实例 `ServerOfflinePush` 时仅移除它所管理的玩家，向 AOI 邻居广播离开并回收空场景，其他 game 实例的玩家继续留在 town。同场景重新进入也会更新所属 game 实例。town 自身 gateway 断连仍退出。
 
 ### 客户端模型（`Source/ui/town/TownSync` + `TownScreen`）
 
@@ -160,6 +164,8 @@ powershell -File AxmolFighter-Tools/config_converter/run_config_converter.ps1 --
 - **外观/宠物**：远端玩家按 `TownAppearance`（`class_id → roleId`、`base_skins → baseFashion`、`fashions → equipFashion`、`armament_id → 武器挂件 spine`、`pet_id → 宠物`）在进入与 `ScenePlayerAppearancePush` 时应用；本地玩家宠物来自 `PetLocalState.activeId`（响应 `PetFollowChanged`）。表现层按实体维护宠物（`AvatarPresenter` 实体 → `PetFollower` 映射），离开时清理。
 
 ### 配置（`game/town/town.toml`，`[sync]`）
+
+`[tables] dir` 为必填配置，指向 Lua 源表目录；相对路径按 `town.toml` 所在目录解析（仓库配置为 `../../../AxmolFighter-Config/table`）。town 启动时加载 `town.lua`，合法的城镇地图 id 以该表为准。
 
 | 键 | 默认 | 说明 |
 |---|---|---|
@@ -175,7 +181,9 @@ powershell -File AxmolFighter-Tools/config_converter/run_config_converter.ps1 --
 - 不用 C++ coroutine / concurrencpp；异步结果统一回调。
 - 周期逻辑用 yasio timer/scheduler，不在 `run()` 里写 while/sleep 主循环。
 - 日志用 spdlog（控制台 + `logs/battle_server.log` 滚动），文本英文。
-- 框架层 `src/framework/`：`BackendCodec`（帧编解码）、`GatewayClient`（连接注册重连）、`RpcManager`（pending/超时）、`BackendSession`（session 与 delegate）。业务通过 `BackendDelegate` / `SessionDelegate` 接入。
+- 框架层 `src/framework/`：`BackendCodec`（帧编解码）、`BackendClient`（连接 gateway、注册、负载上报、收发与 delegate 分发）、`RpcManager`（pending/超时）、`Logger`（spdlog 初始化）、`Protocol.h`（service_id / cmd 常量）。业务通过 `BackendDelegate` 接入。
+- **自身断连不重连**：battle 自身与 gateway 断开时进程直接退出（退出码 1），由外部守护进程（watchdog）重启；`run-battle.ps1` 只做一次构建并启动，不负责重启。game 下线（`ServerOfflinePush` service_id 0）时房间继续运行。
+- **结果暂存**：在线 game 实例集合来自 gateway 注册回复的服务快照与后续 `ServerOnlinePush` / `ServerOfflinePush`。没有在线 game 时，`BattleResultReq` 进入进程内 FIFO（上限 1024 条，满时记录英文告警并丢弃最旧结果）；game 上线时按序发送到任一在线 game，发送失败保留队首，下一次上线或结果发送时重试。该缓存不跨 battle 进程重启保存。
 - 流程：game →(RPC)→ battle `BattleCreateReq/Resp`；客户端 `BattleInputPush` 等消息经 gateway 路由到绑定 battle 实例，细节见下「战斗同步模型」。
 
 ## 战斗同步模型（battle）
@@ -220,7 +228,7 @@ powershell -File AxmolFighter-Tools/config_converter/run_config_converter.ps1 --
      RTT ≤ 250（单向 100 ms）D 恒为 0，行为与此前完全一致。平滑负责把瞬移变成滑行（back100 −35%~−70%、跳变归零），D 负责缩短回退距离（avg −15%~−25%）；本地英雄在 Auto 下仍满足「稳态 0 次本地错误预测、不被拉回」（movement 套件）。
 - 预测规则：远端槽位（及本地槽位无本地输入的帧）预测空输入。`ControlManagerCore` 只在方向 / 按键变化时发令（`CTR_RUN` 仅在方向变化时发出，持续按住不重复），空输入在模拟里等价于「保持当前动作」，因此持续移动几乎不会错预测；只有边缘事件（对端点击攻击、改变方向）才错预测并触发回滚，每次回滚重推约「输入领先量 + 单向时延」帧（领先量自适应，20/60 ms 实测 5–8 帧，连点普攻约 2 次回滚/秒）。不要改成「重复最近一次非空输入」，那会把单次攻击事件重复触发。`RollbackStats` 把错误预测拆成 `localMispredictions`（本地输入被服务器改写，网络正常时应为 0）与 `remoteMispredictions`（对端边缘输入，预期内），`RollbackSession` 会丢弃已落出回滚窗口的输入历史并忽略窗口外的迟到确认。
 - 联网调试面板（`NetBattleMode::renderDebugPanel`）最顶部是醒目的 `延迟(RTT): XX ms  抖动: XX ms` 与输入领先量行（`BattleDebugPanel::renderNetLatency`，<100 ms 绿 / <200 ms 黄 / 其后红），`Battle Debug` 窗口在联网模式下同样显示该行（`IBattleMode::netInfo`）；面板还带「模拟延迟」调试滑条（上行 / 下行额外延迟与抖动，默认 0，只在 `NetBattleMode` 内延迟收发战斗消息，同方向保持顺序，用于本机复现高延迟，面板 RTT 会包含它），并统计回滚改写本地 / 对端英雄位置的次数与距离，另有「本地输入延迟」模式（自动 / 固定 / 关闭）与固定帧数滑条，面板与 `Battle Debug` 的网络行都显示当前 D（帧 / ms）与模式。其余显示当前输入领先量（帧 / ms）、测得 RTT 与抖动、服务器累计迟到输入数与最近一次富余帧数，以及最近一秒的回滚 / 重推 / 追帧 / 停顿计数，以及 sim（本地预测推进）、net（确认输入 + 回滚重推 + 对账）、present（表现层）三段的平均 / 最大耗时，另记整场最坏值；一秒窗口内最长渲染帧超过 60 ms 时输出一条限频的英文卡顿日志，无逐帧日志。
-- 每 30 帧双方各自计算帧哈希对账（`BattleFrameHash`）；不一致时客户端发 `BattleResyncReq`，battle 下发 `BattleSnapshotPush`（世界快照 + 快照后确认帧）复位。
+- 每 30 帧双方各自计算帧哈希对账（`BattleFrameHash`）；不一致时客户端发 `BattleResyncReq`，battle 下发 `BattleSnapshotPush`（当前帧世界快照）复位。
 - 传输暂走 TCP，经 gateway 按 msg_id 范围路由到 service_id 1 的 battle 实例。
 
 客户端联网决斗由 `AxmolFighter-Client/Source/ui/battle/NetBattleMode` 承载：进入后发 `BattleReadyReq`，收到 `BattleStartPush` 解码 `WorldSetup` 并交给 `sim/rollback/RollbackSession` 引导世界，按「估计服务器帧 + 自适应输入领先量」本地预测；`BattleInputPush` 回带冗余输入、客户端哈希与发送时间戳，`BattleFramesPush` 确认输入、携带输入到达反馈并做哈希对账，不一致发 `BattleResyncReq`、收到 `BattleSnapshotPush` 复位。时钟同步与哈希/冗余/重同步决策集中在无引擎依赖的 `mugen::sim::net::NetBattleSync`，由 `TestsHeadless/sim_tests/NetBattleSyncTest.cpp` 做无头回环测试。`RollbackSession::tick` 在服务器确认帧领先当前帧（客户端启动阻塞或卡顿后追帧）时仍继续推进，不做无符号减法；`AxmolFighter-Server/battle/tests/net_duel_sync_test.cpp` 用真实 `BattleRoom` + 两个 `NetBattleSync` 客户端、虚拟墙钟、时延与时钟域偏移做端到端回归。表现层外观：镜头跟随实体（本地玩家）使用本机会话时装；对端玩家使用 game 服在创建战斗时下发的外观（`BattlePlayerSpec.appearance` → `BattlePlayerInfo.appearance`，即 `TownAppearance`），`NetBattleMode` 在引导世界后用 `WorldPresenter::setEntityAppearance` / `setEntityPet` 覆盖对端槽位实体。`TownAppearance → FashionAppearance` 的转换集中在 `ui/progress/SessionFashionAppearance` 的 `fashionAppearanceFromTown`，由 `TownSync` 与 `NetBattleMode` 共用。外观只用于表现，不进入 `WorldSetup` / 模拟 / 哈希。
@@ -234,13 +242,14 @@ powershell -File AxmolFighter-Tools/config_converter/run_config_converter.ps1 --
 | 20012 | C→battle | `BattleInputPush` | 本地预测输入帧（mugen `PlayerInput`）+ 客户端帧哈希 |
 | 20013 | battle→C | `BattleFramesPush` | 广播已确认帧输入（mugen `FrameInput`）+ 服务器帧哈希 |
 | 20014 | C→battle | `BattleResyncReq` | 按帧号请求快照重同步 |
-| 20015 | battle→C | `BattleSnapshotPush` | 世界快照（帧号 + `server_time_ms`）+ 快照后确认帧；重同步与断线重连共用 |
+| 20015 | battle→C | `BattleSnapshotPush` | 当前帧世界快照（帧号 + `server_time_ms`）；重同步与断线重连共用 |
 | 20016 | battle→C | `BattleEndPush` | 战斗结束结果（胜者阵营/原因/玩家结果） |
 | 20017 | C→battle | `BattleLeaveReq` | 投降（仅玩家显式点击投降发送；关闭客户端 / 断线 / 切屏不发） |
 | 1411 | game→C | `DuelStartPush` | 决斗成立（`battle_id`/`room_id`/对手信息/`class_ids`：全部参战者职业 id，按槽位升序，供客户端预加载技能特效），客户端切换到联网战斗界面并发 `BattleReadyReq` |
 | 60000/60001 | game↔battle | `BattleCreateReq/Resp` | 创建战斗（房间/种子/pvp/玩家描述） |
 | 60002 | battle→game | `BattleResultReq` | 战斗结果上报（单向推送，game 据此清理绑定与玩家战斗记录） |
 | 60003/60004 | game↔battle | `BattleRejoinReq/Resp` | 断线重连：game 把玩家的新 session 改绑到进行中战斗的槽位（RPC；Resp.code 0 成功 / 1 战斗不存在 / 2 已结束 / 3 玩家不在其中） |
+| 60005/60006 | game↔battle | `BattleCancelReq/Resp` | 创建后的编排失败时撤销等待就绪的房间（RPC；code 0 成功 / 1 房间不存在 / 2 已运行或结束 / 3 请求解析失败 / 4 来源不是 game） |
 | 1205 | game→C | `SelectCharacterResp.rejoin`（`BattleRejoinInfo{battle_id, room_id, class_ids}`） | 账号有进行中的战斗时下发，客户端不进城镇而直接进入战斗界面 |
 
 关键类型在 `game_types.proto`（PB.Types）：`BattlePlayerSpec`（`session_id`/`player_id`/`character_id`/`name`/`class_id`/`slot`/`camp`/`level`/`appearance`/`profession_id`(10)/`hotbar`(11)；`appearance` 由 game 服用 `town_appearance_from_character` 从角色构造，与城镇外观同一份）、`SkillSlotInfo`（`slot` 是 `HotbarSlotId`，即 `hotbar_slot` 表 id；`leaf_id` 是 `skill_leaf` id，0 为空）、`BattlePlayerResult`（`player_id`/`slot`/`camp`/`win`）。
@@ -251,7 +260,7 @@ game 服装配：启动时用 mlua 读取 Lua 源表 `hotbar_slot`/`profession`/
 
 1. **决斗接受**：被邀请方 `DuelRespondReq(accept=1)` → game 生成 `battle_id`/`random_seed`，按双方选中角色构造 `BattlePlayerSpec`（挑战者槽位 0/阵营 2=`EntityCamp::Our`，目标槽位 1/阵营 8=`EntityCamp::Enemy`；双方必须分属互相敌对的阵营位，中立阵营的特效无法命中，世界引导会拒绝）。
 2. **创建**：game →(RPC)→ battle `BattleCreateReq`（房间 30002、pvp=true）→ `BattleCreateResp(battle_instance_id)`。
-3. **绑定**：game 请求 gateway 将双方 session 绑定到 battle 实例（service_id 1）。
+3. **绑定**：game 请求 gateway 将双方 session 绑定到 battle 实例（service_id 1），然后让双方离开城镇。创建成功后的任一步失败时，先向创建房间的同一 battle 实例发送 `BattleCancelReq`，再解绑已绑定的 session 并撤销本地战斗记录；房间不存在视为已清理，撤销失败记日志但仍继续回滚。
 4. **开始**：game 向双方下发 `DuelStartPush`（battle_id + 房间 id + 对手信息），客户端切换到联网战斗界面。
 5. **准备**：客户端发 `BattleReadyReq`；全部就绪后 battle 向各就绪槽位发 `BattleStartPush`（WorldSetup/帧参数/玩家列表+外观）。
 6. **帧循环**：客户端 `BattleInputPush` 预测输入 ↔ battle `BattleFramesPush` 确认帧，按帧哈希对账，不一致走 `BattleResyncReq`/`BattleSnapshotPush`。
@@ -259,18 +268,18 @@ game 服装配：启动时用 mlua 读取 Lua 源表 `hotbar_slot`/`profession`/
 
 ### 战斗服房间状态机（battle）
 
-`BattleRoom` 由 `BattleCreateReq` 构造：读房间/关卡配置解析 `mapKey` 与 stage/copy（与客户端 `LocalBattleMode` 同一路径），按 `BattlePlayerSpec` 构造 `WorldSetup`（`class_id → type_conversions::toRoleConfigId` 映射 roleId、槽位/阵营/等级、`isAi=false`、`profession_id → professionId`，`hotbar` 按 `hotbar_slot` 表顺序展开为 `hotbarLeafIds`），每个玩家先过 `mugen::loadout::validate`：栏位 id 越界/重复或装配非法时记录错误（含出错栏位）并拒绝建房，不回退默认装配。之后交给 `LockstepAuthority` 引导权威世界。房间状态：
+`BattleRoom` 由 `BattleCreateReq` 构造：读房间/关卡配置解析 `mapKey` 与 stage/copy（与客户端 `LocalBattleMode` 同一路径），按 `BattlePlayerSpec` 构造 `WorldSetup`（`class_id → type_conversions::toRoleConfigId` 映射 roleId、槽位/阵营/等级、`isAi=false`、`profession_id → professionId`，`hotbar` 按 `hotbar_slot` 表顺序展开为 `hotbarLeafIds`），每个玩家先过 `mugen::loadout::validate`：栏位 id 越界/重复或装配非法时记录错误（含出错栏位）并拒绝建房，不回退默认装配。`BattleRoom::create` 是建房校验边界，在此之前还拒绝：玩家列表为空、槽位不是 `[0, 人数)` 的排列（越界或重复）、`session_id` / `player_id` 重复、阵营不是单个非中立阵营位（2/4/8/16）、PVP 时只有一方阵营有人。之后交给 `LockstepAuthority` 引导权威世界，引导失败（`bootstrapped()==false`）同样拒绝。`BattleRoomManager::createRoom` 另外拒绝：`battle_id` 为 0 或已存在（不复用已有房间）、房间数达 `max_battles`、会话数将超过 `max_sessions`、某会话已在其他战斗中。`BattleCreateResp.code`：0 成功；1 请求解析失败；2 `battle_id` 为 0；3 `battle_id` 已存在；4 房间数满；5 会话数满；6 会话已在其他战斗中；7 创建参数非法。`BattleReadyReq` / `BattleLeaveReq` / `BattleResyncReq` / `BattleInputPush` 的 `battle_id` 与会话所在房间不符时忽略。房间状态：
 
 | 状态 | 行为 |
 |---|---|
-| `WaitingReady` | 等待各槽位 `BattleReadyReq`；全部就绪即进入 `Running`；超时（20s）时若无人就绪则 `Abort`，否则按已有就绪者照常开始（缺席槽位输入按空处理，其客户端稍后发 `BattleReadyReq` 时补发开始参数 + 快照） |
-| `Running` | 以 30 Hz 墙钟累加器推进目标帧（`target = elapsed / 33ms`，落后时每 tick 最多追赶 5 帧）；每个 tick 把新确认帧与新增服务器哈希打包成一次 `BattleFramesPush` 发给每个已同步且在线的会话（断线或尚未收到开始参数的槽位不发）；保留约 300 帧的已确认帧历史环供重同步 |
-| `Ended` | 权威世界 `outcome()` 产出结果或主动终结（投降/断线/中止）后广播 `BattleEndPush` 并单向上报 game `BattleResultReq`，宽限 3s 后销毁 |
+| `WaitingReady` | 等待各槽位 `BattleReadyReq`；仅此状态接受 game 的 `BattleCancelReq`，直接移除房间与会话路由，不发送 `BattleResultReq`。全部就绪即进入 `Running`；超时（20s）时若无人就绪则 `Abort`，否则按已有就绪者照常开始（缺席槽位输入按空处理，其客户端稍后发 `BattleReadyReq` 时补发开始参数 + 快照） |
+| `Running` | 以 30 Hz 墙钟累加器推进目标帧（`target = elapsed / 33ms`，落后时每 tick 最多追赶 5 帧）；每个 tick 把新确认帧与新增服务器哈希打包成一次 `BattleFramesPush` 发给每个已同步且在线的会话（断线或尚未收到开始参数的槽位不发）；不保留已确认帧历史，重同步只发当前帧快照 |
+| `Ended` | 权威世界 `outcome()` 产出结果或主动终结（投降/断线/中止）后广播 `BattleEndPush` 并单向上报 game `BattleResultReq`，宽限 3s 后销毁。产出结果的那一帧即最后一帧：本 tick 先把含该帧的 `BattleFramesPush` 发出，再发 `BattleEndPush`，`end_frame` 等于最后广播的帧 |
 
 关键机制：
 
-- **哈希对账**：客户端在 `BattleInputPush` 里回带 `client_hashes`，battle 与 `LockstepAuthority::hashAt` 比对，不一致仅记 warn（客户端自行发 `BattleResyncReq`）。
-- **重同步**：`BattleResyncReq` → `BattleSnapshotPush{frame=当前帧, world=serializeWorld, frames_after=空}`（快照即当前状态，之后尚无确认帧）。
+- **哈希对账**：客户端在 `BattleInputPush` 里回带 `client_hashes`，battle 每条消息最多比对 `kMaxClientHashesPerPush`(4) 条，只查 `LockstepAuthority::recordedHashAt`（已记录的间隔哈希，不为客户端请求现算世界哈希）。权威侧只保留最近 `kHashHistoryFrames`(900) 帧的哈希。不一致仅记 warn，按槽位限频（`kHashMismatchLogIntervalFrames`=300 帧一条，期间的不一致计数随下一条告警输出）；客户端自行发 `BattleResyncReq`。
+- **重同步**：`BattleResyncReq`（`battle_id` 须匹配）→ `BattleSnapshotPush{frame=当前帧, world=serializeWorld, server_time_ms}`；快照即当前状态。同一槽位 `kResyncCooldownFrames`(30) 帧内的重复请求忽略。
 - **断线**：gateway `SessionOfflinePush` 只标记槽位离线，**不结束战斗**；`BattleLeaveReq` 才判负 `Surrender`。详见下「断线重连」。
 
 ### 断线重连
@@ -283,7 +292,7 @@ game 服装配：启动时用 mlua 读取 Lua 源表 `hotbar_slot`/`profession`/
 - 重连宽限 `reconnect_grace_seconds`（`battle.toml` 的 `[server]`，默认 60）。宽限耗尽仍未回来才判负 `Disconnect`，对手获胜。重连成功清零计时。
 - 对手不收专门通知；断线者角色停下即可见。战斗在断线期间结束（KO/超时/对手投降/宽限耗尽）时，game 已按 `BattleResultReq` 清掉玩家记录，再次登录正常进城镇。
 
-**game 服**：`GameShared.player_battles`（`player_id → ActivePlayerBattle{battle_id, battle_instance_id, room_id, character_id, class_ids}`）独立于 session：`start_duel_battle` 成功后写入；`BattleResultReq` / battle 实例下线时清除；session 断开（`clear_session_runtime_state`）**不清**。`handle_select_character` 里 `resolve_select_character`：账号有进行中的战斗则强制选回参战角色并执行重连，否则按请求选角：
+**game 服**：`GameShared.player_battles`（`player_id → ActivePlayerBattle{battle_id, battle_instance_id, room_id, character_id, class_ids}`）独立于 session：`start_duel_battle` 成功后写入；`BattleResultReq` / battle 实例下线时清除；客户端 session 断开或 game 自身 gateway 断连时**不清**，`active_battles` 同样保留。结果接受后删除 `battle_id` 记录去重；即使玩家没有在线 session，也会清除对应玩家战斗记录。`handle_select_character` 里 `resolve_select_character`：账号有进行中的战斗则强制选回参战角色并执行重连，否则按请求选角：
 
 1. gateway `BindServiceReq` 把新 session 绑到该 battle 实例；
 2. RPC `BattleRejoinReq{battle_id, player_id, session_id}`（60003）通知 battle 改绑槽位；失败则回滚绑定。code≠0（战斗不存在 / 已结束 / 玩家不在其中）视为记录过期，丢弃后按普通选角进城镇；gateway/battle 暂不可用则本次进城镇、记录保留；
