@@ -59,3 +59,10 @@ Refactor roadmap and decisions: `Reference/重构总计划.md`.
 | `heiyue-AI与行为树.md` | AEBT nodes, ROLE tree branches, leaf actions, behaviac AI |
 
 The old `server-*.md` docs were removed; server design is summarised in `README.md` and `AxmolFighter-Server/AGENTS.md`.
+
+## Cloned Dependency Source
+
+Read-only dependency source repositories are available under
+`.slim/clonedeps/repos/` for inspection. Do not edit these clones.
+
+- `.slim/clonedeps/repos/cocos2d__cocos2d-x/` - `cocos2d/cocos2d-x` at `cocos2d-x-3.14.1` (`f4246cb72a5e02f80f20af7ab6de373f62f07ad9`); the `cocos/editor-support/spine` subtree is the official baseline for the local reference runtime audit.

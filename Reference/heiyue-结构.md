@@ -69,6 +69,8 @@
 | `ui` | 2017 | 界面：`XViewManager`、`XViewFactory`、`ViewFightManager`（战斗数据采集）、`widget/Gamepad.lua`（虚拟摇杆和技能按钮）、`view/*` |
 | `util` | 50 | `engine/`、`game/`（包括 `LanguageManager`、`InfoBar`）、`shader/`、`tool/` |
 
+技能名与说明的实际文本分别在 `src/imports/table/text_name.lua` / `text_content.lua` 的 `zhcn` 字段（如 `text_name.lua:13290`、`text_content.lua:7214`），由 `skill_leaf` 的 `nameId` / `descId` 引用，属于独立键空间；`LanguageManager` 主要切换语言搜索路径。AxmolFighter 的独立导出入口为 `AxmolFighter-Tools/config_converter/script/ui/export_skill_text.lua`，仅生成当前叶子所需的 `AxmolFighter-Client/Content/UI/skill_text.json`。
+
 ### 2.1 src/module
 
 | 子目录 | 内容 |

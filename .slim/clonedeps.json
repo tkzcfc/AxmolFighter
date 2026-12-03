@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-03T06:10:24.585497+00:00",
+  "dependencies": [
+    {
+      "name": "cocos2d-x Spine integration",
+      "resolvedVersion": "cocos2d-x-3.14.1",
+      "repoUrl": "https://github.com/cocos2d/cocos2d-x.git",
+      "ref": "cocos2d-x-3.14.1",
+      "commit": "f4246cb72a5e02f80f20af7ab6de373f62f07ad9",
+      "path": ".slim/clonedeps/repos/cocos2d__cocos2d-x",
+      "packagePath": "cocos/editor-support/spine",
+      "reason": "Pinned official baseline for auditing the local reference game's Spine runtime and Cocos rendering integration."
+    }
+  ]
+}
