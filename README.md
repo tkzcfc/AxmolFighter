@@ -147,6 +147,8 @@ Ghost 捕获只含主身体及已嫁接槽，不含独立挂件；位置用插�
 powershell -File AxmolFighter-Tools/config_converter/run_config_converter.ps1 --skip-configure
 ```
 
+运行时配置有两个消费面：game/town 启动时通过 mlua 直接读取各自需要的 Lua 源表；客户端和 battle 读取打包后的 `config.bin` 并校验 `schemaHash`。修改源表后必须运行转换器重新打包，按项目规则重编客户端与 battle，并重启 game/town 以重新加载 Lua。只更新其中一侧会造成装配/养成判断不一致；当前阶段有意不增加运行时 schema 握手。
+
 工具还提供 `scaffold <ConfigDir> <kind>`、`verify <ContentDir>` 与 `selftest` 子命令。`pack-avatar <ContentDir>` 扫描 `mugen/` 下的 `.box` / `.motion`，以 `/mugen/...` 为 key 写入 `Content/mugen/config/avatar.bin`；文件头为 `MGAV + version + schemaHash`，运行时 schema 不匹配会记录错误并拒绝加载。`spine-box` 和 `spine-box-list` 是 C++ Spine 碰撞框导出子命令。
 
 NPC 界面数据由 `AxmolFighter-Tools/config_converter/script/ui/export_skill_text.lua --axmol <仓库根>` 独立导出：`--npc-output <文件>` 写入 `AxmolFighter-Client/Content/UI/npc_text.json`（VFS `/UI/npc_text.json`），包含 `names`（NPC id → `text_name` 名称）、`speech`（`sayText` 引用的 `text_content`）和 `chat`（`chatText` 引用的 `text_content`，每项是独立对话候选）。`--npc-function-output <文件>` 写入 `AxmolFighter-Client/Content/UI/npc_functions.json`（VFS `/UI/npc_functions.json`），按源功能码导出 `functions{code: {name, openLevel, subsystems}}`；来源为 `other_openfunction` 的名称、`open_lv` 与 `subsystem`。两份 JSON 由客户端 `NpcInteractionData` 校验并消费，不加入 `config.bin`，不改变其 schema。
@@ -164,7 +166,7 @@ Buff 的 `CoolingSlots` / `CoolingSlotTable` 按正在冷却的基础装配栏�
 
 ## 网络与服务架构
 
-服务端为 Rust 微服务 + C++ 战斗服：
+服务端为 Rust 微服务 + C++ 战斗服。当前拓扑固定为 **1 gateway + 1 game + 1 town + N battle 进程**；battle 通过增加进程扩容，不在单进程内引入线程池。当前不支持多个 game 或 town 同时承载业务。
 
 | 服务 | service_id | 语言 |
 |------|-----------:|------|
@@ -172,12 +174,14 @@ Buff 的 `CoolingSlots` / `CoolingSlotTable` 按正在冷却的基础装配栏�
 | battle | 1 | C++20 |
 | town | 2 | Rust |
 
-- 客户端只连 gateway；后端启动后向 gateway 注册，gateway 按 `msg_id` 范围路由。默认客户端监听 `0.0.0.0:17000`，内部监听 `127.0.0.1:17100`（`game/gateway/gateway.toml`）。能连上 17100 并不等于可注册：`ServerRegReq.auth_token` 必须与 gateway / 各服务配置中的共享密钥一致（常量时间比较，失败断开）。
+- 客户端只连 gateway；后端启动后向 gateway 注册，gateway 按 `msg_id` 范围路由。默认客户端监听 `0.0.0.0:17000`，内部监听 `127.0.0.1:17100`（`game/gateway/gateway.toml`）。能连上 17100 并不等于可注册：`ServerRegReq.auth_token` 必须与 gateway / 各服务配置中的共享密钥一致（常量时间比较，失败断开）。非空 `AXMOL_INTERNAL_AUTH_TOKEN` 可覆盖 TOML；显式设置为空或最终 token 为空会在启动时报错。仓库中的 `axmol-dev-internal-token` 和数据库凭据仅用于本地开发，不是部署密钥。
+- Gateway 的客户端或内部监听在 bind/accept 失败时进程非零退出；正常信号退出为成功，不再出现监听失败后空转。
 - msg_id 范围：game 1–19999，battle 20000–29999，town 30000–39999；game↔battle 内部 60000–60999，game↔town 内部 61000–61999。
 - 帧头：客户端 `len:u32 + cmd:u8 + msg_id:u16 + serial:i32`（11 字节）；后端多一个 `session_id:u32`（15 字节）；大端。
 - serial：0 = push；请求 `-request_id`；响应 `request_id`；后端回包取负。
 - 服务间转发外层是 `PB::Gateway::ForwardToServerReq`（cmd=GatewayControl），payload 为完整后端帧。
-- **服务断连语义**：game 自身与 gateway 断开后由 `backend-framework/src/gateway_client.rs` 重连；清除账号/战斗/城镇会话绑定、待定决斗、选角缓存与场景切换锁，但保留 `active_battles` 和 `player_battles`，接受迟到的结果并支持玩家重新登录后回到进行中战斗。game 正式关闭时才清空全部运行时记录。battle / town 自身与 gateway 断开则退出，由外部 watchdog 重启；game 实例下线不会让它们退出。
+- **服务断连语义**：game 自身与 gateway 断开后由 `backend-framework/src/gateway_client.rs` 重连；清除账号/战斗/城镇会话绑定、待定决斗、选角缓存与场景切换锁，但保留 `active_battles` 和 `player_battles`，接受迟到的结果并支持玩家重新登录后回到进行中战斗；game 进程重启会丢失这些进行中索引。town 断开 gateway 后清空全部场景、玩家、AOI、会话和 enter 状态，重连并重新注册同一实例，不恢复旧玩家或 session，玩家须经 game 重新进入。battle 断开 gateway 仍以退出码 1 退出，由 `watch-battle.ps1` 重启；game 实例下线不会停止战斗房间。
+- **故障假设**：gateway 是单点。账号和角色存档由 Postgres 持久化；进行中对局的重建索引、battle 进程内结果队列（最多 1024、溢出丢最老、无 ACK）都可因进程重启丢失。
 
 账号表最初为 `accounts.password VARCHAR(128)`。迁移 `20261217000009_accounts_password_hash.sql` 删除已有明文账号（无法转哈希）后把列改名为 `password_hash VARCHAR(255)`。注册保存带随机盐的 Argon2id（v19，m=19456，t=2，p=1）哈希；登录验证哈希，账号不存在与密码错误返回同一错误。开发库随 game 服启动自动迁移，不必手动重建。
 
@@ -268,7 +272,7 @@ Buff 的 `CoolingSlots` / `CoolingSlotTable` 按正在冷却的基础装配栏�
 - 周期逻辑用 yasio timer/scheduler，不在 `run()` 里写 while/sleep 主循环。
 - 日志用 spdlog（控制台 + `logs/battle_server.log` 滚动），文本英文。
 - 框架层 `src/framework/`：`BackendCodec`（帧编解码）、`BackendClient`（连接 gateway、注册、负载上报、收发与 delegate 分发）、`RpcManager`（pending/超时）、`Logger`（spdlog 初始化）、`Protocol.h`（service_id / cmd 常量）。业务通过 `BackendDelegate` 接入。
-- **自身断连不重连**：battle 自身与 gateway 断开时进程直接退出（退出码 1），由外部守护进程（watchdog）重启；`run-battle.ps1` 只做一次构建并启动，不负责重启。game 下线（`ServerOfflinePush` service_id 0）时房间继续运行。
+- **自身断连不重连**：battle 自身与 gateway 断开时进程直接退出（退出码 1）；`run-battle.ps1` 只做一次构建并启动，`watch-battle.ps1` 构建一次并仅重启非零退出的 battle。game 下线（`ServerOfflinePush` service_id 0）时房间继续运行。
 - **结果暂存**：在线 game 实例集合来自 gateway 注册回复的服务快照与后续 `ServerOnlinePush` / `ServerOfflinePush`。没有在线 game 时，`BattleResultReq` 进入进程内 FIFO（上限 1024 条，满时记录英文告警并丢弃最旧结果）；game 上线时按序发送到任一在线 game，发送失败保留队首，下一次上线或结果发送时重试。该缓存不跨 battle 进程重启保存。
 - 流程：game →(RPC)→ battle `BattleCreateReq/Resp`；客户端 `BattleInputPush` 等消息经 gateway 路由到绑定 battle 实例，细节见下「战斗同步模型」。
 
