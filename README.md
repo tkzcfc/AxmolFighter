@@ -213,6 +213,7 @@ Buff 的 `CoolingSlots` / `CoolingSlotTable` 按正在冷却的基础装配栏�
   - 内部协议：`game_battle.proto`（PB.BattleInternal）/ `game_town.proto`（PB.TownInternal）
   - 纯类型统一放 `game_types.proto`（PB.Types）
 - 生成：`AxmolFighter-Tools/protoc/run_proto_gen.ps1`。客户端协议输出到 `AxmolFighter-Client/Source/net/`，服务器内部协议输出到 `AxmolFighter-Server/battle/src/protocol/`（当前 `game_town.proto` 在忽略列表）。
+- 组队协议使用 game 1320–1343 与 push 1420–1425：支持命名队伍、revision/inDungeon、稳定有序 slot、opaque invitation_id/request_id、浏览/查看/同城无队伍玩家、邀请接受/拒绝、主动申请与队长审批/拒绝、队长转让、主动离队及队长副本入口。game 维护最多 4 人的易失权威队伍状态与 30 秒请求；离开城镇、客户端断线、town 实例下线或 gateway 断线会立即移除队员并向在线队员推送新状态。
 - 角色剧情已加入独立的已看记录协议：`CharacterInfo.story_seen=18` 使用 `int64` 故事 id；`StoryCompleteReq/Resp` 使用 1512/1513。game 服迁移 `20261209000020_character_story_seen.sql` 以角色外键级联保存正数故事 id，完成请求在事务提交后更新缓存；客户端生成代码必须由同一脚本刷新。
 - 转职使用 `ProfessionChangeReq/Resp`（1508/1509），响应返回实际职业和完整技能栏。`CharacterInfo.profession_id` 随角色列表、选角和重新登录恢复；`SkillSlotsSyncReq.profession_id` 声明保存请求所属的职业，服务端拒绝旧职业面板的迟到保存。转职与技能栏保存均受角色迁移锁和战斗状态约束。
 - 免费技能升级使用 `SkillUpgradeReq/Resp`（1510/1511）。请求字段 `leaf_id=1 / profession_id=2 / expected_level=3`；响应字段 `code=1 / message=2 / leaf_id=3 / level=4 / profession_id=5 / character_id:int64=6`，等级与角色/职业均以服务端确认为准。`PB.Types.SkillLevelInfo{leaf_id=1, level=2}` 经 `CharacterInfo.skill_levels=17` 随创角、角色列表和选角恢复；只用 skill_leaf 条目 id，不用 skillId。错误码：2 未选角色/无所有权、3 未知叶子、4 非当前职业链已学技能、5 达到上限、6 角色等级不足、7 期望等级过期、8 职业不匹配、401 登录会话无效、405 战斗中、409 切换中、-1 内部错误；0 成功，message 为英文。
@@ -227,6 +228,21 @@ Buff 的 `CoolingSlots` / `CoolingSlotTable` 按正在冷却的基础装配栏�
 
 | msg_id | 方向 | 消息 | 说明 |
 |---|---:|---|---|
+| 1320/1321 | C↔game | `PartyCreateReq/Resp` | 创建队伍并返回队伍快照 |
+| 1322/1323 | C↔game | `PartyInviteReq/Resp` | 邀请同场景在线玩家 |
+| 1324/1325 | C↔game | `PartyRespondReq/Resp` | 接受/拒绝邀请；接受必须回显 party_id |
+| 1326/1327 | C↔game | `PartyLeaveReq/Resp` | 主动离队 |
+| 1330/1331 | C↔game | `PartyBrowseReq/Resp` | 浏览当前 game 实例的队伍 |
+| 1332/1333 | C↔game | `PartyInspectReq/Resp` | 查看队伍名、队长、revision、inDungeon 与有序成员 |
+| 1334/1335 | C↔game | `PartyNearbyReq/Resp` | 当前 town 场景内在线且未入队玩家 |
+| 1336/1337 | C↔game | `PartyJoinReq/Resp` | 申请加入队伍 |
+| 1338/1339 | C↔game | `PartyJoinRespondReq/Resp` | 队长审批/拒绝入队申请 |
+| 1340/1341 | C↔game | `PartyTransferCaptainReq/Resp` | 队长转让 |
+| 1342/1343 | C↔game | `PartyEnterDungeonReq/Resp` | 队长发起全队副本进入；失败回滚 |
+| 1420/1421 | game→C | `PartyInvitePush/PartyStatePush` | 邀请通知 / 成员与队长状态 |
+| 1422 | game→C | `PartyJoinRequestPush` | 队长收到入队申请 |
+| 1423/1424 | game→C | `PartyDungeonStartPush/PartyDungeonReturnPush` | 副本开始与结果后返回城镇通知 |
+| 1425 | game→C | `PartyActionResultPush` | 经有效邀请/入队申请编号关联的接受或拒绝结果 |
 | 30000 | C→town | `TownMoveReport` | 本地预测移动上报（≤10 Hz，起停/朝向变化即时） |
 | 30001 | town→C | `ScenePlayerEnterPush` | AOI 内玩家进入（外观 + 运动状态） |
 | 30002 | town→C | `ScenePlayerLeavePush` | AOI 内玩家离开 |
@@ -238,6 +254,19 @@ Buff 的 `CoolingSlots` / `CoolingSlotTable` 按正在冷却的基础装配栏�
 | 61000/61001 | game↔town | `TownEnterSceneReq/Resp` | 进入场景编排（携带外观） |
 | 61002/61003 | game↔town | `TownLeaveSceneReq/Resp` | 离开场景 |
 | 61004 | game→town | `TownUpdateAppearanceReq` | 外观变化单向通知 |
+| 61010/61011 | game↔town | `TownSameScenePlayersReq/Resp` | game 在组队邀请/接受前复核所有相关玩家仍在同一 town 场景 |
+| 61012/61013 | game↔town | `TownScenePlayersReq/Resp` | 返回完整同场景玩家快照，供 nearby 与副本返回使用 |
+
+### 组队流程
+
+1. game 会话必须已登录、选角并在 town；队长创建队伍后可邀请同一场景的在线玩家。
+2. game 在发送邀请和接受邀请前，通过 `TownSameScenePlayersReq` 复核场景归属，并再次检查 session、战斗和 town 实例，避免邀请期间离开城镇或换号。
+3. 队员接受时必须回显 `party_id` 和 `invitation_id`；game 以邀请记录和队伍 id 原子确认加入。拒绝不需要保持同场景，但邀请仍会被消费。主动申请由队长回显 `request_id` 审批；1425 将有效结果通知邀请者或申请者，过期与重放不产生结果提示。
+4. 队长离队后按原有成员顺序选第一位剩余成员接任；最后一人离队解散。队长可主动转让队长。成员变动递增所属队伍的 revision；退队推送保留原 `party_id` 和新 revision、使用空成员列表，客户端保留该墓碑以拒绝迟到快照。
+5. 只有队长可发起副本，允许 1–4 人。Game 复核全队场景与会话、预留全员迁移状态，先通过 gateway 选定具体 battle 实例，再只向该实例创建带有 `copy_id` 与独立 `party_dungeon_id` 的房间；全员绑定并离开城镇后才发送 1423，无需队员确认。创建响应丢失时，保留迁移锁并向同一实例确认撤销，再确认解绑和恢复城镇，完成后才解除预留；battle 实例下线则由返回恢复任务接管。Battle 按配置正向校验 Copy→Stage→初始 Room；Game 要求调用方同时提交 `copy_id` 与 `room_id`，不会从 id 内容推断关系。
+6. `BattleResultReq` 必须匹配来源实例、battle/copy/partyDungeon/完整参与者后才消费一次。每个副本的返回任务独立运行，重试不会阻塞其他房间结果的接收；battle 实例下线也会恢复仍在线成员。Game 为成员重新进入原 town scene，1424 携带 town 接受的 `enter_id` 和玩家快照；客户端采用该快照并更新入场编号，不再重复发送 `EnterSceneReq`。正常副本往返保留队伍，断线成员仍按立即退队处理。队伍和进行中的恢复记录均只存于内存，不支持跨 game 实例迁移或 game 进程重启恢复。
+
+客户端入口位于 `Source/ui/party/TeamPanel`，由城镇主菜单的组队按钮打开；`PartyClient` 处理实际协议，`PartySession` 按登录和选角身份隔离消息，`PartyStore` 按队伍维护 revision 和墓碑。创建、浏览详情、申请与审批、同场景邀请、转让和离队均读取服务端事实。FGUI 源组件在 `AxmolFighter-UI/assets/Screen_Town`，发布到客户端 `Content/UI/Screen_Town`；`Screen_Battle` 的 `PartyHud` 最多显示三位队友的姓名、血量与队长标记，位于左侧摇杆上方。联网副本复用 `NetBattleMode`，每位成员使用 `BattleStartPush.local_slot` 控制自己的英雄。
 
 ### 关键类型（`game_types.proto`，PB.Types）
 
@@ -358,15 +387,22 @@ Buff 的 `CoolingSlots` / `CoolingSlotTable` 按正在冷却的基础装配栏�
 | 20014 | C→battle | `BattleResyncReq` | 按帧号请求快照重同步 |
 | 20015 | battle→C | `BattleSnapshotPush` | 当前帧世界快照（帧号 + `server_time_ms`）；重同步与断线重连共用 |
 | 20016 | battle→C | `BattleEndPush` | 战斗结束结果（胜者阵营/原因/玩家结果） |
-| 20017 | C→battle | `BattleLeaveReq` | 投降（仅玩家显式点击投降发送；关闭客户端 / 断线 / 切屏不发） |
+| 20017 | C→battle | `BattleLeaveReq` | 决斗投降 / 组队副本放弃；仅显式操作发送，关闭客户端、断线和切屏不发 |
+| 20018 | C→battle | `BattleReviveReq` | 组队副本全灭等待时申请共享复活；携带当前 battle_id |
 | 1411 | game→C | `DuelStartPush` | 决斗成立（`battle_id`/`room_id`/对手信息/`class_ids`：全部参战者职业 id，按槽位升序，供客户端预加载技能特效），客户端切换到联网战斗界面并发 `BattleReadyReq` |
-| 60000/60001 | game↔battle | `BattleCreateReq/Resp` | 创建战斗（房间/种子/pvp/玩家描述） |
-| 60002 | battle→game | `BattleResultReq` | 战斗结果上报（单向推送，game 据此清理绑定与玩家战斗记录） |
+| 60000/60001 | game↔battle | `BattleCreateReq/Resp` | 创建战斗（房间/种子/pvp/玩家描述，`mode`、`copy_id`、`party_dungeon_id`） |
+| 60002 | battle→game | `BattleResultReq` | 战斗结果上报（含模式、副本运行关联及类型化 PvE 结果；单向推送） |
 | 60003/60004 | game↔battle | `BattleRejoinReq/Resp` | 断线重连：game 把玩家的新 session 改绑到进行中战斗的槽位（RPC；Resp.code 0 成功 / 1 战斗不存在 / 2 已结束 / 3 玩家不在其中） |
 | 60005/60006 | game↔battle | `BattleCancelReq/Resp` | 创建后的编排失败时撤销等待就绪的房间（RPC；code 0 成功 / 1 房间不存在 / 2 已运行或结束 / 3 请求解析失败 / 4 来源不是 game） |
 | 1205 | game→C | `SelectCharacterResp.rejoin`（`BattleRejoinInfo{battle_id, room_id, class_ids}`） | 账号有进行中的战斗时下发，客户端不进城镇而直接进入战斗界面 |
 
 关键类型在 `game_types.proto`（PB.Types）：`BattlePlayerSpec`（`session_id`/`player_id`/`character_id`/`name`/`class_id`/`slot`/`camp`/`level`/`appearance`/`profession_id`(10)/`hotbar`(11)/`click_run_mode`(12，0=Run、1=WalkThenRun)；`appearance` 由 game 服用 `town_appearance_from_character` 从角色构造，与城镇外观同一份）、`SkillSlotInfo`（`slot` 是 `HotbarSlotId`，即 `hotbar_slot` 表 id；`leaf_id` 是 `skill_leaf` id，0 为空）、`BattlePlayerResult`（`player_id`/`slot`/`camp`/`win`）。
+
+`game_battle.proto` 的 `BattleMode`：Duel=0、PartyDungeon=1。`BattleCreateReq` 追加 `mode=6`、`copy_id:int32=7`、`party_dungeon_id:uint64=8`；`pvp=4` 必须与模式一致（Duel=true，PartyDungeon=false）。Duel 的 copy/party 关联必须为 0。PartyDungeon 必须给出正 copy id 与非零副本运行标识，并按 Copy→Stage→初始 Room 正向校验；玩家阵营只能为 Our/OurFriend。`BattleResultReq` 原样回报 `mode=6`、`copy_id=7`、`party_dungeon_id=8`，追加 `pve_result=9`：NONE=0（Duel）、VICTORY=1、FAILURE=2、ABORTED=3。PvE 的 `winner_camp=0`，队伍胜利时所有玩家 `win=true`；组队结算使用类型化结果，不借用队友阵营作为胜方。
+
+PartyDungeon 的既有 `reason` 仅作粗粒度结束通知：权威 FinalBoss 胜利为 Ko，权威失败与主动中止为 Abort，断线宽限耗尽为 Disconnect；具体胜负以 `pve_result` 为准。WorldSetup 和确认帧的二进制封套不变。共享 PvE 判定按所有人类英雄槽位处理敌对关系、死亡与现有共享复活预算：部分成员倒下继续战斗，团灭时等待复活选择，无复活次数则失败。终点自动拾取选择按槽位升序的第一位存活成员，不再依赖槽位 0；AI 槽位不计入队伍存活人数。上述行为修复不增加 snapshot 字段，单人仍走相同规则，PvP 保留原有独立判定。
+
+团灭等待时任一队员可发送 `BattleReviveReq`（20018）。Battle 校验运行中的 PartyDungeon、当前 battle id、在线且就绪的调用者及权威 `reviving/canRevive` 事实后，在下一确认帧提交既有 `ReviveCommand`；同帧多人的请求只扣一次共享复活次数。客户端通过确认帧与快照同步全员复活，不直接改写本地生命值。选择放弃使用 `BattleLeaveReq`，结束后由 game 代办返城并发送 1424，客户端采用该载荷中的入场编号与玩家快照。
 
 game 服装配及养成：启动时用 mlua 读取 Lua 源表 `hotbar_slot`/`profession`/`default_loadout`/`skill_tree` 与 `skill_leaf` 养成字段（目录由 `game.toml` 的 `[tables] dir` 配置，相对该文件；`game/src/tables.rs`）。`SkillSlotsSyncReq` 只校验栏位与重复（错误码 3 未知栏位、4 栏位重复、5 条目 id 为负、6 同一条目装在多个栏位），战斗装配中条目是否学会、是否主动仍由 battle 服建房时用 `loadout::validate` 校验。构造 `BattlePlayerSpec` 时 `profession_id` 取角色已保存的当前职业；`hotbar` 有保存记录则下发保存的非空栏位，从未保存过则用当前职业的默认装配。迁移 `20261215000006_reset_character_skill_slots.sql` 清空 `character_skill_slots`（旧行存的是旧技能槽位枚举，含义已变）。技能等级的角色、职业、叶子、门槛和期望等级由 game 服独立校验，选角/转职/养成共用场景切换互斥；确认缓存只更新匹配的会话、角色与职业。
 
@@ -382,13 +418,13 @@ game 服装配及养成：启动时用 mlua 读取 Lua 源表 `hotbar_slot`/`pro
 
 ### 战斗服房间状态机（battle）
 
-`BattleRoom` 由 `BattleCreateReq` 构造：按 room_id 查询房间配置以解析 `mapKey`；该 room/PVP 请求不携带 PvE 选择，故 `WorldSetup.copyId=0`，不反查 stage/copy。按 `BattlePlayerSpec` 构造 `WorldSetup`（`class_id → character_class::defaultRoleId` 映射 roleId、槽位/阵营/等级、`isAi=false`、`profession_id → professionId`，`hotbar` 按 `hotbar_slot` 表顺序展开为 `hotbarLeafIds`，`click_run_mode` 原始 int32 经 `PlayerSlot.clickRunModeCode` 准入，仅 0/1 可转 `PlayerSetup.clickRunMode`），每个玩家先过 `mugen::loadout::validate`：栏位 id 越界/重复或装配非法时记录错误（含出错栏位）并拒绝建房，不回退默认装配。`BattleRoom::create` 是建房校验边界，在此之前还拒绝：玩家列表为空、槽位不是 `[0, 人数)` 的排列（越界或重复）、`session_id` / `player_id` 重复、阵营不是单个非中立阵营位（2/4/8/16）、PVP 时只有一方阵营有人。之后交给 `LockstepAuthority` 引导权威世界，引导失败（`bootstrapped()==false`）同样拒绝。`BattleRoomManager::createRoom` 另外拒绝：`battle_id` 为 0 或已存在（不复用已有房间）、房间数达 `max_battles`、会话数将超过 `max_sessions`、某会话已在其他战斗中。`BattleCreateResp.code`：0 成功；1 请求解析失败；2 `battle_id` 为 0；3 `battle_id` 已存在；4 房间数满；5 会话数满；6 会话已在其他战斗中；7 创建参数非法；8 来源不是 game。`BattleReadyReq` / `BattleLeaveReq` / `BattleResyncReq` / `BattleInputPush` 的 `battle_id` 与会话所在房间不符时忽略。房间状态：
+`BattleRoom` 由 `BattleCreateReq` 构造：按 room_id 查询房间配置以解析 `mapKey`；Duel 使用 `WorldSetup.copyId=0`，PartyDungeon 原样保留所选 copyId 并启用 AI，不由房间反查 stage/copy。按 `BattlePlayerSpec` 构造 `WorldSetup`（`class_id → character_class::defaultRoleId` 映射 roleId、槽位/阵营/等级、`isAi=false`、`profession_id → professionId`，`hotbar` 按 `hotbar_slot` 表顺序展开为 `hotbarLeafIds`，`click_run_mode` 原始 int32 经 `PlayerSlot.clickRunModeCode` 准入，仅 0/1 可转 `PlayerSetup.clickRunMode`），每个玩家先过 `mugen::loadout::validate`：栏位 id 越界/重复或装配非法时记录错误（含出错栏位）并拒绝建房，不回退默认装配。`BattleRoom::create` 是建房校验边界，在此之前还拒绝：玩家列表为空、槽位不是 `[0, 人数)` 的排列（越界或重复）、`session_id` / `player_id` 重复、阵营不是单个非中立阵营位（2/4/8/16）、Duel 时只有一方阵营有人、PartyDungeon 时有敌方玩家。模式与副本关联由 Manager/Room 共用校验入口。之后交给 `LockstepAuthority` 引导权威世界，引导失败（`bootstrapped()==false`）同样拒绝。`BattleRoomManager::createRoom` 另外拒绝：`battle_id` 为 0 或已存在（不复用已有房间）、房间数达 `max_battles`、会话数将超过 `max_sessions`、某会话已在其他战斗中。`BattleCreateResp.code`：0 成功；1 请求解析失败；2 `battle_id` 为 0；3 `battle_id` 已存在；4 房间数满；5 会话数满；6 会话已在其他战斗中；7 创建参数非法（含未知模式、pvp/模式冲突、副本关联错误）；8 来源不是 game。`BattleReadyReq` / `BattleLeaveReq` / `BattleResyncReq` / `BattleInputPush` 的 `battle_id` 与会话所在房间不符时忽略。房间状态：
 
 | 状态 | 行为 |
 |---|---|
-| `WaitingReady` | 等待各槽位 `BattleReadyReq`；仅此状态接受 game 的 `BattleCancelReq`，直接移除房间与会话路由，不发送 `BattleResultReq`。全部就绪即进入 `Running`；超时（20s）时若无人就绪则 `Abort`，否则按已有就绪者照常开始（缺席槽位输入按空处理，其客户端稍后发 `BattleReadyReq` 时补发开始参数 + 快照） |
+| `WaitingReady` | 等待各槽位 `BattleReadyReq`；仅此状态接受 game 的 `BattleCancelReq`，直接移除房间与会话路由，不发送 `BattleResultReq`。Duel 全部就绪开始，20s 后有任一人就绪也照常开始，否则 Abort。PartyDungeon 必须所有成员在线且各自显式就绪；断线/换 session 清除该成员就绪，20s 未全部就绪则 ABORTED，不部分开局 |
 | `Running` | 以 30 Hz 墙钟累加器推进目标帧（`target = elapsed / 33ms`，落后时每 tick 最多追赶 5 帧）；每个 tick 把新确认帧与新增服务器哈希打包成一次 `BattleFramesPush` 发给每个已同步且在线的会话（断线或尚未收到开始参数的槽位不发）；不保留已确认帧历史，重同步只发当前帧快照 |
-| `Ended` | 权威世界 `outcome()` 产出结果或主动终结（投降/断线/中止）后广播 `BattleEndPush` 并单向上报 game `BattleResultReq`，宽限 3s 后销毁。产出结果的那一帧即最后一帧：本 tick 先把含该帧的 `BattleFramesPush` 发出，再发 `BattleEndPush`，`end_frame` 等于最后广播的帧 |
+| `Ended` | Duel 由权威世界 `outcome()` 或主动终结结算。PartyDungeon 由权威 `RoomState.failure`、FinalBoss 的 `victory` 或回城事实结算；Normal/StageBoss 的单房胜利不结束整个副本。队员主动离开为 ABORTED，断线宽限耗尽为 FAILURE，不给队友判胜。广播 `BattleEndPush` 并单向上报 game `BattleResultReq`，宽限 3s 后销毁。产出结果的那一帧即最后一帧：先发包含该帧的 `BattleFramesPush`，再发结束推送，`end_frame` 等于最后广播帧 |
 
 关键机制：
 
@@ -426,7 +462,7 @@ game 服装配及养成：启动时用 mlua 读取 Lua 源表 `hotbar_slot`/`pro
 | 1 | `Timeout` | 决斗限时到达（按剩余生命比例判定） |
 | 2 | `Surrender` | 客户端 `BattleLeaveReq` 投降 |
 | 3 | `Disconnect` | 断线后 `reconnect_grace_seconds` 内未重连判负 |
-| 4 | `Abort` | 无人就绪，创建即中止 |
+| 4 | `Abort` | 无人就绪或组队副本主动中止 |
 
 ## Avatar 模型
 
