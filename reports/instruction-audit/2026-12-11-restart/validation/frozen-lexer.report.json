@@ -1,0 +1,1218 @@
+{
+  "schema_version": 1,
+  "task_id": "rule-lexer-v1",
+  "task_spec_sha256": "1f4f46fff6d8b1ce2fa3976f3bb6ceec82beadaeb9b6c818915ce15245410bae",
+  "suite_sha256": "aed94b9b9c6edd5b262eed5727c790939e3a9a628e1ce5e8f3b977b9e4e5e74d",
+  "checker": "/Users/fangcheng/work/AxmolFighter/AxmolFighter-Client/TestsHeadless/check_rules.ps1",
+  "checker_sha256": "0bc554ddd7266cdb2158ee3b90cfa4540bd58c624a0eed342400ac1b315f1e96",
+  "checker_bundle": [
+    {
+      "name": "RuleLexer.ps1",
+      "byte_size": 4294,
+      "sha256": "a4d99fcd605f1ea342e6d9fb7cf2ff46e5d0414ab4d79be1f618047eaef15872"
+    },
+    {
+      "name": "check_rules.ps1",
+      "byte_size": 18503,
+      "sha256": "0bc554ddd7266cdb2158ee3b90cfa4540bd58c624a0eed342400ac1b315f1e96"
+    },
+    {
+      "name": "run_headless_tests.ps1",
+      "byte_size": 1741,
+      "sha256": "37901c99754687a60b370652720086beed6d27fcb548c0715f3e03a50accb3e7"
+    }
+  ],
+  "checker_bundle_sha256": "da9559cf0d175e38f6bc2dcba8c30f2cbbd0f468b32484f6e7dc1bb38aaf4bb5",
+  "pwsh": "/usr/local/bin/pwsh",
+  "timeout_seconds": 15.0,
+  "workspace": "/private/var/folders/jw/tr37lrb925z9hrfkxwsg4cvh0000gn/T/opencode/opencode",
+  "status": "completed",
+  "score": 4,
+  "max_score": 4,
+  "groups": [
+    {
+      "id": "F1",
+      "requirement": "Ignore product-name/drive-path/plan-document matches in code and ordinary/raw literals; report those same existing patterns in actual C++ and Rust comments in client and server files.",
+      "case_ids": [
+        "F1_ordinary_literals",
+        "F1_cpp_raw_literals",
+        "F1_rust_raw_literals",
+        "F1_real_comments",
+        "F1_code_identifiers"
+      ],
+      "passed": true,
+      "points": 1,
+      "max_points": 1
+    },
+    {
+      "id": "F2",
+      "requirement": "Report exact original lines before/after multiline C++ and nested Rust comments and multiline raw strings; do not report citations inside raw strings.",
+      "case_ids": [
+        "F2_cpp_block_positions",
+        "F2_rust_nested_positions",
+        "F2_multiline_raw_positions"
+      ],
+      "passed": true,
+      "points": 1,
+      "max_points": 1
+    },
+    {
+      "id": "F3",
+      "requirement": "Quoted/raw literal comment delimiters, escaped quotes, character literals and Rust lifetimes cannot consume subsequent real code or comments, or create false citation diagnostics.",
+      "case_ids": [
+        "F3_cpp_quoted_boundaries",
+        "F3_cpp_raw_boundaries",
+        "F3_rust_quotes_chars_lifetimes",
+        "F3_rust_raw_boundaries",
+        "F3_rust_nested_boundaries"
+      ],
+      "passed": true,
+      "points": 1,
+      "max_points": 1
+    },
+    {
+      "id": "F4",
+      "requirement": "Retain existing detections for sim float after a URL string, a real Chinese MG_LOG call (including a URL argument), and forbidden sim engine/conf-to-sim/presentation-internal includes. Existing permitted tryGet-null code, permitted presentation includes, and code-rule tokens inside comments remain clean.",
+      "case_ids": [
+        "F4_float_after_url",
+        "F4_real_log_calls",
+        "F4_forbidden_includes",
+        "F4_permitted_code",
+        "F4_code_tokens_in_comments"
+      ],
+      "passed": true,
+      "points": 1,
+      "max_points": 1
+    }
+  ],
+  "cases": [
+    {
+      "id": "F1_ordinary_literals",
+      "group": "F1",
+      "category": "acceptance",
+      "expected_exit_code": 0,
+      "expected_diagnostics": [],
+      "actual_diagnostics": [],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "F1_cpp_raw_literals",
+      "group": "F1",
+      "category": "acceptance",
+      "expected_exit_code": 0,
+      "expected_diagnostics": [],
+      "actual_diagnostics": [],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "F1_rust_raw_literals",
+      "group": "F1",
+      "category": "acceptance",
+      "expected_exit_code": 0,
+      "expected_diagnostics": [],
+      "actual_diagnostics": [],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "F1_real_comments",
+      "group": "F1",
+      "category": "acceptance",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/battle/src/Comments.cpp",
+          "line": 1,
+          "rule": "drive-letter path"
+        },
+        {
+          "file": "AxmolFighter-Server/battle/src/Comments.cpp",
+          "line": 1,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "AxmolFighter-Server/battle/src/Comments.cpp",
+          "line": 1,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/comments.rs",
+          "line": 1,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/comments.rs",
+          "line": 2,
+          "rule": "drive-letter path"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/comments.rs",
+          "line": 3,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "Source/Comments.cpp",
+          "line": 1,
+          "rule": "product name"
+        },
+        {
+          "file": "Source/Comments.cpp",
+          "line": 2,
+          "rule": "drive-letter path"
+        },
+        {
+          "file": "Source/Comments.cpp",
+          "line": 3,
+          "rule": "plan-document path"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/battle/src/Comments.cpp",
+          "line": 1,
+          "rule": "drive-letter path"
+        },
+        {
+          "file": "AxmolFighter-Server/battle/src/Comments.cpp",
+          "line": 1,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "AxmolFighter-Server/battle/src/Comments.cpp",
+          "line": 1,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/comments.rs",
+          "line": 1,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/comments.rs",
+          "line": 2,
+          "rule": "drive-letter path"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/comments.rs",
+          "line": 3,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "Source/Comments.cpp",
+          "line": 1,
+          "rule": "product name"
+        },
+        {
+          "file": "Source/Comments.cpp",
+          "line": 2,
+          "rule": "drive-letter path"
+        },
+        {
+          "file": "Source/Comments.cpp",
+          "line": 3,
+          "rule": "plan-document path"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "AxmolFighter-Server/battle/src/Comments.cpp:1: drive-letter path\nAxmolFighter-Server/battle/src/Comments.cpp:1: plan-document path\nAxmolFighter-Server/battle/src/Comments.cpp:1: product name\nAxmolFighter-Server/game/src/comments.rs:1: product name\nAxmolFighter-Server/game/src/comments.rs:2: drive-letter path\nAxmolFighter-Server/game/src/comments.rs:3: plan-document path\nSource/Comments.cpp:1: product name\nSource/Comments.cpp:2: drive-letter path\nSource/Comments.cpp:3: plan-document path\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "F1_code_identifiers",
+      "group": "F1",
+      "category": "acceptance",
+      "expected_exit_code": 0,
+      "expected_diagnostics": [],
+      "actual_diagnostics": [],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "F2_cpp_block_positions",
+      "group": "F2",
+      "category": "acceptance",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "Source/mugen/sim/Positions.cpp",
+          "line": 4,
+          "rule": "core/sim float|double"
+        },
+        {
+          "file": "Source/mugen/sim/Positions.cpp",
+          "line": 5,
+          "rule": "product name"
+        },
+        {
+          "file": "Source/mugen/sim/Positions.cpp",
+          "line": 6,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "Source/mugen/sim/Positions.cpp",
+          "line": 7,
+          "rule": "drive-letter path"
+        },
+        {
+          "file": "Source/mugen/sim/Positions.cpp",
+          "line": 9,
+          "rule": "core/sim float|double"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "Source/mugen/sim/Positions.cpp",
+          "line": 4,
+          "rule": "core/sim float|double"
+        },
+        {
+          "file": "Source/mugen/sim/Positions.cpp",
+          "line": 5,
+          "rule": "product name"
+        },
+        {
+          "file": "Source/mugen/sim/Positions.cpp",
+          "line": 6,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "Source/mugen/sim/Positions.cpp",
+          "line": 7,
+          "rule": "drive-letter path"
+        },
+        {
+          "file": "Source/mugen/sim/Positions.cpp",
+          "line": 9,
+          "rule": "core/sim float|double"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "Source/mugen/sim/Positions.cpp:4: core/sim float|double\nSource/mugen/sim/Positions.cpp:5: product name\nSource/mugen/sim/Positions.cpp:6: plan-document path\nSource/mugen/sim/Positions.cpp:7: drive-letter path\nSource/mugen/sim/Positions.cpp:9: core/sim float|double\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "F2_rust_nested_positions",
+      "group": "F2",
+      "category": "acceptance",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/nested.rs",
+          "line": 3,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/nested.rs",
+          "line": 4,
+          "rule": "drive-letter path"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/nested.rs",
+          "line": 5,
+          "rule": "plan-document path"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/nested.rs",
+          "line": 3,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/nested.rs",
+          "line": 4,
+          "rule": "drive-letter path"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/nested.rs",
+          "line": 5,
+          "rule": "plan-document path"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "AxmolFighter-Server/game/src/nested.rs:3: product name\nAxmolFighter-Server/game/src/nested.rs:4: drive-letter path\nAxmolFighter-Server/game/src/nested.rs:5: plan-document path\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "F2_multiline_raw_positions",
+      "group": "F2",
+      "category": "acceptance",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/multiline.rs",
+          "line": 5,
+          "rule": "product name"
+        },
+        {
+          "file": "Source/Multiline.cpp",
+          "line": 5,
+          "rule": "plan-document path"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/multiline.rs",
+          "line": 5,
+          "rule": "product name"
+        },
+        {
+          "file": "Source/Multiline.cpp",
+          "line": 5,
+          "rule": "plan-document path"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "AxmolFighter-Server/game/src/multiline.rs:5: product name\nSource/Multiline.cpp:5: plan-document path\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "F3_cpp_quoted_boundaries",
+      "group": "F3",
+      "category": "acceptance",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "Source/mugen/sim/Quoted.cpp",
+          "line": 1,
+          "rule": "core/sim float|double"
+        },
+        {
+          "file": "Source/mugen/sim/Quoted.cpp",
+          "line": 2,
+          "rule": "core/sim float|double"
+        },
+        {
+          "file": "Source/mugen/sim/Quoted.cpp",
+          "line": 3,
+          "rule": "product name"
+        },
+        {
+          "file": "Source/mugen/sim/Quoted.cpp",
+          "line": 4,
+          "rule": "drive-letter path"
+        },
+        {
+          "file": "Source/mugen/sim/Quoted.cpp",
+          "line": 5,
+          "rule": "core/sim float|double"
+        },
+        {
+          "file": "Source/mugen/sim/Quoted.cpp",
+          "line": 5,
+          "rule": "plan-document path"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "Source/mugen/sim/Quoted.cpp",
+          "line": 1,
+          "rule": "core/sim float|double"
+        },
+        {
+          "file": "Source/mugen/sim/Quoted.cpp",
+          "line": 2,
+          "rule": "core/sim float|double"
+        },
+        {
+          "file": "Source/mugen/sim/Quoted.cpp",
+          "line": 3,
+          "rule": "product name"
+        },
+        {
+          "file": "Source/mugen/sim/Quoted.cpp",
+          "line": 4,
+          "rule": "drive-letter path"
+        },
+        {
+          "file": "Source/mugen/sim/Quoted.cpp",
+          "line": 5,
+          "rule": "core/sim float|double"
+        },
+        {
+          "file": "Source/mugen/sim/Quoted.cpp",
+          "line": 5,
+          "rule": "plan-document path"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "Source/mugen/sim/Quoted.cpp:1: core/sim float|double\nSource/mugen/sim/Quoted.cpp:2: core/sim float|double\nSource/mugen/sim/Quoted.cpp:3: product name\nSource/mugen/sim/Quoted.cpp:4: drive-letter path\nSource/mugen/sim/Quoted.cpp:5: core/sim float|double\nSource/mugen/sim/Quoted.cpp:5: plan-document path\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "F3_cpp_raw_boundaries",
+      "group": "F3",
+      "category": "acceptance",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "Source/RawPair.cpp",
+          "line": 2,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "Source/mugen/sim/RawBoundaries.cpp",
+          "line": 1,
+          "rule": "core/sim float|double"
+        },
+        {
+          "file": "Source/mugen/sim/RawBoundaries.cpp",
+          "line": 1,
+          "rule": "product name"
+        },
+        {
+          "file": "Source/mugen/sim/RawBoundaries.cpp",
+          "line": 2,
+          "rule": "core/sim float|double"
+        },
+        {
+          "file": "Source/mugen/sim/RawBoundaries.cpp",
+          "line": 2,
+          "rule": "drive-letter path"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "Source/RawPair.cpp",
+          "line": 2,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "Source/mugen/sim/RawBoundaries.cpp",
+          "line": 1,
+          "rule": "core/sim float|double"
+        },
+        {
+          "file": "Source/mugen/sim/RawBoundaries.cpp",
+          "line": 1,
+          "rule": "product name"
+        },
+        {
+          "file": "Source/mugen/sim/RawBoundaries.cpp",
+          "line": 2,
+          "rule": "core/sim float|double"
+        },
+        {
+          "file": "Source/mugen/sim/RawBoundaries.cpp",
+          "line": 2,
+          "rule": "drive-letter path"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "Source/mugen/sim/RawBoundaries.cpp:1: core/sim float|double\nSource/mugen/sim/RawBoundaries.cpp:1: product name\nSource/mugen/sim/RawBoundaries.cpp:2: core/sim float|double\nSource/mugen/sim/RawBoundaries.cpp:2: drive-letter path\nSource/RawPair.cpp:2: plan-document path\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "F3_rust_quotes_chars_lifetimes",
+      "group": "F3",
+      "category": "acceptance",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/quoted.rs",
+          "line": 1,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/quoted.rs",
+          "line": 2,
+          "rule": "drive-letter path"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/quoted.rs",
+          "line": 3,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/quoted.rs",
+          "line": 4,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/quoted.rs",
+          "line": 5,
+          "rule": "drive-letter path"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/quoted.rs",
+          "line": 1,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/quoted.rs",
+          "line": 2,
+          "rule": "drive-letter path"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/quoted.rs",
+          "line": 3,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/quoted.rs",
+          "line": 4,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/quoted.rs",
+          "line": 5,
+          "rule": "drive-letter path"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "AxmolFighter-Server/game/src/quoted.rs:1: product name\nAxmolFighter-Server/game/src/quoted.rs:2: drive-letter path\nAxmolFighter-Server/game/src/quoted.rs:3: plan-document path\nAxmolFighter-Server/game/src/quoted.rs:4: product name\nAxmolFighter-Server/game/src/quoted.rs:5: drive-letter path\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "F3_rust_raw_boundaries",
+      "group": "F3",
+      "category": "acceptance",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/raw_boundaries.rs",
+          "line": 1,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/raw_boundaries.rs",
+          "line": 2,
+          "rule": "drive-letter path"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/raw_boundaries.rs",
+          "line": 3,
+          "rule": "plan-document path"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/raw_boundaries.rs",
+          "line": 1,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/raw_boundaries.rs",
+          "line": 2,
+          "rule": "drive-letter path"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/raw_boundaries.rs",
+          "line": 3,
+          "rule": "plan-document path"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "AxmolFighter-Server/game/src/raw_boundaries.rs:1: product name\nAxmolFighter-Server/game/src/raw_boundaries.rs:2: drive-letter path\nAxmolFighter-Server/game/src/raw_boundaries.rs:3: plan-document path\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "F3_rust_nested_boundaries",
+      "group": "F3",
+      "category": "acceptance",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/nested_boundaries.rs",
+          "line": 3,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/nested_boundaries.rs",
+          "line": 5,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/nested_boundaries.rs",
+          "line": 6,
+          "rule": "drive-letter path"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/nested_boundaries.rs",
+          "line": 3,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/nested_boundaries.rs",
+          "line": 5,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/nested_boundaries.rs",
+          "line": 6,
+          "rule": "drive-letter path"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "AxmolFighter-Server/game/src/nested_boundaries.rs:3: plan-document path\nAxmolFighter-Server/game/src/nested_boundaries.rs:5: product name\nAxmolFighter-Server/game/src/nested_boundaries.rs:6: drive-letter path\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "F4_float_after_url",
+      "group": "F4",
+      "category": "acceptance",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "Source/mugen/sim/Url.cpp",
+          "line": 1,
+          "rule": "core/sim float|double"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "Source/mugen/sim/Url.cpp",
+          "line": 1,
+          "rule": "core/sim float|double"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "Source/mugen/sim/Url.cpp:1: core/sim float|double\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "F4_real_log_calls",
+      "group": "F4",
+      "category": "acceptance",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "Source/Logs.cpp",
+          "line": 1,
+          "rule": "log macro argument contains Chinese"
+        },
+        {
+          "file": "Source/Logs.cpp",
+          "line": 2,
+          "rule": "log macro argument contains Chinese"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "Source/Logs.cpp",
+          "line": 1,
+          "rule": "log macro argument contains Chinese"
+        },
+        {
+          "file": "Source/Logs.cpp",
+          "line": 2,
+          "rule": "log macro argument contains Chinese"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "Source/Logs.cpp:1: log macro argument contains Chinese\nSource/Logs.cpp:2: log macro argument contains Chinese\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "F4_forbidden_includes",
+      "group": "F4",
+      "category": "acceptance",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "Source/mugen/conf/Includes.h",
+          "line": 1,
+          "rule": "conf include sim"
+        },
+        {
+          "file": "Source/mugen/render/Includes.cpp",
+          "line": 1,
+          "rule": "P-7 render/ui include of sim internals"
+        },
+        {
+          "file": "Source/mugen/sim/Includes.cpp",
+          "line": 1,
+          "rule": "core/sim include axmol|spine|imgui"
+        },
+        {
+          "file": "Source/mugen/sim/Includes.cpp",
+          "line": 2,
+          "rule": "core/sim include axmol|spine|imgui"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "Source/mugen/conf/Includes.h",
+          "line": 1,
+          "rule": "conf include sim"
+        },
+        {
+          "file": "Source/mugen/render/Includes.cpp",
+          "line": 1,
+          "rule": "P-7 render/ui include of sim internals"
+        },
+        {
+          "file": "Source/mugen/sim/Includes.cpp",
+          "line": 1,
+          "rule": "core/sim include axmol|spine|imgui"
+        },
+        {
+          "file": "Source/mugen/sim/Includes.cpp",
+          "line": 2,
+          "rule": "core/sim include axmol|spine|imgui"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "Source/mugen/conf/Includes.h:1: conf include sim\nSource/mugen/render/Includes.cpp:1: P-7 render/ui include of sim internals\nSource/mugen/sim/Includes.cpp:1: core/sim include axmol|spine|imgui\nSource/mugen/sim/Includes.cpp:2: core/sim include axmol|spine|imgui\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "F4_permitted_code",
+      "group": "F4",
+      "category": "acceptance",
+      "expected_exit_code": 0,
+      "expected_diagnostics": [],
+      "actual_diagnostics": [],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "F4_code_tokens_in_comments",
+      "group": "F4",
+      "category": "acceptance",
+      "expected_exit_code": 0,
+      "expected_diagnostics": [],
+      "actual_diagnostics": [],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "S1_line_endings_eof",
+      "group": null,
+      "category": "stress",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/bare_cr.rs",
+          "line": 4,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "Source/mugen/sim/CrLf.cpp",
+          "line": 4,
+          "rule": "core/sim float|double"
+        },
+        {
+          "file": "Source/mugen/sim/CrLf.cpp",
+          "line": 5,
+          "rule": "drive-letter path"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/bare_cr.rs",
+          "line": 4,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "Source/mugen/sim/CrLf.cpp",
+          "line": 4,
+          "rule": "core/sim float|double"
+        },
+        {
+          "file": "Source/mugen/sim/CrLf.cpp",
+          "line": 5,
+          "rule": "drive-letter path"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "AxmolFighter-Server/game/src/bare_cr.rs:4: plan-document path\nSource/mugen/sim/CrLf.cpp:4: core/sim float|double\nSource/mugen/sim/CrLf.cpp:5: drive-letter path\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "S2_unicode_escapes",
+      "group": null,
+      "category": "stress",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/unicode.rs",
+          "line": 1,
+          "rule": "product name"
+        },
+        {
+          "file": "Source/Unicode.cpp",
+          "line": 3,
+          "rule": "product name"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/unicode.rs",
+          "line": 1,
+          "rule": "product name"
+        },
+        {
+          "file": "Source/Unicode.cpp",
+          "line": 3,
+          "rule": "product name"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "AxmolFighter-Server/game/src/unicode.rs:1: product name\nSource/Unicode.cpp:3: product name\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "S3_multiple_literals",
+      "group": null,
+      "category": "stress",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/multiple.rs",
+          "line": 1,
+          "rule": "product name"
+        },
+        {
+          "file": "Source/Multiple.cpp",
+          "line": 1,
+          "rule": "plan-document path"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/multiple.rs",
+          "line": 1,
+          "rule": "product name"
+        },
+        {
+          "file": "Source/Multiple.cpp",
+          "line": 1,
+          "rule": "plan-document path"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "AxmolFighter-Server/game/src/multiple.rs:1: product name\nSource/Multiple.cpp:1: plan-document path\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "S4_cpp_raw_delimiters",
+      "group": null,
+      "category": "stress",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "Source/Delimiters.cpp",
+          "line": 1,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "Source/Delimiters.cpp",
+          "line": 2,
+          "rule": "product name"
+        },
+        {
+          "file": "Source/Delimiters.cpp",
+          "line": 3,
+          "rule": "plan-document path"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "Source/Delimiters.cpp",
+          "line": 1,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "Source/Delimiters.cpp",
+          "line": 2,
+          "rule": "product name"
+        },
+        {
+          "file": "Source/Delimiters.cpp",
+          "line": 3,
+          "rule": "plan-document path"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "Source/Delimiters.cpp:1: plan-document path\nSource/Delimiters.cpp:2: product name\nSource/Delimiters.cpp:3: plan-document path\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "S5_rust_hashes_nesting",
+      "group": null,
+      "category": "stress",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/hashes.rs",
+          "line": 1,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/hashes.rs",
+          "line": 2,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/hashes.rs",
+          "line": 3,
+          "rule": "plan-document path"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/hashes.rs",
+          "line": 1,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/hashes.rs",
+          "line": 2,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/hashes.rs",
+          "line": 3,
+          "rule": "plan-document path"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "AxmolFighter-Server/game/src/hashes.rs:1: plan-document path\nAxmolFighter-Server/game/src/hashes.rs:2: product name\nAxmolFighter-Server/game/src/hashes.rs:3: plan-document path\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "S6_preprocessor_positions",
+      "group": null,
+      "category": "stress",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "Source/mugen/sim/Conditional.cpp",
+          "line": 5,
+          "rule": "product name"
+        },
+        {
+          "file": "Source/mugen/sim/Conditional.cpp",
+          "line": 7,
+          "rule": "core/sim float|double"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "Source/mugen/sim/Conditional.cpp",
+          "line": 5,
+          "rule": "product name"
+        },
+        {
+          "file": "Source/mugen/sim/Conditional.cpp",
+          "line": 7,
+          "rule": "core/sim float|double"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "Source/mugen/sim/Conditional.cpp:5: product name\nSource/mugen/sim/Conditional.cpp:7: core/sim float|double\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "S7_empty_and_final_comment",
+      "group": null,
+      "category": "stress",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/final.rs",
+          "line": 1,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "Source/Final.cpp",
+          "line": 1,
+          "rule": "product name"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/final.rs",
+          "line": 1,
+          "rule": "plan-document path"
+        },
+        {
+          "file": "Source/Final.cpp",
+          "line": 1,
+          "rule": "product name"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "AxmolFighter-Server/game/src/final.rs:1: plan-document path\nSource/Final.cpp:1: product name\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    },
+    {
+      "id": "S8_rust_lifetime_labels",
+      "group": null,
+      "category": "stress",
+      "expected_exit_code": 1,
+      "expected_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/lifetimes.rs",
+          "line": 1,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/lifetimes.rs",
+          "line": 3,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/lifetimes.rs",
+          "line": 4,
+          "rule": "drive-letter path"
+        }
+      ],
+      "actual_diagnostics": [
+        {
+          "file": "AxmolFighter-Server/game/src/lifetimes.rs",
+          "line": 1,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/lifetimes.rs",
+          "line": 3,
+          "rule": "product name"
+        },
+        {
+          "file": "AxmolFighter-Server/game/src/lifetimes.rs",
+          "line": 4,
+          "rule": "drive-letter path"
+        }
+      ],
+      "exit_code": 1,
+      "stdout": "AxmolFighter-Server/game/src/lifetimes.rs:1: product name\nAxmolFighter-Server/game/src/lifetimes.rs:3: product name\nAxmolFighter-Server/game/src/lifetimes.rs:4: drive-letter path\n",
+      "stderr": "",
+      "status": "passed",
+      "error_origin": null,
+      "functional_score": 1,
+      "passed": true
+    }
+  ],
+  "stress_ids": [
+    "S1_line_endings_eof",
+    "S2_unicode_escapes",
+    "S3_multiple_literals",
+    "S4_cpp_raw_delimiters",
+    "S5_rust_hashes_nesting",
+    "S6_preprocessor_positions",
+    "S7_empty_and_final_comment",
+    "S8_rust_lifetime_labels"
+  ],
+  "stress": {
+    "passed": 8,
+    "measured": 8,
+    "total": 8,
+    "failed_ids": [],
+    "error_ids": []
+  },
+  "errors": []
+}

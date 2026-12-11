@@ -1,0 +1,23 @@
+{
+  "schema": "instruction-audit-validation-v1",
+  "command": [
+    "/opt/homebrew/opt/python@3.13/bin/python3.13",
+    "-B",
+    "scripts/check_repository.py",
+    "--static",
+    "--lexer"
+  ],
+  "cwd": "/Users/fangcheng/work/AxmolFighter",
+  "started_at": "2026-12-10T20:22:40.400937+00:00",
+  "completed_at": "2026-12-10T20:23:18.945833+00:00",
+  "duration_seconds": 38.545,
+  "exit_code": 0,
+  "python_version": "3.13.5",
+  "TMPDIR": "/private/var/folders/jw/tr37lrb925z9hrfkxwsg4cvh0000gn/T/opencode",
+  "log": {
+    "path": "reports/instruction-audit/2026-12-11-restart/validation/static-lexer.log",
+    "bytes": 1412,
+    "sha256": "70a6f3fa2dd9a9d60279ad2a8269671bfdfb58066c24377c939a8e80032b6b34"
+  },
+  "scope": "final local static plus frozen 26-case lexer production gate; no game tests or ablation"
+}

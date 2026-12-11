@@ -1,0 +1,367 @@
+{
+  "schema": "instruction-audit-final-delivery-index-v1",
+  "created_at_utc": "2026-12-10T21:11:35.449566+00:00",
+  "repository": "/Users/fangcheng/work/AxmolFighter",
+  "delivery_directory": "/Users/fangcheng/work/AxmolFighter/reports/instruction-audit/2026-12-11-restart",
+  "python_version_for_indexing": "3.13.5",
+  "engineering_status": "bounded_checking_changes_implemented_and_locally_verified",
+  "semantic_status": "partial; every unquoted or unreviewed remainder is unresolved and retained",
+  "record_counts": {
+    "current_documents": 36,
+    "current_guides": 7,
+    "archive_metadata": 786,
+    "catalog_sources": 822,
+    "primary_semantic_records": 346,
+    "primary_guide_records": 342,
+    "separate_normative_atoms": 8
+  },
+  "validation": {
+    "receipt": "validation/static-lexer.json",
+    "exit_code": 0,
+    "unit_tests": 122,
+    "frozen_lexer_cases": 26,
+    "stress_cases": 8,
+    "current_checker_identities": "validation/final-report-review.json",
+    "remote_ci_executed": false,
+    "game_builds_or_tests_executed": false
+  },
+  "experiment": {
+    "new_ablation_started": false,
+    "historical_conclusion": "unresolved",
+    "old_terminal_records_modified": false,
+    "deletion_supported_by_ablation": false
+  },
+  "preservation": {
+    "receipt": "validation/preservation.json",
+    "all_seven_heads_preserved": true,
+    "all_seven_guides_preserved": true,
+    "protected_archive_files_unchanged": 786,
+    "old_terminal_metadata_files_unchanged_since_restart_anchor": 5,
+    "preexisting_dirty_files_accounted_for": 10,
+    "reset_or_stash_used": false,
+    "product_logic_changed": false,
+    "failures": []
+  },
+  "limitations": [
+    "Whole-source semantic audit is incomplete; atomic and residual-range records are not independent requirements or a completion percentage.",
+    "Visible skill metadata is not a complete global inventory; uncollected original bytes and dynamic or external instructions remain unresolved.",
+    "Lexical checks have explicit recognition limits and false-positive risks; they do not prove complete C++ semantics, all English errors, purity, snapshot completeness or architecture ownership.",
+    "Client checker files remain unpublished and the root gitlink is unchanged. Clean remote CI depends on publishing the Client commit and updating the gitlink.",
+    "No instruction or specification deletion was implemented; concrete wording changes and architecture conflicts remain proposals."
+  ],
+  "parent_final_report_review": "validation/final-report-review.json",
+  "validated_engineering_file_identities": [
+    {
+      "path": ".github/workflows/checks.yml",
+      "exists": true,
+      "byte_size": 1084,
+      "sha256": "9240ca6540652008996fcc788fc3e46a93a15b9db730865e40f7b8033bb514e7"
+    },
+    {
+      "path": "scripts/benchmarks/rule_lexer_benchmark.py",
+      "exists": true,
+      "byte_size": 31585,
+      "sha256": "66b41f2ce3c673287b66b1550697d261ab81e1e2d2568e09addd3e4b7e3dcf9a"
+    },
+    {
+      "path": "scripts/check_repository.py",
+      "exists": true,
+      "byte_size": 17606,
+      "sha256": "8a1802656cb6b920f3632e2f6476278385e4b803656293a595195c04c7133929"
+    },
+    {
+      "path": "scripts/check_structure.py",
+      "exists": true,
+      "byte_size": 13714,
+      "sha256": "c861ba809f291de50ba5c0ace225f7599f0f0fac5ba5057d1be54130be83220d"
+    },
+    {
+      "path": "scripts/instruction_audit.py",
+      "exists": true,
+      "byte_size": 55474,
+      "sha256": "5241185c76e1cefc34fcde0f1501a2c174965d698e216251c473faccf4f64575"
+    },
+    {
+      "path": "scripts/tests/test_check_repository.py",
+      "exists": true,
+      "byte_size": 23803,
+      "sha256": "2c663701ba2d3788ba55a86296515d2270d0e1a2cfde93750599c48f06a71a52"
+    },
+    {
+      "path": "scripts/tests/test_check_structure.py",
+      "exists": true,
+      "byte_size": 17705,
+      "sha256": "0236c52f7c530fdc3b9a9d85cf3c3a3fa76716c0910f444f52a593b711d88f8f"
+    },
+    {
+      "path": "scripts/tests/test_instruction_audit.py",
+      "exists": true,
+      "byte_size": 40843,
+      "sha256": "f2075e96168040fd2cda8dbcc1aa8c8bb74925e6bbda3d9662ab7b118b53afde"
+    },
+    {
+      "path": "scripts/tests/test_instruction_catalog.py",
+      "exists": true,
+      "byte_size": 21516,
+      "sha256": "30a02a76012539743e00f46f946127e35f7e46dfed7a4c96d7270e83bca26990"
+    },
+    {
+      "path": "AxmolFighter-Client/TestsHeadless/check_rules.ps1",
+      "exists": true,
+      "byte_size": 18503,
+      "sha256": "0bc554ddd7266cdb2158ee3b90cfa4540bd58c624a0eed342400ac1b315f1e96"
+    },
+    {
+      "path": "AxmolFighter-Client/TestsHeadless/RuleLexer.ps1",
+      "exists": true,
+      "byte_size": 4294,
+      "sha256": "a4d99fcd605f1ea342e6d9fb7cf2ff46e5d0414ab4d79be1f618047eaef15872"
+    }
+  ],
+  "repository_heads_and_status": [
+    {
+      "repository": ".",
+      "head": "c7951ac0cd704a77860206ab788a38b69231323f",
+      "status": " M AxmolFighter-Client\n M README.md\n?? .github/\n?? reports/\n?? scripts/\n",
+      "tracked_diff_paths": [
+        "AxmolFighter-Client",
+        "README.md"
+      ]
+    },
+    {
+      "repository": "AxmolFighter-Client",
+      "head": "300f0b7073d53f1ea515dd5e5a8d0af0d8d8f1eb",
+      "status": " M TestsHeadless/check_rules.ps1\n?? TestsHeadless/RuleLexer.ps1\n",
+      "tracked_diff_paths": [
+        "TestsHeadless/check_rules.ps1"
+      ]
+    },
+    {
+      "repository": "AxmolFighter-Config",
+      "head": "ef8106c8bcdb34266a246acdfcab85e0608f808c",
+      "status": "",
+      "tracked_diff_paths": []
+    },
+    {
+      "repository": "AxmolFighter-Editor",
+      "head": "6ee70588db59750172bc1188d971bc997cd455bc",
+      "status": "",
+      "tracked_diff_paths": []
+    },
+    {
+      "repository": "AxmolFighter-Server",
+      "head": "3faf3e440b510412ac0985f86727874199130bab",
+      "status": "",
+      "tracked_diff_paths": []
+    },
+    {
+      "repository": "AxmolFighter-Tools",
+      "head": "a1f57b0f68f45416a7b97a81e8e2290c4d07abbc",
+      "status": "",
+      "tracked_diff_paths": []
+    },
+    {
+      "repository": "AxmolFighter-UI",
+      "head": "ddf62194bb989faf6f5db2a1224edfc01c3d0650",
+      "status": "",
+      "tracked_diff_paths": []
+    }
+  ],
+  "report_file_count_excluding_this_index": 38,
+  "report_files": [
+    {
+      "path": "assembly-check.json",
+      "byte_size": 3177,
+      "sha256": "b275c9892e1fed859290952cd74cab32c7971fe66fcd58a8d31d727760d7d87f"
+    },
+    {
+      "path": "audit-domain.md",
+      "byte_size": 9466,
+      "sha256": "db5435ab5fb9e3707ba1ab356fdfc390821b57fcfa1883b40575fce7ec8dff27"
+    },
+    {
+      "path": "audit-global.md",
+      "byte_size": 9977,
+      "sha256": "6ed227027e3c70b67fe4b332216869a6ce66bb0a1b793e83d98748b84dd07863"
+    },
+    {
+      "path": "audit.md",
+      "byte_size": 9193,
+      "sha256": "2aaa53d222dddfd1b5ab36fb9d9c49400560324ffcffab85dcbc26437f2b025c"
+    },
+    {
+      "path": "baseline.json",
+      "byte_size": 171805,
+      "sha256": "47662077ec2fc6650b21cbb33ef7326cc326dc216cce5988e45a9503f6b4cdc6"
+    },
+    {
+      "path": "catalog.json",
+      "byte_size": 600469,
+      "sha256": "8f7ac58d5c0e5a1a276625ef3b49ec94001d9c9b34ba4fec71b1387ae03ac0f7"
+    },
+    {
+      "path": "change-list.md",
+      "byte_size": 8386,
+      "sha256": "21b6a65182e2e7fcd245fbde5cc63997a3e1a3e37a05f681926eba7245097e62"
+    },
+    {
+      "path": "change-proposals.json",
+      "byte_size": 46866,
+      "sha256": "bbf12e66c7248b625615a2a32526b2876c2d76dd8e52ca8ee7e72b06b06576df"
+    },
+    {
+      "path": "engineering-map.json",
+      "byte_size": 23902,
+      "sha256": "8e5b36d3e95314b240c6261c0edda945af7869d46d8556187d84fdcda71ee63f"
+    },
+    {
+      "path": "engineering-map.md",
+      "byte_size": 7411,
+      "sha256": "1cff06886264d7fadcc8c827967bb00460409c06c57c00920a465ce49899ad00"
+    },
+    {
+      "path": "evidence-index.md",
+      "byte_size": 12108,
+      "sha256": "a2c62b64ed87ce8344306d7914ce02bec2020bd69c8c01d1afefcedd89b54800"
+    },
+    {
+      "path": "experiment-status.md",
+      "byte_size": 2757,
+      "sha256": "683d517cdfa45d72436c343d1a69c0acb7a2fc8d99254cc58351fe6d6fa79995"
+    },
+    {
+      "path": "global-rule-check-command-map.json",
+      "byte_size": 331090,
+      "sha256": "1c271915eb38a5762c3a9afe010722cdca6d634d83e198149b6a9de5bc9c4dbc"
+    },
+    {
+      "path": "global-rule-check-command-map.md",
+      "byte_size": 58526,
+      "sha256": "99a2179019a95dde41f7d36f91b52481aa6e493b89bfdf489adcfc1502841f25"
+    },
+    {
+      "path": "inventory-boundaries.md",
+      "byte_size": 4553,
+      "sha256": "65660e7e0c75645fad3a3c284b00668f769b6a085c2d370bf62b32f23921934d"
+    },
+    {
+      "path": "mechanism-coverage.md",
+      "byte_size": 5408,
+      "sha256": "61b8c06329cbd13738416ed7769cb068302dd5e9d22aa9615a85d2fe60c48f8c"
+    },
+    {
+      "path": "protected-external-history.json",
+      "byte_size": 7866,
+      "sha256": "d51163d171e2b97f25042dab9fc4d1024499a6442aa92e3cf917f7f214356583"
+    },
+    {
+      "path": "rule-check-command-map.json",
+      "byte_size": 276524,
+      "sha256": "39adf2e2689ab529ff48aff59bee0556164d1897a8dc5a4703f40a0071fc8774"
+    },
+    {
+      "path": "rule-check-command-map.md",
+      "byte_size": 37023,
+      "sha256": "fb614ac1832958abf5c99c5db5a2e741ae04f7ce328aafd7fca6c38eac8233c0"
+    },
+    {
+      "path": "rules-domain.json",
+      "byte_size": 196769,
+      "sha256": "e2f76523bae6c2f78cbfd78214012aa24393cff4fb41566df9653324144baee3"
+    },
+    {
+      "path": "rules-global.json",
+      "byte_size": 164240,
+      "sha256": "ca59662631654d27909ab7a7ae9d9de7a8ee8d30f4015bd24b26c6b9f164ab2c"
+    },
+    {
+      "path": "source-scope.json",
+      "byte_size": 66077,
+      "sha256": "6d029041bb551add3fd16226af7b65a792a70288f4e4acaa9f0ca983c206ff42"
+    },
+    {
+      "path": "validation/checker-review.raw.json",
+      "byte_size": 2576,
+      "sha256": "a140cbbf6131d4ce3876bafe2c9d364349406ac8c5b8ad84f759f8f80061b148"
+    },
+    {
+      "path": "validation/checker-review.raw.md",
+      "byte_size": 2576,
+      "sha256": "a140cbbf6131d4ce3876bafe2c9d364349406ac8c5b8ad84f759f8f80061b148"
+    },
+    {
+      "path": "validation/domain-audit.raw.json",
+      "byte_size": 117897,
+      "sha256": "e638f2a1954b73a6231b9503855305e00239db195bcc3c73dba75f7cd7738bc1"
+    },
+    {
+      "path": "validation/domain-audit.raw.md",
+      "byte_size": 92414,
+      "sha256": "0f6f502fd9766b9eddbb967a35207eec82dda86031c35be8653c8df9e8d56bb3"
+    },
+    {
+      "path": "validation/domain-reference-review.json",
+      "byte_size": 55943,
+      "sha256": "d9009000f667513bd44b9e86882d5b8d341e339302c40c06fb28bbea7e6cdd60"
+    },
+    {
+      "path": "validation/final-report-review.json",
+      "byte_size": 3748,
+      "sha256": "dd4f2cf30ab1c5ed40446e53609cdc2d8311df2eb92da6e8e0d14de6ab2565df"
+    },
+    {
+      "path": "validation/frozen-lexer.report.json",
+      "byte_size": 35604,
+      "sha256": "ace50f715fb69ed9dd1088810367c8d96bc52582a5d51ce353c1eba0a14118c2"
+    },
+    {
+      "path": "validation/global-audit.raw.json",
+      "byte_size": 108255,
+      "sha256": "6f68fb94a9791c5f643db3968b3061ad858d580d1de006a989359877d2ba13e8"
+    },
+    {
+      "path": "validation/global-audit.raw.md",
+      "byte_size": 108266,
+      "sha256": "1ef0ccadae73772ef71faf0cbb185c2adec2cc016211b79d045839754b56e0f8"
+    },
+    {
+      "path": "validation/global-reference-review.json",
+      "byte_size": 96369,
+      "sha256": "3fbaff9625b95c5700f8a80a1bc2f72461d9474fb0908b1f612bd952af03ccf8"
+    },
+    {
+      "path": "validation/parent-global-review.md",
+      "byte_size": 3496,
+      "sha256": "f6add29ab536e0031b2a6c53d976305a20702009dc9301c7bd1e83222e519227"
+    },
+    {
+      "path": "validation/parent-review.md",
+      "byte_size": 5088,
+      "sha256": "0350a38a1f3ed8a3a682a76ba1ddaf233a8c75d060d0e914cb2ab7cedf53ae60"
+    },
+    {
+      "path": "validation/preservation.json",
+      "byte_size": 14417,
+      "sha256": "3c10b8c9777449b1aaf4824554e9c9e49ed3afc8f7cc0609bbe1b27930f3cb32"
+    },
+    {
+      "path": "validation/static-lexer.json",
+      "byte_size": 815,
+      "sha256": "5a04233c9b09dfb0adbff6bff7320b1edb5ba3c54df459b878d0faae3784963c"
+    },
+    {
+      "path": "validation/static-lexer.log",
+      "byte_size": 1412,
+      "sha256": "70a6f3fa2dd9a9d60279ad2a8269671bfdfb58066c24377c939a8e80032b6b34"
+    },
+    {
+      "path": "verification-plan.md",
+      "byte_size": 1527,
+      "sha256": "074420849a2af8a50d124d3b56b3009ab693445b88a39dc27e9fff0fb3706884"
+    }
+  ],
+  "index_self_excluded": true,
+  "index_is_trusted_external_timestamp": false,
+  "evidence_reuse": "Final static/lexer results and successful protected-history comparisons were reused; report assembly did not trigger reruns.",
+  "final_index_and_report_consistency_failures": []
+}

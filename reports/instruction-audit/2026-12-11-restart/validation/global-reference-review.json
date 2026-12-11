@@ -1,0 +1,3820 @@
+{
+  "recorded_at": "2026-12-10T20:51:31.412543+00:00",
+  "kind": "quote_locator_and_binary_identity_validation_not_semantic_proof",
+  "quote_count": 233,
+  "quote_matches": 233,
+  "evidence_locator_count": 238,
+  "valid_evidence_locators": 238,
+  "quotes": [
+    {
+      "id": "PL-R-001",
+      "path": "AGENTS.md",
+      "lines": [
+        5,
+        5
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-002",
+      "path": "AGENTS.md",
+      "lines": [
+        5,
+        5
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-003",
+      "path": "AGENTS.md",
+      "lines": [
+        15,
+        15
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-004",
+      "path": "AGENTS.md",
+      "lines": [
+        15,
+        15
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-005",
+      "path": "AGENTS.md",
+      "lines": [
+        17,
+        17
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-006",
+      "path": "AGENTS.md",
+      "lines": [
+        22,
+        22
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-007",
+      "path": "AGENTS.md",
+      "lines": [
+        23,
+        23
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-008",
+      "path": "AGENTS.md",
+      "lines": [
+        23,
+        23
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-009",
+      "path": "AGENTS.md",
+      "lines": [
+        24,
+        24
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-010",
+      "path": "AGENTS.md",
+      "lines": [
+        24,
+        24
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-011",
+      "path": "AGENTS.md",
+      "lines": [
+        24,
+        24
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-012",
+      "path": "AGENTS.md",
+      "lines": [
+        25,
+        25
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-014",
+      "path": "AGENTS.md",
+      "lines": [
+        26,
+        26
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-015",
+      "path": "AGENTS.md",
+      "lines": [
+        26,
+        26
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-016",
+      "path": "AGENTS.md",
+      "lines": [
+        26,
+        26
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-017",
+      "path": "AGENTS.md",
+      "lines": [
+        26,
+        26
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-018",
+      "path": "AGENTS.md",
+      "lines": [
+        26,
+        26
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-019",
+      "path": "AGENTS.md",
+      "lines": [
+        29,
+        29
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-020",
+      "path": "AGENTS.md",
+      "lines": [
+        29,
+        29
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-021",
+      "path": "AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-022",
+      "path": "AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-023",
+      "path": "AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-024",
+      "path": "AGENTS.md",
+      "lines": [
+        31,
+        31
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-025",
+      "path": "AGENTS.md",
+      "lines": [
+        31,
+        31
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-026",
+      "path": "AGENTS.md",
+      "lines": [
+        31,
+        31
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-027",
+      "path": "AGENTS.md",
+      "lines": [
+        32,
+        32
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-028",
+      "path": "AGENTS.md",
+      "lines": [
+        32,
+        32
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-029",
+      "path": "AGENTS.md",
+      "lines": [
+        32,
+        32
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-030",
+      "path": "AGENTS.md",
+      "lines": [
+        32,
+        32
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-031",
+      "path": "AGENTS.md",
+      "lines": [
+        33,
+        33
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-032",
+      "path": "AGENTS.md",
+      "lines": [
+        33,
+        33
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-033",
+      "path": "AGENTS.md",
+      "lines": [
+        34,
+        34
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-034",
+      "path": "AGENTS.md",
+      "lines": [
+        35,
+        35
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-035",
+      "path": "AGENTS.md",
+      "lines": [
+        35,
+        35
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-036",
+      "path": "AGENTS.md",
+      "lines": [
+        35,
+        35
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-037",
+      "path": "AGENTS.md",
+      "lines": [
+        36,
+        36
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-038",
+      "path": "AGENTS.md",
+      "lines": [
+        36,
+        36
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-039",
+      "path": "AGENTS.md",
+      "lines": [
+        37,
+        37
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-040",
+      "path": "AGENTS.md",
+      "lines": [
+        37,
+        37
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-041",
+      "path": "AGENTS.md",
+      "lines": [
+        38,
+        38
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-042",
+      "path": "AGENTS.md",
+      "lines": [
+        38,
+        38
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-043",
+      "path": "AGENTS.md",
+      "lines": [
+        38,
+        38
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-044",
+      "path": "AGENTS.md",
+      "lines": [
+        39,
+        39
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-045",
+      "path": "AGENTS.md",
+      "lines": [
+        40,
+        40
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-046",
+      "path": "AGENTS.md",
+      "lines": [
+        45,
+        45
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-047",
+      "path": "AGENTS.md",
+      "lines": [
+        45,
+        45
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-048",
+      "path": "AGENTS.md",
+      "lines": [
+        45,
+        45
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-049",
+      "path": "AGENTS.md",
+      "lines": [
+        45,
+        45
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-050",
+      "path": "AGENTS.md",
+      "lines": [
+        46,
+        46
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-051",
+      "path": "AGENTS.md",
+      "lines": [
+        49,
+        49
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-052",
+      "path": "AGENTS.md",
+      "lines": [
+        49,
+        49
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-053",
+      "path": "AGENTS.md",
+      "lines": [
+        49,
+        49
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-054",
+      "path": "AGENTS.md",
+      "lines": [
+        50,
+        50
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-055",
+      "path": "AGENTS.md",
+      "lines": [
+        50,
+        50
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-056",
+      "path": "AGENTS.md",
+      "lines": [
+        50,
+        50
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-057",
+      "path": "AGENTS.md",
+      "lines": [
+        50,
+        50
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-058",
+      "path": "AGENTS.md",
+      "lines": [
+        51,
+        51
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-059",
+      "path": "AGENTS.md",
+      "lines": [
+        51,
+        51
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-060",
+      "path": "AGENTS.md",
+      "lines": [
+        51,
+        51
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-061",
+      "path": "AGENTS.md",
+      "lines": [
+        65,
+        66
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-062",
+      "path": "AGENTS.md",
+      "lines": [
+        68,
+        68
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-U001",
+      "path": "AGENTS.md",
+      "lines": [
+        19,
+        19
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-R-U002",
+      "path": "AGENTS.md",
+      "lines": [
+        25,
+        25
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-001",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        3,
+        3
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-002",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        5,
+        5
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-003",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        5,
+        5
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-004",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        9,
+        9
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-005",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        9,
+        9
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-006",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        9,
+        9
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-007",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        9,
+        9
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-008",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        9,
+        9
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-009",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        9,
+        9
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-010",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        9,
+        9
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-011",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        9,
+        9
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-012",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        10,
+        10
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-013",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        10,
+        10
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-014",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        11,
+        11
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-015",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        12,
+        12
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-016",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        11,
+        11
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-017",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        11,
+        11
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-018",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        12,
+        12
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-019",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        12,
+        12
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-020",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        14,
+        14
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-021",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        16,
+        16
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-022",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        17,
+        17
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-023",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        17,
+        17
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-024",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        25,
+        25
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-025",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        25,
+        25
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-026",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        25,
+        25
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-027",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        25,
+        25
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-028",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        25,
+        25
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-029",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        26,
+        26
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-030",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        26,
+        26
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-031",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        26,
+        26
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-032",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        26,
+        26
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-033",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        26,
+        26
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-034",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        28,
+        28
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-035",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        28,
+        28
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-036",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        28,
+        28
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-037",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        28,
+        28
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-038",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-039",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-040",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-041",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-042",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-043",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-044",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-PROG-01",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-PROG-02",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-PROG-03",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-PROG-04",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-PROG-05",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-PROG-06",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-PROG-07",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-PROG-08",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-PROG-09",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-PROG-10",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-PROG-11",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-PROG-12",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-PROG-13",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-PROG-14",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-PROG-15",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-045",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        33,
+        33
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-046",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        33,
+        33
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-047",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        33,
+        33
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-048",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        33,
+        33
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-049",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        34,
+        34
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-050",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        34,
+        34
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-051",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        35,
+        35
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-TOWN-01",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        35,
+        35
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-TOWN-02",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        35,
+        35
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-TOWN-03",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        35,
+        35
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-TOWN-04",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        36,
+        36
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-052",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        36,
+        36
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-TOWN-05",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        36,
+        36
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-TOWN-06",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        36,
+        36
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-053",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        43,
+        43
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-054",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        44,
+        44
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-055",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        45,
+        45
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-056",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        46,
+        46
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-057",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        47,
+        47
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-058",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        49,
+        49
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-059",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        49,
+        49
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-060",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        50,
+        50
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-061",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        51,
+        51
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-062",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        51,
+        51
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-063",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        51,
+        51
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-064",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        51,
+        51
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-SKILL-WIRE-01",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        52,
+        52
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-SKILL-WIRE-02",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        52,
+        52
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-SKILL-WIRE-03",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        52,
+        52
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-SKILL-WIRE-04",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        52,
+        52
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-SKILL-WIRE-05",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        52,
+        52
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-SKILL-WIRE-06",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        52,
+        52
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-SKILL-WIRE-07",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        52,
+        52
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-SKILL-WIRE-08",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        52,
+        52
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-SKILL-WIRE-09",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        52,
+        52
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-SKILL-WIRE-10",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        52,
+        52
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-SKILL-WIRE-11",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        52,
+        52
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-SKILL-WIRE-12",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        52,
+        52
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-SKILL-WIRE-13",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        52,
+        52
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-SKILL-WIRE-14",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        52,
+        52
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-SKILL-WIRE-15",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        52,
+        52
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-SKILL-WIRE-16",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        52,
+        52
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-065",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        58,
+        58
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-066",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        58,
+        58
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-067",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        59,
+        59
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-068",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        62,
+        62
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-069",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        62,
+        62
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-070",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        62,
+        62
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-071",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        62,
+        62
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-072",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        62,
+        62
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-073",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        64,
+        64
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-074",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        65,
+        65
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-075",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        65,
+        65
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-076",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        65,
+        65
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-077",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        65,
+        65
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-078",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        66,
+        66
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-079",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        67,
+        67
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-080",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        67,
+        67
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-081",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        67,
+        67
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-082",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        67,
+        67
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-083",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        68,
+        68
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-084",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        68,
+        68
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-085",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        69,
+        69
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-086",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        69,
+        69
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-087",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        75,
+        75
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-088",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        69,
+        69
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U002",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        10,
+        10
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U003",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        12,
+        12
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U004",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        17,
+        17
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U010",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        35,
+        35
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U020",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        65,
+        65
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U022",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        66,
+        66
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U023",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        67,
+        67
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U001",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        5,
+        5
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U005",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        18,
+        18
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U006",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        26,
+        26
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U007",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        30,
+        30
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U008",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        33,
+        33
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U009",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        34,
+        34
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U011",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        36,
+        36
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U012",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        52,
+        52
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U013",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        53,
+        53
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U014",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        54,
+        54
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U015",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        55,
+        55
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U016",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        56,
+        56
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U017",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        57,
+        57
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U018",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        58,
+        58
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U019",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        62,
+        62
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U021",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        65,
+        65
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U024",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        69,
+        69
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U025",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        70,
+        70
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U026",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        71,
+        71
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U027",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        72,
+        72
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U028",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        73,
+        73
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-S-U029",
+      "path": "AxmolFighter-Server/AGENTS.md",
+      "lines": [
+        74,
+        74
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-E-001",
+      "path": "AxmolFighter-Editor/AGENTS.md",
+      "lines": [
+        6,
+        6
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-E-002",
+      "path": "AxmolFighter-Editor/AGENTS.md",
+      "lines": [
+        7,
+        7
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-E-003",
+      "path": "AxmolFighter-Editor/AGENTS.md",
+      "lines": [
+        8,
+        8
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-E-004",
+      "path": "AxmolFighter-Editor/AGENTS.md",
+      "lines": [
+        8,
+        8
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-E-005",
+      "path": "AxmolFighter-Editor/AGENTS.md",
+      "lines": [
+        16,
+        16
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-E-006",
+      "path": "AxmolFighter-Editor/AGENTS.md",
+      "lines": [
+        17,
+        17
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-E-U001",
+      "path": "AxmolFighter-Editor/AGENTS.md",
+      "lines": [
+        6,
+        6
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-E-U002",
+      "path": "AxmolFighter-Editor/AGENTS.md",
+      "lines": [
+        7,
+        7
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-D-001",
+      "path": "README.md",
+      "lines": [
+        191,
+        191
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-D-002",
+      "path": "README.md",
+      "lines": [
+        202,
+        202
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-D-003",
+      "path": "README.md",
+      "lines": [
+        325,
+        325
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-D-004",
+      "path": "README.md",
+      "lines": [
+        326,
+        326
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-D-005",
+      "path": "README.md",
+      "lines": [
+        208,
+        208
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-D-006",
+      "path": "README.md",
+      "lines": [
+        208,
+        208
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-D-007",
+      "path": "Reference/重构总计划.md",
+      "lines": [
+        118,
+        118
+      ],
+      "exact_quote_matches": true
+    },
+    {
+      "id": "PL-D-008",
+      "path": "README.md",
+      "lines": [
+        423,
+        423
+      ],
+      "exact_quote_matches": true
+    }
+  ],
+  "evidence": [
+    {
+      "evidence": "E-check-comments",
+      "locator": "AxmolFighter-Client/TestsHeadless/check_rules.ps1:24-29",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-check-comments",
+      "locator": "AxmolFighter-Client/TestsHeadless/check_rules.ps1:264-281",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-check-comments",
+      "locator": "AxmolFighter-Client/TestsHeadless/check_rules.ps1:105-125",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-check-comments",
+      "locator": "AxmolFighter-Client/TestsHeadless/check_rules.ps1:472-477",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-check-logs",
+      "locator": "AxmolFighter-Client/TestsHeadless/check_rules.ps1:338-344",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-check-logs",
+      "locator": "AxmolFighter-Client/TestsHeadless/check_rules.ps1:472-477",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-check-limits",
+      "locator": "scripts/check_structure.py:2-6",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-check-limits",
+      "locator": "AxmolFighter-Client/TestsHeadless/check_rules.ps1:333-344",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-check-limits",
+      "locator": "AxmolFighter-Client/TestsHeadless/check_rules.ps1:410-439",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-types",
+      "locator": "AxmolFighter-Client/Source/mugen/conf/SkillLeafId.h:8",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-types",
+      "locator": "AxmolFighter-Client/Source/mugen/conf/tables/LoadoutTables.h:13",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-types",
+      "locator": "AxmolFighter-Client/Source/mugen/conf/SkillEntryKey.h:16",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-types",
+      "locator": "AxmolFighter-Client/Source/mugen/conf/GameDef.h:11",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-types",
+      "locator": "AxmolFighter-Client/Source/mugen/conf/GameDef.h:76",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-nullable",
+      "locator": "AxmolFighter-Client/Source/mugen/core/ecs/ECSManager.h:100-111",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-nullable",
+      "locator": "AxmolFighter-Editor/Source/core/ServiceRegistry.h:22-29",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-pipelines",
+      "locator": "AxmolFighter-Tools/config_converter/run_config_converter.ps1:75-84",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-pipelines",
+      "locator": "AxmolFighter-Tools/protoc/run_proto_gen.ps1:7-22",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-shared-build",
+      "locator": "AxmolFighter-Server/battle/CMakeLists.txt:4-5",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-shared-build",
+      "locator": "AxmolFighter-Server/battle/CMakeLists.txt:10-13",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-shared-build",
+      "locator": "AxmolFighter-Server/battle/CMakeLists.txt:79-107",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-shared-build",
+      "locator": "AxmolFighter-Server/battle/CMakeLists.txt:174-193",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-topology",
+      "locator": "AxmolFighter-Server/game/gateway/src/server_registry.rs:70-105",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-topology",
+      "locator": "AxmolFighter-Server/game/gateway/src/server_registry.rs:115-119",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-topology",
+      "locator": "AxmolFighter-Server/battle/tests/battle_result_queue_test.cpp:40-60",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-topology",
+      "locator": "AxmolFighter-Server/start-stack.ps1:53-75",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-routing",
+      "locator": "AxmolFighter-Server/game/gateway/gateway.toml:1-25",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-routing",
+      "locator": "AxmolFighter-Server/game/backend-framework/src/service_id.rs:12-14",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-routing",
+      "locator": "AxmolFighter-Server/battle/src/framework/Protocol.h:16-18",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-routing",
+      "locator": "AxmolFighter-Server/game/gateway/src/router.rs:47-67",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-auth-resolve",
+      "locator": "AxmolFighter-Server/game/backend-framework/src/internal_auth.rs:3-34",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-auth-resolve",
+      "locator": "AxmolFighter-Server/game/backend-framework/src/internal_auth.rs:42-82",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-auth-resolve",
+      "locator": "AxmolFighter-Server/game/gateway/src/config.rs:36-47",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-auth-resolve",
+      "locator": "AxmolFighter-Server/game/game/src/config.rs:69",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-auth-resolve",
+      "locator": "AxmolFighter-Server/game/town/src/config.rs:155-166",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-auth-resolve",
+      "locator": "AxmolFighter-Server/battle/src/BattleConfigLoader.cpp:32-56",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-auth-resolve",
+      "locator": "AxmolFighter-Server/battle/tests/battle_config_loader_test.cpp:29-92",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-auth-resolve",
+      "locator": "AxmolFighter-Server/battle/src/BattleServer.h:15-20",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-auth-register",
+      "locator": "AxmolFighter-Server/game/gateway/src/internal_listener.rs:400-416",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-auth-register",
+      "locator": "AxmolFighter-Server/game/gateway/src/internal_listener.rs:802-803",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-auth-register",
+      "locator": "AxmolFighter-Server/game/gateway/src/internal_listener.rs:959-960",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-auth-register",
+      "locator": "AxmolFighter-Server/battle/src/framework/BackendClient.cpp:290-307",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-auth-register",
+      "locator": "AxmolFighter-Server/game/backend-framework/src/gateway_client.rs:170-176",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-listeners",
+      "locator": "AxmolFighter-Server/game/base/src/net/tcp_server.rs:25-36",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-listeners",
+      "locator": "AxmolFighter-Server/game/base/src/net/tcp_server.rs:138-177",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-listeners",
+      "locator": "AxmolFighter-Server/game/base/src/net/tcp_server.rs:180-186",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-listeners",
+      "locator": "AxmolFighter-Server/game/base/src/net/tcp_server.rs:226-249",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-listeners",
+      "locator": "AxmolFighter-Server/game/gateway/src/main.rs:72-139",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-listeners",
+      "locator": "AxmolFighter-Server/game/gateway/src/main.rs:169-211",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-listeners",
+      "locator": "AxmolFighter-Server/game/gateway/src/main.rs:223-260",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-frames",
+      "locator": "AxmolFighter-Server/game/gateway/src/codec.rs:3",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-frames",
+      "locator": "AxmolFighter-Server/game/gateway/src/codec.rs:19-61",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-frames",
+      "locator": "AxmolFighter-Server/game/backend-framework/src/codec.rs:3-4",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-frames",
+      "locator": "AxmolFighter-Server/game/backend-framework/src/codec.rs:22-38",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-frames",
+      "locator": "AxmolFighter-Server/game/backend-framework/src/codec.rs:50-68",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-frames",
+      "locator": "AxmolFighter-Server/game/backend-framework/src/codec.rs:76-82",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-frames",
+      "locator": "AxmolFighter-Server/battle/src/framework/Protocol.h:9-18",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-internal-ids",
+      "locator": "AxmolFighter-Server/game/protocol/pb/game_battle.proto:30",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-internal-ids",
+      "locator": "AxmolFighter-Server/game/protocol/pb/game_battle.proto:52",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-internal-ids",
+      "locator": "AxmolFighter-Server/game/protocol/pb/game_battle.proto:69",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-internal-ids",
+      "locator": "AxmolFighter-Server/game/protocol/pb/game_battle.proto:98",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-internal-ids",
+      "locator": "AxmolFighter-Server/game/protocol/pb/game_battle.proto:110",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-internal-ids",
+      "locator": "AxmolFighter-Server/game/protocol/pb/game_battle.proto:123",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-internal-ids",
+      "locator": "AxmolFighter-Server/game/protocol/pb/game_battle.proto:129",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-queue",
+      "locator": "AxmolFighter-Server/battle/src/battle/BattleResultQueue.h:18",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-queue",
+      "locator": "AxmolFighter-Server/battle/src/battle/BattleResultQueue.cpp:14-50",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-queue",
+      "locator": "AxmolFighter-Server/battle/tests/battle_result_queue_test.cpp:18-37",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-queue",
+      "locator": "AxmolFighter-Server/battle/tests/battle_result_queue_test.cpp:63-97",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-queue",
+      "locator": "AxmolFighter-Server/battle/src/BattleServer.cpp:10-13",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-queue",
+      "locator": "AxmolFighter-Server/battle/src/BattleServer.cpp:122-140",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-battle-lifecycle",
+      "locator": "AxmolFighter-Server/battle/src/main.cpp:48-69",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-battle-lifecycle",
+      "locator": "AxmolFighter-Server/battle/src/framework/BackendClient.cpp:319-343",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-battle-lifecycle",
+      "locator": "AxmolFighter-Server/battle/src/BattleServer.cpp:82-88",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-battle-lifecycle",
+      "locator": "AxmolFighter-Server/battle/src/BattleServer.cpp:132-140",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-battle-lifecycle",
+      "locator": "AxmolFighter-Server/battle-common.ps1:18-26",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-battle-lifecycle",
+      "locator": "AxmolFighter-Server/battle-common.ps1:77-97",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-game-disconnect",
+      "locator": "AxmolFighter-Server/game/backend-framework/src/gateway_client.rs:60-100",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-game-disconnect",
+      "locator": "AxmolFighter-Server/game/game/src/game_shared/mod.rs:1000-1027",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-game-disconnect",
+      "locator": "AxmolFighter-Server/game/game/src/game_shared/mod.rs:1102-1134",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-game-disconnect",
+      "locator": "AxmolFighter-Server/game/game/src/game_shared/mod.rs:1680-1681",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-game-disconnect",
+      "locator": "AxmolFighter-Server/game/game/src/game_shared/mod.rs:1842-1904",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-town-reconnect",
+      "locator": "AxmolFighter-Server/game/town/src/main.rs:32-66",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-town-reconnect",
+      "locator": "AxmolFighter-Server/game/backend-framework/src/bootstrap.rs:50-83",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-town-reconnect",
+      "locator": "AxmolFighter-Server/game/backend-framework/src/gateway_client.rs:23-47",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-town-reconnect",
+      "locator": "AxmolFighter-Server/game/backend-framework/src/gateway_client.rs:51-105",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-town-reconnect",
+      "locator": "AxmolFighter-Server/game/backend-framework/src/gateway_client.rs:170-176",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-town-reconnect",
+      "locator": "AxmolFighter-Server/game/town/src/delegate.rs:78-92",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-town-reconnect",
+      "locator": "AxmolFighter-Server/game/town/src/delegate.rs:103-120",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-town-reconnect",
+      "locator": "AxmolFighter-Server/game/town/src/delegate.rs:156-157",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-town-reconnect",
+      "locator": "AxmolFighter-Server/game/town/src/scene.rs:1047-1052",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-town-reconnect",
+      "locator": "AxmolFighter-Server/game/town/src/delegate.rs:228-249",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-town-removal",
+      "locator": "AxmolFighter-Server/game/town/src/scene.rs:550-665",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-town-removal",
+      "locator": "AxmolFighter-Server/game/town/src/scene.rs:845-859",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-town-removal",
+      "locator": "AxmolFighter-Server/game/town/src/scene.rs:1075-1123",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-town-removal",
+      "locator": "AxmolFighter-Server/game/town/src/scene.rs:1127-1162",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-town-removal",
+      "locator": "AxmolFighter-Server/game/town/src/scene.rs:1268-1271",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-town-removal",
+      "locator": "AxmolFighter-Server/game/town/src/scene.rs:1313-1315",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-town-removal",
+      "locator": "AxmolFighter-Server/game/town/src/scene.rs:2515-2565",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-lua",
+      "locator": "AxmolFighter-Server/game/game/src/tables.rs:76-147",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-lua",
+      "locator": "AxmolFighter-Server/game/game/src/main.rs:37-45",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-lua",
+      "locator": "AxmolFighter-Server/game/town/src/tables.rs:22-46",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-lua",
+      "locator": "AxmolFighter-Server/game/town/src/tables.rs:58-67",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-lua",
+      "locator": "AxmolFighter-Server/game/game/src/config.rs:7-12",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-lua",
+      "locator": "AxmolFighter-Server/game/game/src/config.rs:53-70",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-lua",
+      "locator": "AxmolFighter-Server/game/game/game.toml:14-16",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-lua",
+      "locator": "AxmolFighter-Server/game/town/src/config.rs:9-27",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-lua",
+      "locator": "AxmolFighter-Server/game/town/src/config.rs:155-166",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-schema",
+      "locator": "AxmolFighter-Client/Source/mugen/conf/ConfigFormat.h:19-22",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-schema",
+      "locator": "AxmolFighter-Client/Source/mugen/conf/ConfigFormat.h:54-57",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-schema",
+      "locator": "AxmolFighter-Client/Source/mugen/conf/ReflectedConfig.cpp:27-60",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-account",
+      "locator": "AxmolFighter-Server/game/game/src/player/account.rs:18-47",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-account",
+      "locator": "AxmolFighter-Server/game/game/src/player/account.rs:119-155",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-account",
+      "locator": "AxmolFighter-Server/game/game/src/player/account.rs:200-219",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-account",
+      "locator": "AxmolFighter-Server/game/game/src/player/account.rs:244-255",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-account",
+      "locator": "AxmolFighter-Server/game/game/migrations/20260616000001_create_accounts.sql:2-8",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-account",
+      "locator": "AxmolFighter-Server/game/game/migrations/20261217000009_accounts_password_hash.sql:1-7",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-account",
+      "locator": "AxmolFighter-Server/game/game/src/main.rs:56-59",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade",
+      "locator": "AxmolFighter-Server/game/game/src/player/skill_upgrade.rs:9-54",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade",
+      "locator": "AxmolFighter-Server/game/game/src/player/skill_upgrade.rs:96-157",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade",
+      "locator": "AxmolFighter-Server/game/game/src/tables.rs:350-386",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade",
+      "locator": "AxmolFighter-Server/game/game/src/tables.rs:710-784",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-schema",
+      "locator": "AxmolFighter-Server/game/game/migrations/20261219000011_character_skill_levels.sql:1-6",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-schema",
+      "locator": "AxmolFighter-Server/game/game/src/player/skill_upgrade.rs:315-350",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-schema",
+      "locator": "AxmolFighter-Server/game/game/src/player/skill_upgrade.rs:508-537",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-defaults",
+      "locator": "AxmolFighter-Server/game/game/src/tables.rs:252-303",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-defaults",
+      "locator": "AxmolFighter-Server/game/game/src/tables.rs:328-346",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-defaults",
+      "locator": "AxmolFighter-Server/game/game/src/tables.rs:812-845",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-defaults",
+      "locator": "AxmolFighter-Server/game/game/src/player/skill_upgrade.rs:440-505",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-cost",
+      "locator": "AxmolFighter-Server/game/game/src/tables.rs:39-45",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-cost",
+      "locator": "AxmolFighter-Server/game/game/src/tables.rs:127-138",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-cost",
+      "locator": "AxmolFighter-Server/game/game/src/tables.rs:350-386",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-cost",
+      "locator": "AxmolFighter-Server/game/game/src/player/skill_upgrade.rs:96-149",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-cost",
+      "locator": "AxmolFighter-Server/game/game/src/player/skill_upgrade.rs:352-426",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-locks",
+      "locator": "AxmolFighter-Server/game/game/src/player/skill_upgrade.rs:9-18",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-locks",
+      "locator": "AxmolFighter-Server/game/game/src/player/skill_upgrade.rs:96-104",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-locks",
+      "locator": "AxmolFighter-Server/game/game/src/player/character.rs:192-215",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-locks",
+      "locator": "AxmolFighter-Server/game/game/src/player/profession.rs:12-24",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-locks",
+      "locator": "AxmolFighter-Server/game/game/src/player/profession.rs:59-74",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-locks",
+      "locator": "AxmolFighter-Server/game/game/src/game_shared/mod.rs:83-94",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-locks",
+      "locator": "AxmolFighter-Server/game/game/src/game_shared/mod.rs:297-307",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-cache",
+      "locator": "AxmolFighter-Server/game/game/src/player/skill_upgrade.rs:59-83",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-cache",
+      "locator": "AxmolFighter-Server/game/game/src/player/skill_upgrade.rs:263-312",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-upgrade-cache",
+      "locator": "AxmolFighter-Server/game/game/src/game_shared/mod.rs:310-315",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-skill-wire",
+      "locator": "AxmolFighter-Server/game/protocol/pb/client_game.proto:723-747",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-skill-wire",
+      "locator": "AxmolFighter-Server/game/protocol/pb/game_types.proto:129-132",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-skill-wire",
+      "locator": "AxmolFighter-Server/game/protocol/pb/game_types.proto:159-163",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-skill-wire",
+      "locator": "AxmolFighter-Server/game/game/src/player/mod.rs:93-96",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-skill-wire",
+      "locator": "AxmolFighter-Server/game/game/src/player/skill_upgrade.rs:160-175",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-skill-restore",
+      "locator": "AxmolFighter-Server/game/game/src/player/character.rs:160-181",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-skill-restore",
+      "locator": "AxmolFighter-Server/game/game/src/player/character.rs:12-28",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-skill-restore",
+      "locator": "AxmolFighter-Server/game/game/src/player/character.rs:254-268",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-skill-restore",
+      "locator": "AxmolFighter-Server/game/game/src/player/character.rs:312-317",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-skill-restore",
+      "locator": "AxmolFighter-Server/game/game/src/game_shared/data.rs:119-150",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-skill-restore",
+      "locator": "AxmolFighter-Server/game/game/src/game_shared/data.rs:199-207",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-skill-restore",
+      "locator": "AxmolFighter-Server/game/game/src/game_shared/data.rs:267-335",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-skill-restore",
+      "locator": "AxmolFighter-Server/game/game/src/player/skill_upgrade.rs:440-491",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-skill-errors",
+      "locator": "AxmolFighter-Server/game/game/src/tables.rs:458-488",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-skill-errors",
+      "locator": "AxmolFighter-Server/game/game/src/player/skill_upgrade.rs:9-54",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-skill-errors",
+      "locator": "AxmolFighter-Server/game/game/src/player/skill_upgrade.rs:96-157",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-skill-errors",
+      "locator": "AxmolFighter-Server/game/game/src/player/skill_upgrade.rs:228-260",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-skill-errors",
+      "locator": "AxmolFighter-Server/game/game/src/player/skill_upgrade.rs:358-417",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-party-claim",
+      "locator": "AxmolFighter-Server/game/game/src/game_shared/mod.rs:1102-1130",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-party-claim",
+      "locator": "AxmolFighter-Server/game/game/src/game_shared/mod.rs:1171-1183",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-yasio",
+      "locator": "AxmolFighter-Server/battle/src/framework/BackendClient.cpp:10-17",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-yasio",
+      "locator": "AxmolFighter-Server/battle/src/framework/BackendClient.cpp:31-41",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-yasio",
+      "locator": "AxmolFighter-Server/battle/src/framework/BackendClient.cpp:64-67",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-yasio",
+      "locator": "AxmolFighter-Server/battle/src/BattleServer.cpp:50-67",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-while",
+      "locator": "AxmolFighter-Server/battle/src/BattleConfigLoader.cpp:73-89",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-while",
+      "locator": "AxmolFighter-Server/battle/src/battle/BattleRoom.cpp:535-550",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-while",
+      "locator": "AxmolFighter-Server/battle/src/battle/BattleTypes.h:61-62",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-room",
+      "locator": "AxmolFighter-Server/battle/src/battle/BattleRoom.cpp:103-173",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-room",
+      "locator": "AxmolFighter-Server/battle/src/battle/BattleRoomManager.cpp:15-66",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-room",
+      "locator": "AxmolFighter-Server/battle/tests/battle_room_test.cpp:545-567",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-battle-auth",
+      "locator": "AxmolFighter-Server/battle/src/BattleServer.cpp:237-273",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-battle-auth",
+      "locator": "AxmolFighter-Server/battle/src/BattleServer.cpp:276-286",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-battle-auth",
+      "locator": "AxmolFighter-Server/battle/src/BattleServer.cpp:318-339",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-battle-auth",
+      "locator": "AxmolFighter-Server/battle/src/battle/BattleRoomManager.cpp:69-86",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-battle-auth",
+      "locator": "AxmolFighter-Server/battle/src/battle/BattleTypes.h:144-149",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-battle-auth",
+      "locator": "AxmolFighter-Server/battle/tests/party_dungeon_test.cpp:354-372",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-battle-auth",
+      "locator": "README.md:423",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-loadout",
+      "locator": "AxmolFighter-Server/battle/src/battle/BattleRoom.cpp:26-54",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-loadout",
+      "locator": "AxmolFighter-Server/battle/src/battle/BattleRoom.cpp:217-240",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-loadout",
+      "locator": "AxmolFighter-Server/battle/tests/battle_room_test.cpp:498-541",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-loadout",
+      "locator": "AxmolFighter-Server/game/game/src/player/progress.rs:244-249",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-loadout",
+      "locator": "AxmolFighter-Server/game/game/src/tables.rs:448-454",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-loadout",
+      "locator": "AxmolFighter-Server/game/game/src/tables.rs:529-562",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-logger",
+      "locator": "AxmolFighter-Server/battle/src/framework/Logger.cpp:17-35",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-logger",
+      "locator": "AxmolFighter-Client/TestsHeadless/check_rules.ps1:472-477",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-registry",
+      "locator": "AxmolFighter-Editor/Source/core/ServiceRegistry.h:15-29",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-registry",
+      "locator": "AxmolFighter-Editor/Source/modules/ModuleHost.cpp:5-41",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-registry",
+      "locator": "AxmolFighter-Editor/Source/app/EditorRuntime.cpp:44-68",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-registry",
+      "locator": "AxmolFighter-Editor/Source/app/EditorRuntime.cpp:97-119",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-registry",
+      "locator": "AxmolFighter-Editor/Tests/DocumentRegistryTest.cpp:45-95",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-box",
+      "locator": "AxmolFighter-Editor/Source/combat/CombatBoxTypes.h:100-108",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-box",
+      "locator": "AxmolFighter-Editor/Source/documents/BoxDocument.cpp:121-165",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-box",
+      "locator": "AxmolFighter-Editor/Source/documents/BoxDocument.cpp:189-194",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-box",
+      "locator": "AxmolFighter-Editor/Source/documents/BoxDocument.cpp:535-581",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-box",
+      "locator": "AxmolFighter-Tools/config_converter/AvatarPack.cpp:62-96",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-box",
+      "locator": "AxmolFighter-Client/Source/mugen/avatar/data/CombatTimeline.h:23-27",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-build",
+      "locator": "AxmolFighter-Editor/build.bat:1-2",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-build",
+      "locator": "AxmolFighter-Editor/CMakeLists.txt:78-85",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-build",
+      "locator": "AxmolFighter-Editor/CMakeLists.txt:106-142",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-build",
+      "locator": "AxmolFighter-Editor/.clang-format:5-14",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-build",
+      "locator": "AxmolFighter-Editor/cmake/modules/AXGameTargetSetup.cmake:20-29",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-build",
+      "locator": "AxmolFighter-Editor/proj.linux/main.cpp:42-47",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-build",
+      "locator": "AxmolFighter-Editor/Source/AppDelegate.cpp:128-155",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-launch",
+      "locator": "AxmolFighter-Editor/CMakeLists.txt:28-30",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-launch",
+      "locator": "AxmolFighter-Editor/CMakeLists.txt:175",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-launch",
+      "locator": "AxmolFighter-Editor/cmake/modules/AXGamePlatformSetup.cmake:19-24",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-editor-launch",
+      "locator": "AxmolFighter-Editor/run.bat.in:13-25",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-versions",
+      "locator": "AxmolFighter-Client/Source/mugen/sim/World.h:25",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-versions",
+      "locator": "AxmolFighter-Client/Source/mugen/sim/replay/Replay.h:10",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-versions",
+      "locator": "AxmolFighter-Client/Source/mugen/sim/net/NetCodec.h:10",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-versions",
+      "locator": "AxmolFighter-Client/Source/mugen/sim/net/NetCodec.cpp:43-64",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-config-registry",
+      "locator": "AxmolFighter-Client/Source/mugen/conf/ConfigTables.h:162-200",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-config-registry",
+      "locator": "AxmolFighter-Client/Source/mugen/conf/ConfigTables.h:201-212",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-config-registry",
+      "locator": "AxmolFighter-Client/Source/mugen/conf/ConfigTables.h:218-230",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-scripts",
+      "locator": "AxmolFighter-Server/run-battle.ps1:3-11",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-scripts",
+      "locator": "AxmolFighter-Server/watch-battle.ps1:3-10",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-scripts",
+      "locator": "AxmolFighter-Server/battle-common.ps1:18-26",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-scripts",
+      "locator": "AxmolFighter-Server/battle-common.ps1:51-97",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-scripts",
+      "locator": "AxmolFighter-Server/start-stack.ps1:53-86",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-scripts",
+      "locator": "AxmolFighter-Server/start-stack-bg.ps1:15-45",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-scripts",
+      "locator": "AxmolFighter-Server/stop-stack.ps1:3-22",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-rust",
+      "locator": "AxmolFighter-Server/game/Cargo.toml:1-10",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-rust",
+      "locator": "AxmolFighter-Server/game/backend-framework/Cargo.toml:1-4",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-rust",
+      "locator": "AxmolFighter-Server/game/game/Cargo.toml:1-4",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-rust",
+      "locator": "AxmolFighter-Server/game/base/Cargo.toml:1-4",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-content",
+      "locator": "AxmolFighter-Server/battle/src/BattleServer.h:25-28",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-content",
+      "locator": "AxmolFighter-Server/battle/src/BattleServer.cpp:22-29",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-service-snapshot",
+      "locator": "AxmolFighter-Server/battle/src/framework/BackendClient.cpp:239-278",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-service-snapshot",
+      "locator": "AxmolFighter-Server/battle/src/framework/BackendClient.cpp:409-432",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-service-snapshot",
+      "locator": "AxmolFighter-Server/battle/src/BattleServer.cpp:122-140",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-observed-errors",
+      "locator": "AxmolFighter-Server/game/game/src/player/progress.rs:252-260",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-observed-errors",
+      "locator": "AxmolFighter-Server/game/game/src/player/progress.rs:296-305",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-observed-errors",
+      "locator": "AxmolFighter-Client/TestsHeadless/check_rules.ps1:472-477",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-db-config",
+      "locator": "AxmolFighter-Server/game/game/game.toml:10-12",
+      "exists_and_in_bounds": true
+    },
+    {
+      "evidence": "E-db-config",
+      "locator": "AxmolFighter-Server/AGENTS.md:10",
+      "exists_and_in_bounds": true
+    }
+  ],
+  "source_files": {
+    "AGENTS.md": {
+      "byte_size": 5852,
+      "sha256": "2e769ce4a4cf99dacd6275fa87ea7ea7c5a264ba8b0a09bc8a7882c92ce0eb9b",
+      "line_count": 68
+    },
+    "AxmolFighter-Server/AGENTS.md": {
+      "byte_size": 25521,
+      "sha256": "c33be349518767ed6d8524365641039f3c45b116c8570e30ee617e81180d76b3",
+      "line_count": 75
+    },
+    "AxmolFighter-Editor/AGENTS.md": {
+      "byte_size": 1239,
+      "sha256": "abf88bb2bafb669954cb2f501c365095cbf904404d766e17804891d79e249181",
+      "line_count": 17
+    },
+    "README.md": {
+      "byte_size": 140563,
+      "sha256": "9562e0f508623fe1b1d1d03d133162aed20bb7f27aa057f30f3f51c5c07967e2",
+      "line_count": 529
+    },
+    "Reference/重构总计划.md": {
+      "byte_size": 18414,
+      "sha256": "4aafdbbb9998f68cd17ecb7c332fdbd55d488ec2c39ad49a709583745caca299",
+      "line_count": 139
+    },
+    "AxmolFighter-Client/TestsHeadless/check_rules.ps1": {
+      "byte_size": 18503,
+      "sha256": "0bc554ddd7266cdb2158ee3b90cfa4540bd58c624a0eed342400ac1b315f1e96",
+      "line_count": 484
+    },
+    "scripts/check_structure.py": {
+      "byte_size": 13714,
+      "sha256": "c861ba809f291de50ba5c0ace225f7599f0f0fac5ba5057d1be54130be83220d",
+      "line_count": 349
+    },
+    "AxmolFighter-Client/Source/mugen/conf/SkillLeafId.h": {
+      "byte_size": 273,
+      "sha256": "ddc05b07bd41e6bddcf150cd71f08eb775dfe7d4a55bf29e3763b11d2e34b3c7",
+      "line_count": 12
+    },
+    "AxmolFighter-Client/Source/mugen/conf/tables/LoadoutTables.h": {
+      "byte_size": 1029,
+      "sha256": "b23363bee7584fc6fc34af8ebf1ff4e977184888a8bcd68c54673397b8d4484e",
+      "line_count": 39
+    },
+    "AxmolFighter-Client/Source/mugen/conf/SkillEntryKey.h": {
+      "byte_size": 3617,
+      "sha256": "721188838e6663d31cdc47bdd4776a527ebd9183b3d2db0d346c5a4815f87b8e",
+      "line_count": 107
+    },
+    "AxmolFighter-Client/Source/mugen/conf/GameDef.h": {
+      "byte_size": 18716,
+      "sha256": "265388f857879c0830b895bfd37bec9ad08d321f799750630208ca708659dbe5",
+      "line_count": 361
+    },
+    "AxmolFighter-Client/Source/mugen/core/ecs/ECSManager.h": {
+      "byte_size": 8745,
+      "sha256": "da74300f93e37cd96b9b4065caaabf77ccf698ef4b07cf7e29ee85a9977f062f",
+      "line_count": 243
+    },
+    "AxmolFighter-Editor/Source/core/ServiceRegistry.h": {
+      "byte_size": 804,
+      "sha256": "da0ee39d03e065fe107706d2693d80598360b61a4284bbd8ed7ecc4788b28d6d",
+      "line_count": 35
+    },
+    "AxmolFighter-Tools/config_converter/run_config_converter.ps1": {
+      "byte_size": 5998,
+      "sha256": "298bdb92f78c02cb2cd278386dd0613019622464e81d2155b3cb3daec49262ea",
+      "line_count": 212
+    },
+    "AxmolFighter-Tools/protoc/run_proto_gen.ps1": {
+      "byte_size": 8120,
+      "sha256": "c7ee9a5a60f57d9c7003fc85fe7defe49a45f380b167a7a5bfd7bbbd99cbf324",
+      "line_count": 244
+    },
+    "AxmolFighter-Server/battle/CMakeLists.txt": {
+      "byte_size": 6112,
+      "sha256": "a44a7cac8d8c6bcba20dcb01b46e25f7d22add3186a451341d8ece1fc769ee65",
+      "line_count": 201
+    },
+    "AxmolFighter-Server/game/gateway/src/server_registry.rs": {
+      "byte_size": 12835,
+      "sha256": "6f08c928356464afe464dd67d11448f1144f2121b427de92afc57b52c3dfd77b",
+      "line_count": 416
+    },
+    "AxmolFighter-Server/battle/tests/battle_result_queue_test.cpp": {
+      "byte_size": 3545,
+      "sha256": "fa2eef288a4f43146a18036e633d74b0328a8e93d5472efb158cdbae1040c754",
+      "line_count": 107
+    },
+    "AxmolFighter-Server/start-stack.ps1": {
+      "byte_size": 3344,
+      "sha256": "6f52c931c9075ec5b7018e567e55104de79c3647a59006dd7c5f7e8c9d00e7c3",
+      "line_count": 92
+    },
+    "AxmolFighter-Server/game/gateway/gateway.toml": {
+      "byte_size": 771,
+      "sha256": "45cf9bf0a95ab4626af5b485d7924d0fddf31ea790921176291715864033c444",
+      "line_count": 25
+    },
+    "AxmolFighter-Server/game/backend-framework/src/service_id.rs": {
+      "byte_size": 697,
+      "sha256": "d6203e201f6b8d5191ae890e405d104c4802c5d7d5296d80450d7526b62f54fc",
+      "line_count": 14
+    },
+    "AxmolFighter-Server/battle/src/framework/Protocol.h": {
+      "byte_size": 647,
+      "sha256": "8d2c30ff24d31bc165aa664e0c04a3d124466c5f02748d7da47be5cbc79c585c",
+      "line_count": 23
+    },
+    "AxmolFighter-Server/game/gateway/src/router.rs": {
+      "byte_size": 3524,
+      "sha256": "9917ad708d38bb69b7dce824b94f34d3872ff9d1f5965ea6a0124b43782507c8",
+      "line_count": 119
+    },
+    "AxmolFighter-Server/game/backend-framework/src/internal_auth.rs": {
+      "byte_size": 2606,
+      "sha256": "f7913e0fddd5d39c917205a03ce8a0c414c7eaf8779b2b3024d7434671c155d6",
+      "line_count": 84
+    },
+    "AxmolFighter-Server/game/gateway/src/config.rs": {
+      "byte_size": 2374,
+      "sha256": "e95d8c82f040678242495559bb8634edc894d12a6ed44dfa3b2d95d869b1f105",
+      "line_count": 89
+    },
+    "AxmolFighter-Server/game/game/src/config.rs": {
+      "byte_size": 2411,
+      "sha256": "81b39ac713d15f64e51377cc1c3c1c99803fefd39327407579d189158ab4eaad",
+      "line_count": 98
+    },
+    "AxmolFighter-Server/game/town/src/config.rs": {
+      "byte_size": 7334,
+      "sha256": "f4518bfcef71c3aaae6c282eaf65d9b00bf6f2291f77d27353dee8560a6306fc",
+      "line_count": 237
+    },
+    "AxmolFighter-Server/battle/src/BattleConfigLoader.cpp": {
+      "byte_size": 3699,
+      "sha256": "1852ffe6c855dc211f25c4cec655b998402d5f6d84fc46fa2175af1103a19ba6",
+      "line_count": 123
+    },
+    "AxmolFighter-Server/battle/tests/battle_config_loader_test.cpp": {
+      "byte_size": 3410,
+      "sha256": "3e39ab081f047d9e406405d742bf27cf7203681bd9a6c905a640b526fb59cb7e",
+      "line_count": 103
+    },
+    "AxmolFighter-Server/battle/src/BattleServer.h": {
+      "byte_size": 4203,
+      "sha256": "726686721fd622e16552736e8920a31cca9b9e50e137828e01e99b1e61b010e7",
+      "line_count": 91
+    },
+    "AxmolFighter-Server/game/gateway/src/internal_listener.rs": {
+      "byte_size": 40044,
+      "sha256": "f376510bd9b546b5c0a53f549b8c16b9d8e81011f87bb60c130d993220d69730",
+      "line_count": 1056
+    },
+    "AxmolFighter-Server/battle/src/framework/BackendClient.cpp": {
+      "byte_size": 18537,
+      "sha256": "68a132b69f903926ed094b82bc19f9b2be275c770ee3aac99f07d99df1594381",
+      "line_count": 624
+    },
+    "AxmolFighter-Server/game/backend-framework/src/gateway_client.rs": {
+      "byte_size": 8300,
+      "sha256": "033a62deba1d113e91f905b5c3e2df1b42f9339f90d19426639fb176e8623cc8",
+      "line_count": 243
+    },
+    "AxmolFighter-Server/game/base/src/net/tcp_server.rs": {
+      "byte_size": 7916,
+      "sha256": "13f0eb49008faf89c612941b32805871f8438dda0949f94e0255a946223169b8",
+      "line_count": 251
+    },
+    "AxmolFighter-Server/game/gateway/src/main.rs": {
+      "byte_size": 7822,
+      "sha256": "29d578458101dfed7e27de7788a28ff6cd52979f045511c1dff5ed67999c5f67",
+      "line_count": 262
+    },
+    "AxmolFighter-Server/game/gateway/src/codec.rs": {
+      "byte_size": 1803,
+      "sha256": "0fabc37bec0f3bcfa0df9798dbf47cbf80fb6aabddd22e96112a6546e5772bcc",
+      "line_count": 63
+    },
+    "AxmolFighter-Server/game/backend-framework/src/codec.rs": {
+      "byte_size": 2388,
+      "sha256": "9a53e14aad756595156f673ee4e099a0f4ff144ba841bc328e25cf31168401dc",
+      "line_count": 84
+    },
+    "AxmolFighter-Server/game/protocol/pb/game_battle.proto": {
+      "byte_size": 4089,
+      "sha256": "8e2f991393bf939af76e52dd1dc514b39b723d89ffd1ec70c3e25b0fc446e16d",
+      "line_count": 133
+    },
+    "AxmolFighter-Server/battle/src/battle/BattleResultQueue.h": {
+      "byte_size": 928,
+      "sha256": "719305ba96e62408215eae8f28dcbc4d4595aca829b736f7dff785ec94f2cfdd",
+      "line_count": 35
+    },
+    "AxmolFighter-Server/battle/src/battle/BattleResultQueue.cpp": {
+      "byte_size": 1206,
+      "sha256": "7243503bf0e8baf8d2ea91056bdd2e8036a138b57a38b327d144f27551956e25",
+      "line_count": 53
+    },
+    "AxmolFighter-Server/battle/src/BattleServer.cpp": {
+      "byte_size": 14024,
+      "sha256": "51589ae2eb679a65fb06770c9754223deeb64bbd0b5069c7632d85105eaab79b",
+      "line_count": 404
+    },
+    "AxmolFighter-Server/battle/src/main.cpp": {
+      "byte_size": 1664,
+      "sha256": "ef864a55c177cc47c0deed2b7d3fd1d964b1b83d3877b7bd29cf459edec994c7",
+      "line_count": 70
+    },
+    "AxmolFighter-Server/battle-common.ps1": {
+      "byte_size": 2677,
+      "sha256": "506cd10d388eda943928128e4ae9cd7516e4f31f32298b57783dba827867ebf3",
+      "line_count": 98
+    },
+    "AxmolFighter-Server/game/game/src/game_shared/mod.rs": {
+      "byte_size": 124683,
+      "sha256": "f8681aac47bad3906e787e1c49d6e3d6b1814b8d76558a1967b8de974b292e5f",
+      "line_count": 3120
+    },
+    "AxmolFighter-Server/game/town/src/main.rs": {
+      "byte_size": 2086,
+      "sha256": "d654fe423669731b4813c267abf2ae713727cd3703e93d640c6f39160cd89bf9",
+      "line_count": 67
+    },
+    "AxmolFighter-Server/game/backend-framework/src/bootstrap.rs": {
+      "byte_size": 3020,
+      "sha256": "09c75ebce2f8f3e7ebcf879a7a70771afedb7d704c9e8c446fc33bb62b6af6e0",
+      "line_count": 110
+    },
+    "AxmolFighter-Server/game/town/src/delegate.rs": {
+      "byte_size": 12619,
+      "sha256": "044f7ca304951015dbf39aabf462c4a1b19306694c3492b679d2ae61affacbb6",
+      "line_count": 357
+    },
+    "AxmolFighter-Server/game/town/src/scene.rs": {
+      "byte_size": 100066,
+      "sha256": "000b324f85164bbf6ef26bb96dc99fa7ed2368e68d4007241db2e9d23fc106df",
+      "line_count": 2660
+    },
+    "AxmolFighter-Server/game/game/src/tables.rs": {
+      "byte_size": 36629,
+      "sha256": "ab0869e46630f2ff2a917e948c942e7a9e129848a7d6174d5b21df02c16b23c2",
+      "line_count": 1062
+    },
+    "AxmolFighter-Server/game/game/src/main.rs": {
+      "byte_size": 2535,
+      "sha256": "197623c4f4f123dd12e3a21506fdf3d2f590758a2dd000a55a250dca5392d51d",
+      "line_count": 84
+    },
+    "AxmolFighter-Server/game/town/src/tables.rs": {
+      "byte_size": 2245,
+      "sha256": "abeeccc1388d4baa7111cfef2234a250e2fb3c05bb970cdeafb8824e0950bed1",
+      "line_count": 69
+    },
+    "AxmolFighter-Server/game/game/game.toml": {
+      "byte_size": 430,
+      "sha256": "34523d466bce3bbe8f11431dd448b90cd9184c8ef681391dd074f7e6781b94ac",
+      "line_count": 16
+    },
+    "AxmolFighter-Client/Source/mugen/conf/ConfigFormat.h": {
+      "byte_size": 1880,
+      "sha256": "345779f3298ac54ffcf39482b00bf1dcae2216d99edb37566ca34de8f84006e2",
+      "line_count": 59
+    },
+    "AxmolFighter-Client/Source/mugen/conf/ReflectedConfig.cpp": {
+      "byte_size": 4832,
+      "sha256": "a3f7005c74a6c67a6c382159fcd8c34b3a8ca0100a4efce29d0ce4dd60b4c10f",
+      "line_count": 167
+    },
+    "AxmolFighter-Server/game/game/src/player/account.rs": {
+      "byte_size": 9543,
+      "sha256": "9cfc82de6e50d5f46618641898809c9cfeae18dfb0ca09ffe3ad7cdf3d8ea129",
+      "line_count": 273
+    },
+    "AxmolFighter-Server/game/game/migrations/20260616000001_create_accounts.sql": {
+      "byte_size": 395,
+      "sha256": "ab92110f497ef7817e5509af2bdfb7b568a79abccc6da3921838900e0f10abe5",
+      "line_count": 11
+    },
+    "AxmolFighter-Server/game/game/migrations/20261217000009_accounts_password_hash.sql": {
+      "byte_size": 391,
+      "sha256": "60b8f410cb0e9e46a4a01cce9a598315830b919b74e801b792ee582b8dbee5d4",
+      "line_count": 7
+    },
+    "AxmolFighter-Server/game/game/src/player/skill_upgrade.rs": {
+      "byte_size": 17984,
+      "sha256": "508605767a71c01ad5364899bb7446387f6bb1b32104a891c2c932bd875291b2",
+      "line_count": 540
+    },
+    "AxmolFighter-Server/game/game/migrations/20261219000011_character_skill_levels.sql": {
+      "byte_size": 256,
+      "sha256": "bd7185c294d7a317d8e2625a1a02690bafed80d60e4fe346dd02a174b43cdf0e",
+      "line_count": 6
+    },
+    "AxmolFighter-Server/game/game/src/player/character.rs": {
+      "byte_size": 11540,
+      "sha256": "44e4b682249d646a7fab3d684d4daad4655c1fc392787e414de4e34707d354df",
+      "line_count": 335
+    },
+    "AxmolFighter-Server/game/game/src/player/profession.rs": {
+      "byte_size": 8654,
+      "sha256": "9e6309ac91cc5b0a1b6ba7580a1a6c263c2140e7486d066eeac72710f71b7d0d",
+      "line_count": 254
+    },
+    "AxmolFighter-Server/game/protocol/pb/client_game.proto": {
+      "byte_size": 20473,
+      "sha256": "e5cf3fee45ed8ca5ae9abb22d397be9a3a9fd0c676ccda50a9519441be4478be",
+      "line_count": 796
+    },
+    "AxmolFighter-Server/game/protocol/pb/game_types.proto": {
+      "byte_size": 9018,
+      "sha256": "d9303b461318a735a3486f026a8b36bfd4e6749b8e5df45e68f61e58c857afb7",
+      "line_count": 321
+    },
+    "AxmolFighter-Server/game/game/src/player/mod.rs": {
+      "byte_size": 5999,
+      "sha256": "88882e33a0f8876bfee31301aaafc4f1bca89b449e5a8a259700631340525432",
+      "line_count": 140
+    },
+    "AxmolFighter-Server/game/game/src/game_shared/data.rs": {
+      "byte_size": 15002,
+      "sha256": "3f87bcc0664855e5b8c6c1ae9c04ab002c7d51cf4503a2ff18b30fc52f3e6371",
+      "line_count": 449
+    },
+    "AxmolFighter-Server/battle/src/battle/BattleRoom.cpp": {
+      "byte_size": 30424,
+      "sha256": "94df39d9988320be189db83fecf64bb309000de305561d29690ffdd23d9bed05",
+      "line_count": 772
+    },
+    "AxmolFighter-Server/battle/src/battle/BattleTypes.h": {
+      "byte_size": 6654,
+      "sha256": "e1dad4e988ffb624ef33bf5597191cd8894a0030580308153038c5c61f95d452",
+      "line_count": 163
+    },
+    "AxmolFighter-Server/battle/src/battle/BattleRoomManager.cpp": {
+      "byte_size": 4715,
+      "sha256": "decc936b39b8288fc7dd22e21fec4bbfdad6e533c598bb3ef01f60c80f70ea28",
+      "line_count": 153
+    },
+    "AxmolFighter-Server/battle/tests/battle_room_test.cpp": {
+      "byte_size": 47503,
+      "sha256": "b1725011ef8c3d9d2520532f71d380001d5df4a48df8e22a7d01c3f88cfb7d94",
+      "line_count": 1042
+    },
+    "AxmolFighter-Server/battle/tests/party_dungeon_test.cpp": {
+      "byte_size": 31519,
+      "sha256": "9a8d4755d8d34545c074b7becb6002adbcb1a50455cc79c67ed02a4148932a1a",
+      "line_count": 638
+    },
+    "AxmolFighter-Server/game/game/src/player/progress.rs": {
+      "byte_size": 14529,
+      "sha256": "c7f0ec1e3bf9c885fb4496a127ce1965d4280b8a8c2dd04036c7ee376e8ebbbc",
+      "line_count": 446
+    },
+    "AxmolFighter-Server/battle/src/framework/Logger.cpp": {
+      "byte_size": 1203,
+      "sha256": "8f4f04b8d118c2dca412b0836c0b16bd7115ce92982b7b5771d6d3da33901934",
+      "line_count": 51
+    },
+    "AxmolFighter-Editor/Source/modules/ModuleHost.cpp": {
+      "byte_size": 877,
+      "sha256": "aa1ae32a55154e3dd2fde5fe7f0cebc939e8d32cd6050c800be6b2134a0e5d29",
+      "line_count": 43
+    },
+    "AxmolFighter-Editor/Source/app/EditorRuntime.cpp": {
+      "byte_size": 4703,
+      "sha256": "f857c5fb662dd3ea2b1aa0289fe6863bfd6081110548d0764397c2e0655ae79a",
+      "line_count": 121
+    },
+    "AxmolFighter-Editor/Tests/DocumentRegistryTest.cpp": {
+      "byte_size": 3225,
+      "sha256": "515084c6d9438dd69210d355c86e071921c341d450bf18ac29896c85d005378f",
+      "line_count": 97
+    },
+    "AxmolFighter-Editor/Source/combat/CombatBoxTypes.h": {
+      "byte_size": 2304,
+      "sha256": "5195771b0a460b031095feb8cbe1a88a4da893cc64eabeb95f9efb3f09cba6c3",
+      "line_count": 112
+    },
+    "AxmolFighter-Editor/Source/documents/BoxDocument.cpp": {
+      "byte_size": 17513,
+      "sha256": "c9de895a606c7d7530ff955f706e5148229b17c0bf0749c618f149d118bf61bf",
+      "line_count": 594
+    },
+    "AxmolFighter-Tools/config_converter/AvatarPack.cpp": {
+      "byte_size": 7216,
+      "sha256": "7a47ed5157444853c2a2d3834ea44ffc09ac7f81ab9df0eb6f9fd05403d24f65",
+      "line_count": 185
+    },
+    "AxmolFighter-Client/Source/mugen/avatar/data/CombatTimeline.h": {
+      "byte_size": 1845,
+      "sha256": "f659cfca70bbe35258ac94360a38f9e355a0d0b4fc6a6c7779d4f7ebb7dae80c",
+      "line_count": 74
+    },
+    "AxmolFighter-Editor/build.bat": {
+      "byte_size": 31,
+      "sha256": "b5f0b0ef4c68578b928bac300a352a6335ff8834a7f690ad3b3e244e083e08e7",
+      "line_count": 2
+    },
+    "AxmolFighter-Editor/CMakeLists.txt": {
+      "byte_size": 6146,
+      "sha256": "28b86be702ef66228e1ec73877291251e17f17e0db922f8f8108c70b6605c584",
+      "line_count": 178
+    },
+    "AxmolFighter-Editor/.clang-format": {
+      "byte_size": 1771,
+      "sha256": "4d93e5150b4441bab3f714552e9fc13814732326ef1082341d70649466122609",
+      "line_count": 70
+    },
+    "AxmolFighter-Editor/cmake/modules/AXGameTargetSetup.cmake": {
+      "byte_size": 1009,
+      "sha256": "4805c18fa12810d285ef8c674f81fd89c2088e9f639ead5cfecddf92bc1b979e",
+      "line_count": 30
+    },
+    "AxmolFighter-Editor/proj.linux/main.cpp": {
+      "byte_size": 1825,
+      "sha256": "3e7cf81f6cbc6c69050813655196b5470dcf31bbeac943f60ef97929ceccd9c7",
+      "line_count": 56
+    },
+    "AxmolFighter-Editor/Source/AppDelegate.cpp": {
+      "byte_size": 5297,
+      "sha256": "b8ce62acf092f243d9eae14936bc562cbb0d41bf1cdf5adc6eabdf3039121b35",
+      "line_count": 157
+    },
+    "AxmolFighter-Editor/cmake/modules/AXGamePlatformSetup.cmake": {
+      "byte_size": 2113,
+      "sha256": "2f43f6537240101818ba62c56c7c783df054106b3cb898ce76accf8c6297c02f",
+      "line_count": 45
+    },
+    "AxmolFighter-Editor/run.bat.in": {
+      "byte_size": 742,
+      "sha256": "e1ab3bb3e0320b6c3fcf48f7875be91573a6792b73375cd60f25cda32ac4a772",
+      "line_count": 25
+    },
+    "AxmolFighter-Client/Source/mugen/sim/World.h": {
+      "byte_size": 4067,
+      "sha256": "2953b9e05b66e96dd8048e322978ef8f85271ba5da8c8aca498210d4bb4b1249",
+      "line_count": 89
+    },
+    "AxmolFighter-Client/Source/mugen/sim/replay/Replay.h": {
+      "byte_size": 1244,
+      "sha256": "a8ffa4c5badbc72bef36e24cb973fbdb79c85e23d9e285d4eeb3390eda1a0608",
+      "line_count": 33
+    },
+    "AxmolFighter-Client/Source/mugen/sim/net/NetCodec.h": {
+      "byte_size": 1069,
+      "sha256": "2a47fe25bbb7cc155b943501d7aa27b8098a6ded15601609352d3adbe75cd83c",
+      "line_count": 25
+    },
+    "AxmolFighter-Client/Source/mugen/sim/net/NetCodec.cpp": {
+      "byte_size": 2736,
+      "sha256": "1be7e2349c7bd06b917e03257d3da915bd7b1a4b868c2dc332b170231359a458",
+      "line_count": 98
+    },
+    "AxmolFighter-Client/Source/mugen/conf/ConfigTables.h": {
+      "byte_size": 9242,
+      "sha256": "c8c9dabfb52f17a77addaf46390f97e7da481067c62b6145e87b032b3c84fc74",
+      "line_count": 231
+    },
+    "AxmolFighter-Server/run-battle.ps1": {
+      "byte_size": 396,
+      "sha256": "218ed7190c0780f73b7ed22bf9bcc347b37b84af452033b7b14b3e7afcbfe181",
+      "line_count": 11
+    },
+    "AxmolFighter-Server/watch-battle.ps1": {
+      "byte_size": 398,
+      "sha256": "d1e1346880e755f68e04821c961ebda675528afc9d0755dd82dfcfb7711e2dac",
+      "line_count": 11
+    },
+    "AxmolFighter-Server/start-stack-bg.ps1": {
+      "byte_size": 1585,
+      "sha256": "46a781498f1fc08603e0c1175ab57a7a3f694d88e4d96756468a3859abd9697f",
+      "line_count": 51
+    },
+    "AxmolFighter-Server/stop-stack.ps1": {
+      "byte_size": 885,
+      "sha256": "8858fc04e8bf89427b73dc2db7755bd062bf449f1a0d32713e9fb46304680783",
+      "line_count": 25
+    },
+    "AxmolFighter-Server/game/Cargo.toml": {
+      "byte_size": 492,
+      "sha256": "6b5e548a6dfe89a50a07501a2e07c2a682da182bcb927a34990b08d9d104fb3b",
+      "line_count": 20
+    },
+    "AxmolFighter-Server/game/backend-framework/Cargo.toml": {
+      "byte_size": 343,
+      "sha256": "01c4392f18cf7a273f93d83373a0533523104ea7bb0c72e68a9068ad035b03d4",
+      "line_count": 16
+    },
+    "AxmolFighter-Server/game/game/Cargo.toml": {
+      "byte_size": 749,
+      "sha256": "83d39b8d48779fe57f774bb677f3085864b7592e9be7a67dc3b75465da6a898c",
+      "line_count": 24
+    },
+    "AxmolFighter-Server/game/base/Cargo.toml": {
+      "byte_size": 716,
+      "sha256": "b627d95a85ac51a9fdbdccdf5cc0f1ba0892e0cc511c12020c5327e2a807d859",
+      "line_count": 26
+    }
+  },
+  "archive_identity": {
+    "path": "AxmolFighter-Client/Content/mugen/config/config.bin",
+    "expected": {
+      "magic": "MGCF",
+      "version_big_endian": 1,
+      "schema_hash_big_endian": "7073513250190217224",
+      "bytes": 22133946,
+      "sha256": "2a9926dc63a2dff14043b40f3264ecb69d51de301055e26c13fb24beb53dfa62"
+    },
+    "actual": {
+      "magic": "MGCF",
+      "version_big_endian": 1,
+      "schema_hash_big_endian": "7073513250190217224",
+      "bytes": 22133946,
+      "sha256": "2a9926dc63a2dff14043b40f3264ecb69d51de301055e26c13fb24beb53dfa62"
+    },
+    "matches": true
+  },
+  "failures": []
+}

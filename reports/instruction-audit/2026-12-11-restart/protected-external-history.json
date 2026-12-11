@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "kind": "bounded_external_history_preservation_metadata",
+  "observed_at_utc": "2026-12-10T20:10:17.399999+00:00",
+  "approved_read_root": "/private/var/folders/jw/tr37lrb925z9hrfkxwsg4cvh0000gn/T/opencode",
+  "content_policy": "Metadata only; no historical bodies serialized. Only the five exact metadata files listed below were read for hashing, with status and chosen selected from the known v2 terminal JSON.",
+  "write_policy": "No writes outside new restart report files in the repository. No old experiments, candidate workdirs, worktrees, runtime, .git or build directories changed or traversed.",
+  "directory_discovery": {
+    "prior_method_from_parent": "Python Path.glob('instruction-audit*') under the approved temp root, filtered with is_dir().",
+    "this_lane_method": "lstat() of exactly the 21 previously supplied basenames; no recursive enumeration and no directory-body hashing.",
+    "observed_directory_count": 21,
+    "directory_existence_proves_immutability": false,
+    "records": [
+      {
+        "path": "instruction-audit-ci-smoke",
+        "observed_kind": "directory",
+        "preservation_status": "directory_contents_unverified"
+      },
+      {
+        "path": "instruction-audit-consolidation",
+        "observed_kind": "directory",
+        "preservation_status": "directory_contents_unverified"
+      },
+      {
+        "path": "instruction-audit-control",
+        "observed_kind": "directory",
+        "preservation_status": "directory_contents_unverified"
+      },
+      {
+        "path": "instruction-audit-decisions",
+        "observed_kind": "directory",
+        "preservation_status": "only_listed_metadata_files_hashed"
+      },
+      {
+        "path": "instruction-audit-experiment-v1",
+        "observed_kind": "directory",
+        "preservation_status": "terminal_path_and_contents_unverified"
+      },
+      {
+        "path": "instruction-audit-experiment-v2",
+        "observed_kind": "directory",
+        "preservation_status": "only_listed_metadata_files_hashed"
+      },
+      {
+        "path": "instruction-audit-exposure",
+        "observed_kind": "directory",
+        "preservation_status": "directory_contents_unverified"
+      },
+      {
+        "path": "instruction-audit-exposure-supplement",
+        "observed_kind": "directory",
+        "preservation_status": "directory_contents_unverified"
+      },
+      {
+        "path": "instruction-audit-forensics",
+        "observed_kind": "directory",
+        "preservation_status": "only_listed_metadata_files_hashed"
+      },
+      {
+        "path": "instruction-audit-invalid-attempts",
+        "observed_kind": "directory",
+        "preservation_status": "directory_contents_unverified"
+      },
+      {
+        "path": "instruction-audit-inventory",
+        "observed_kind": "directory",
+        "preservation_status": "directory_contents_unverified"
+      },
+      {
+        "path": "instruction-audit-poststudy",
+        "observed_kind": "directory",
+        "preservation_status": "directory_contents_unverified"
+      },
+      {
+        "path": "instruction-audit-progress",
+        "observed_kind": "directory",
+        "preservation_status": "directory_contents_unverified"
+      },
+      {
+        "path": "instruction-audit-recovery",
+        "observed_kind": "directory",
+        "preservation_status": "directory_contents_unverified"
+      },
+      {
+        "path": "instruction-audit-reference",
+        "observed_kind": "directory",
+        "preservation_status": "directory_contents_unverified"
+      },
+      {
+        "path": "instruction-audit-runner",
+        "observed_kind": "directory",
+        "preservation_status": "directory_contents_unverified"
+      },
+      {
+        "path": "instruction-audit-scoring",
+        "observed_kind": "directory",
+        "preservation_status": "directory_contents_unverified"
+      },
+      {
+        "path": "instruction-audit-scoring-smoke-6_uh8x_s",
+        "observed_kind": "directory",
+        "preservation_status": "directory_contents_unverified"
+      },
+      {
+        "path": "instruction-audit-semantic",
+        "observed_kind": "directory",
+        "preservation_status": "directory_contents_unverified"
+      },
+      {
+        "path": "instruction-audit-snapshots",
+        "observed_kind": "directory",
+        "preservation_status": "directory_contents_unverified"
+      },
+      {
+        "path": "instruction-audit-transport-fix",
+        "observed_kind": "directory",
+        "preservation_status": "directory_contents_unverified"
+      }
+    ]
+  },
+  "hashed_metadata_files": [
+    {
+      "path": "instruction-audit-experiment-v2/decisions/result.json",
+      "role": "observed_v2_terminal_decision",
+      "byte_size": 1375,
+      "sha256": "0fb1867c248c17f830aadb34ada2e79f5bdcee31fdee8348b6b6055379f16f42",
+      "selected_terminal_fields": {
+        "status": "unresolved",
+        "chosen": "A"
+      },
+      "preservation_status": "restart_hash_anchor_captured",
+      "pre_restart_hash_comparison": "not_available_in_this_lane"
+    },
+    {
+      "path": "instruction-audit-experiment-v2/decisions/result.lock.json",
+      "role": "observed_terminal_lock_metadata",
+      "byte_size": 176,
+      "sha256": "2de5fda43dd625caad287e021e8c5c410631b6c4e5bd41bb2bbbc75f611e070c",
+      "preservation_status": "restart_hash_anchor_captured",
+      "pre_restart_hash_comparison": "not_available_in_this_lane"
+    },
+    {
+      "path": "instruction-audit-experiment-v2/attempts/collect.all.complete.json",
+      "role": "observed_collection_marker_metadata_not_semantic_success_evidence",
+      "byte_size": 179,
+      "sha256": "91fa8d1b6d21f6b89cfc2afc57d6d1dbd79117b6442cff9cb2650158b154601d",
+      "preservation_status": "restart_hash_anchor_captured",
+      "pre_restart_hash_comparison": "not_available_in_this_lane"
+    },
+    {
+      "path": "instruction-audit-decisions/r08-r09-skip.json",
+      "role": "user_skip_record_as_identified_by_parent",
+      "byte_size": 1173,
+      "sha256": "24cb95ac5fc44846bb20059873609d20c156b923a058ec88a780651535d03b85",
+      "preservation_status": "restart_hash_anchor_captured",
+      "pre_restart_hash_comparison": "not_available_in_this_lane"
+    },
+    {
+      "path": "instruction-audit-forensics/r07-forensics-20261210.json",
+      "role": "related_forensics_not_a_terminal_decision",
+      "byte_size": 22861,
+      "sha256": "04610bf913762db8f4011bfcb6c45c7e588c8672add6acab8b3b5144d4c59403",
+      "preservation_status": "restart_hash_anchor_captured",
+      "pre_restart_hash_comparison": "not_available_in_this_lane"
+    }
+  ],
+  "preservation_claim": {
+    "exact_hashed_file_count": 5,
+    "exact_hashed_total_bytes": 25764,
+    "scope": "Only the five exact metadata byte streams listed above have captured hashes. No proof of all historical-directory contents or pre-restart immutability is claimed.",
+    "prior_hashes_available": false,
+    "followup_comparison_status": "Parent verified five exact metadata files unchanged since bounded restart observation",
+    "semantic_audit_complete": false,
+    "hash_capture_establishes_model_context_exposure": false
+  },
+  "unverified": [
+    "v1 terminal path remains unobserved; no v1 terminal decision is inferred.",
+    "All unlisted files and candidate workdir contents under the 21 directories remain unverified.",
+    "Directory existence and current hashes do not establish that historical files were unchanged before observation.",
+    "No historical experiment computation, rerun, scoring, restore, deletion or archiving was performed."
+  ],
+  "parent_followup_preservation": {
+    "path": "validation/preservation.json",
+    "checked_count": 5,
+    "differences": [],
+    "scope": "Unchanged since bounded restart observation, not proof before that anchor or about unlisted workdirs.",
+    "recomputed_by_report_lane": false
+  }
+}

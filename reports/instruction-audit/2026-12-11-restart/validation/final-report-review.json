@@ -1,0 +1,103 @@
+{
+  "schema": "instruction-audit-parent-final-report-review-v1",
+  "observed_at_utc": "2026-12-10T21:10:34.517373+00:00",
+  "result": "passed",
+  "lossless_raw_copies": true,
+  "domain_mapping_rows": 121,
+  "global_guide_mapping_rows": 225,
+  "primary_categories": {
+    "judgment": 112,
+    "mechanizable": 78,
+    "unresolved": 30,
+    "expressed_complete": 126
+  },
+  "primary_record_count": 346,
+  "separate_normative_atoms": 8,
+  "duplicate_clause_references": 35,
+  "records_by_source": {
+    "AxmolFighter-Client/AGENTS.md": 5,
+    "AxmolFighter-Client/Source/mugen/AGENTS.md": 69,
+    "AxmolFighter-Config/AGENTS.md": 34,
+    "AxmolFighter-Tools/AGENTS.md": 9,
+    "AxmolFighter-Client/Source/mugen/DESIGN.md": 4,
+    "AGENTS.md": 63,
+    "AxmolFighter-Server/AGENTS.md": 154,
+    "AxmolFighter-Editor/AGENTS.md": 8
+  },
+  "primary_guide_records": 342,
+  "current_source_metadata_matched": 36,
+  "catalog_sources": 822,
+  "engineering_implementation_references": 17,
+  "engineering_test_method_references": 35,
+  "owned_markdown_links_checked": 134,
+  "validated_engineering_identities_still_current": true,
+  "preexisting_dirty_file_identities_still_current": true,
+  "repository_heads_and_status": [
+    {
+      "repository": ".",
+      "head": "c7951ac0cd704a77860206ab788a38b69231323f",
+      "status": " M AxmolFighter-Client\n M README.md\n?? .github/\n?? reports/\n?? scripts/\n",
+      "tracked_diff_paths": [
+        "AxmolFighter-Client",
+        "README.md"
+      ]
+    },
+    {
+      "repository": "AxmolFighter-Client",
+      "head": "300f0b7073d53f1ea515dd5e5a8d0af0d8d8f1eb",
+      "status": " M TestsHeadless/check_rules.ps1\n?? TestsHeadless/RuleLexer.ps1\n",
+      "tracked_diff_paths": [
+        "TestsHeadless/check_rules.ps1"
+      ]
+    },
+    {
+      "repository": "AxmolFighter-Config",
+      "head": "ef8106c8bcdb34266a246acdfcab85e0608f808c",
+      "status": "",
+      "tracked_diff_paths": []
+    },
+    {
+      "repository": "AxmolFighter-Editor",
+      "head": "6ee70588db59750172bc1188d971bc997cd455bc",
+      "status": "",
+      "tracked_diff_paths": []
+    },
+    {
+      "repository": "AxmolFighter-Server",
+      "head": "3faf3e440b510412ac0985f86727874199130bab",
+      "status": "",
+      "tracked_diff_paths": []
+    },
+    {
+      "repository": "AxmolFighter-Tools",
+      "head": "a1f57b0f68f45416a7b97a81e8e2290c4d07abbc",
+      "status": "",
+      "tracked_diff_paths": []
+    },
+    {
+      "repository": "AxmolFighter-UI",
+      "head": "ddf62194bb989faf6f5db2a1224edfc01c3d0650",
+      "status": "",
+      "tracked_diff_paths": []
+    }
+  ],
+  "parent_report_copy_corrections": [
+    "Four stale domain parent-review labels in source-scope.json now describe delivered bounded review.",
+    "README partial tool-read observation for lines 50-73 is recorded without claiming whole-document exposure."
+  ],
+  "verifier_method_correction": "The first pre-write attempt compared catalog delivery_evidence with a list; catalog uses a string and source-scope uses lists. Inspection confirmed all 822 catalog strings were unobserved. The corrected comparison passes; no catalog or product changes were needed and no false missing evidence is reported.",
+  "evidence_reuse": {
+    "static_and_lexer": "validation/static-lexer.json; no rerun",
+    "source_reviews": [
+      "validation/parent-review.md",
+      "validation/parent-global-review.md"
+    ],
+    "protected_archives_and_old_terminal_metadata": "validation/preservation.json; existing successful comparisons reused; no repeated hashing"
+  },
+  "semantic_completion_claim": false,
+  "new_ablation_started": false,
+  "product_or_unit_tests_rerun": false,
+  "catalog_regenerated": false,
+  "protected_archives_rehashed": false,
+  "failures": []
+}

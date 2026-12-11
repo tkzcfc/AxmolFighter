@@ -1,0 +1,455 @@
+{
+  "schema": "instruction-audit-engineering-rule-check-map-v1",
+  "status": "completed_engineering; semantic_remainder_unresolved",
+  "purpose": "Separate actual reused/new/hardened engineering checks from 121-domain guidance commands and product-rule semantic claims.",
+  "actual_validation": {
+    "actual_command": "/opt/homebrew/opt/python@3.13/bin/python3.13 -B scripts/check_repository.py --static --lexer",
+    "cwd": "/Users/fangcheng/work/AxmolFighter",
+    "receipt": "validation/static-lexer.json",
+    "log": "validation/static-lexer.log",
+    "exit_code": 0,
+    "unittest_count": 122,
+    "unittest_seconds": 12.771,
+    "structure_check": "passed",
+    "production_powershell_check": "passed",
+    "single_method_tests_run_separately": false,
+    "interpretation": "Test methods named below are source-defined cases in the 122-test discovery run. No separate per-method execution is claimed."
+  },
+  "rows": [
+    {
+      "id": "ENG-01",
+      "name": "注册宏格式与函数宏邻接",
+      "rule_kind": "product_instruction_lexical_subset",
+      "original_rules": [
+        {
+          "id": "L4-M41",
+          "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+          "first_line": 78,
+          "last_line": 78,
+          "quote": "`MG_COMPONENT_LIST`, `MG_SINGLETON_LIST`, `MG_CONFIG_TABLES`, and `MG_DERIVED_TABLES` keep one entry per line inside `// clang-format off`.",
+          "oracle_coverage_unchanged": "partial"
+        },
+        {
+          "id": "L4-M42",
+          "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+          "first_line": 78,
+          "last_line": 78,
+          "quote": "inside `// clang-format off`.",
+          "oracle_coverage_unchanged": "partial"
+        }
+      ],
+      "change_kind": "Existing single-physical-line signature, one-entry-per-line, format-guard and token-set checks reused; this restart's adjacency hardening catches actual whitespace/comments between the macro name and opening parenthesis.",
+      "implementation": [
+        {
+          "path": "scripts/check_structure.py",
+          "functions": [
+            "check_registry",
+            "format_regions",
+            "complete_arguments"
+          ]
+        }
+      ],
+      "bounded_property": "Four named registries require one complete X(...) per physical line within comment off/on guards. The recognizer requires all six macro-signature tokens on one physical line and lexical name/parenthesis adjacency, without C++ line-splicing preprocessing. Duplicate/subset checks compare full argument tokens.",
+      "violations_detected": [
+        {
+          "path": "scripts/tests/test_check_structure.py",
+          "method": "test_macro_name_must_be_adjacent_to_opening_parenthesis",
+          "case_meaning": "The checker rejects the tested separators, including backslash-newline. A line-spliced signature can be valid C++; its rejection reflects the preexisting single-physical-line recognition limit, not necessarily an object-like or invalid C++ macro.",
+          "rejected_cases_are_not_all_cpp_violations": true
+        },
+        {
+          "path": "scripts/tests/test_check_structure.py",
+          "method": "test_two_complete_entries_on_one_line_are_rejected",
+          "case_meaning": "Two entries on one physical line are rejected."
+        },
+        {
+          "path": "scripts/tests/test_check_structure.py",
+          "method": "test_entry_split_across_physical_lines_is_rejected",
+          "case_meaning": "One entry split across physical lines is rejected."
+        },
+        {
+          "path": "scripts/tests/test_check_structure.py",
+          "method": "test_format_guard_requires_both_off_and_on_comments",
+          "case_meaning": "Missing guards or literal fake guards are rejected."
+        }
+      ],
+      "valid_inputs_accepted": [
+        {
+          "path": "scripts/tests/test_check_structure.py",
+          "method": "test_comments_elsewhere_in_macro_signature_are_allowed",
+          "case_meaning": "Comments away from the name/( boundary are allowed."
+        },
+        {
+          "path": "scripts/tests/test_check_structure.py",
+          "method": "test_format_guards_tolerate_spacing",
+          "case_meaning": "Permitted guard/comment spacing passes."
+        },
+        {
+          "path": "scripts/tests/test_check_structure.py",
+          "method": "test_repeated_family_and_different_complete_arguments_are_valid",
+          "case_meaning": "Repeated type/table families with distinct full argument tokens are not treated as duplicates."
+        }
+      ],
+      "result": "Included in passed structure check and 122-test run.",
+      "limitations": "Preexisting recognition requires all six signature tokens on one physical line. A valid C++ backslash-newline-spliced signature can be rejected as a false positive; backslash-newline itself does not necessarily make a macro object-like. New adjacency hardening catches actual whitespace/comments, without C++ line-splicing preprocessing. Template-angle assumptions remain; token uniqueness is not semantic ID uniqueness and sole-registry authority is not proved."
+    },
+    {
+      "id": "ENG-02",
+      "name": "Systems 声明/定义与头标记",
+      "rule_kind": "product_instruction_lexical_subset",
+      "original_rules": [
+        {
+          "id": "L4-M04",
+          "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+          "first_line": 30,
+          "last_line": 30,
+          "quote": "Each system is `void runXxx(World&)`",
+          "oracle_coverage_unchanged": "partial"
+        },
+        {
+          "id": "L4-M05",
+          "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+          "first_line": 31,
+          "last_line": 31,
+          "quote": "Every system file starts with a four-line header: `// [row] Name`, `// 读：…`, `// 写：…`, `// 消费：…`, `// 产生：…`",
+          "oracle_coverage_unchanged": "partial"
+        }
+      ],
+      "change_kind": "Existing structure checks reused and verified; no new system-shape product rule introduced this restart.",
+      "implementation": [
+        {
+          "path": "scripts/check_structure.py",
+          "functions": [
+            "entries",
+            "check_system_entries",
+            "check_header",
+            "check"
+          ]
+        }
+      ],
+      "bounded_property": "Recognized void runXxx(World&) declarations in Systems.h match recognized definitions in recursive *System.cpp files without duplicates/orphans. Five comment markers occur in the first eight physical lines.",
+      "violations_detected": [
+        {
+          "path": "scripts/tests/test_check_structure.py",
+          "method": "test_forward_declaration_and_call_do_not_fill_missing_definition",
+          "case_meaning": "A declaration plus call cannot stand in for a definition."
+        },
+        {
+          "path": "scripts/tests/test_check_structure.py",
+          "method": "test_equal_duplicate_multisets_still_reject_duplicates",
+          "case_meaning": "Matching duplicate declaration/definition counts still fail."
+        },
+        {
+          "path": "scripts/tests/test_check_structure.py",
+          "method": "test_marker_on_line_nine_is_too_late",
+          "case_meaning": "A required marker on line nine fails."
+        },
+        {
+          "path": "scripts/tests/test_check_structure.py",
+          "method": "test_literal_markers_cannot_satisfy_comment_header",
+          "case_meaning": "String literal markers do not satisfy header comments."
+        }
+      ],
+      "valid_inputs_accepted": [
+        {
+          "path": "scripts/tests/test_check_structure.py",
+          "method": "test_multiline_signatures_and_multiple_entries_per_file",
+          "case_meaning": "Recognized multiline signatures and multiple entries pass."
+        },
+        {
+          "path": "scripts/tests/test_check_structure.py",
+          "method": "test_header_ending_exactly_on_line_eight_is_valid",
+          "case_meaning": "The final required marker on line eight passes."
+        },
+        {
+          "path": "scripts/tests/test_check_structure.py",
+          "method": "test_mixed_whitespace_block_comments_and_non_numeric_labels",
+          "case_meaning": "Allowed block-comment/spacing/non-numeric row labels pass."
+        }
+      ],
+      "result": "Included in passed structure check and 122-test run.",
+      "limitations": "Only recognized signature and file shapes; not full C++ declaration resolution, all entry-point discovery, exclusive rule ownership or call-graph analysis. Marker existence does not establish truth of reads/writes/consumes/produces."
+    },
+    {
+      "id": "ENG-03",
+      "name": "必需源码范围拒绝空通过",
+      "rule_kind": "audit_infrastructure_protection",
+      "original_requirements": [
+        {
+          "path": "reports/instruction-audit/2026-12-11-restart/verification-plan.md",
+          "first_line": 7,
+          "last_line": 7,
+          "quote": "- 主张一：新增检查能识别其声明的违规。实现者提供真实正反例，主代理读取代码并执行最小验证。"
+        }
+      ],
+      "change_kind": "Required-input preflight added/hardened; casefold directory exclusions and filename glob matching reconciled with the PowerShell scope.",
+      "implementation": [
+        {
+          "path": "scripts/check_repository.py",
+          "functions": [
+            "require_scope",
+            "preflight"
+          ]
+        }
+      ],
+      "bounded_property": "Each selected static scope exists and contains a nonblank selected file outside its exclusions; required helpers exist and are nonblank. Casefold both excluded names and patterns. Reject missing/empty scopes with input exit 2 before launching that group.",
+      "violations_detected": [
+        {
+          "path": "scripts/tests/test_check_repository.py",
+          "method": "test_static_rejects_missing_server_instead_of_silent_pass",
+          "case_meaning": "Missing Server scope fails preflight."
+        },
+        {
+          "path": "scripts/tests/test_check_repository.py",
+          "method": "test_each_static_scope_must_exist_and_contain_nonempty_selected_files",
+          "case_meaning": "Missing, empty, blank, unselected-only and excluded-only inputs fail."
+        },
+        {
+          "path": "scripts/tests/test_check_repository.py",
+          "method": "test_mixed_case_excluded_directories_cannot_fill_static_scope",
+          "case_meaning": "Protocol/bUiLd/3Rd/TaRgEt variants cannot create a false nonempty scope."
+        }
+      ],
+      "valid_inputs_accepted": [
+        {
+          "path": "scripts/tests/test_check_repository.py",
+          "method": "test_default_static_needs_only_client_server_and_root_tools",
+          "case_meaning": "Valid selected inputs need only declared Client/Server/root tools."
+        },
+        {
+          "path": "scripts/tests/test_check_repository.py",
+          "method": "test_mixed_case_cpp_and_rust_extensions_fill_selected_scopes",
+          "case_meaning": "Mixed-case source extensions are accepted."
+        },
+        {
+          "path": "scripts/tests/test_check_repository.py",
+          "method": "test_exclusions_match_whole_directory_names_in_their_existing_scopes",
+          "case_meaning": "ProtocolHelpers/build_cache and scope-specific allowed files are not over-excluded."
+        },
+        {
+          "path": "scripts/tests/test_check_repository.py",
+          "method": "test_scope_matching_casefolds_pattern_and_exclusion_arguments",
+          "case_meaning": "Mixed-case patterns/exclusions reject excluded inputs and accept valid files."
+        }
+      ],
+      "result": "Four local case-boundary tests were parent-reviewed; complete 122-test discovery and actual production static scope passed.",
+      "limitations": "Infrastructure prevents vacuous success only. It does not prove semantic coverage of every selected file or expand product dependency rules. Unit child processes are mocked; actual production run is evidenced separately."
+    },
+    {
+      "id": "ENG-04",
+      "name": "完整冻结 lexer 报告与身份门禁",
+      "rule_kind": "audit_infrastructure_protection",
+      "original_requirements": [
+        {
+          "path": "reports/instruction-audit/2026-12-11-restart/verification-plan.md",
+          "first_line": 7,
+          "last_line": 7,
+          "quote": "- 主张一：新增检查能识别其声明的违规。实现者提供真实正反例，主代理读取代码并执行最小验证。"
+        },
+        {
+          "path": "reports/instruction-audit/2026-12-11-restart/verification-plan.md",
+          "first_line": 14,
+          "last_line": 14,
+          "quote": "- 最终静态检查、lexer 正反例各执行一次；失败或后续相关改动才追加验证。"
+        }
+      ],
+      "change_kind": "Production report validation and helper-bundle identity hardened; frozen evaluator scoring, task and all 26 fixtures unchanged.",
+      "implementation": [
+        {
+          "path": "scripts/check_repository.py",
+          "functions": [
+            "validate_lexer_report",
+            "run_lexer"
+          ]
+        },
+        {
+          "path": "scripts/benchmarks/rule_lexer_benchmark.py",
+          "functions": [
+            "checker_bundle_manifest"
+          ]
+        }
+      ],
+      "bounded_property": "Validate complete current case identities/order, measurement/stdout diagnostics, task/suite/checker/helper-bundle identities, acceptance/stress totals and reconstructed summary. A child exit 0 alone cannot pass forged/incomplete reports.",
+      "violations_detected": [
+        {
+          "path": "scripts/tests/test_check_repository.py",
+          "method": "test_incomplete_duplicate_unknown_and_reclassified_cases_are_rejected",
+          "case_meaning": "Incomplete/duplicate/unknown/reclassified fixtures fail."
+        },
+        {
+          "path": "scripts/tests/test_check_repository.py",
+          "method": "test_forged_success_summaries_cannot_hide_failed_or_unmeasured_stress",
+          "case_meaning": "Forged aggregate success cannot hide bad stress evidence."
+        },
+        {
+          "path": "scripts/tests/test_check_repository.py",
+          "method": "test_per_case_measurement_and_stdout_must_support_claimed_success",
+          "case_meaning": "Wrong diagnostics or measurement fields fail."
+        },
+        {
+          "path": "scripts/tests/test_check_repository.py",
+          "method": "test_task_suite_checker_and_support_bundle_identities_are_required",
+          "case_meaning": "Wrong identities and missing helper bundle fail."
+        },
+        {
+          "path": "scripts/tests/test_check_repository.py",
+          "method": "test_helper_changing_during_evaluation_invalidates_the_report",
+          "case_meaning": "Changing helpers during evaluation invalidates identity."
+        }
+      ],
+      "valid_inputs_accepted": [
+        {
+          "path": "scripts/tests/test_check_repository.py",
+          "method": "test_completed_current_report_passes_and_keeps_child_failures",
+          "case_meaning": "Complete current report passes while child nonzero statuses remain failures."
+        },
+        {
+          "path": "scripts/tests/test_check_repository.py",
+          "method": "test_helper_only_change_updates_bundle_identity_without_changing_frozen_scoring",
+          "case_meaning": "Helper metadata changes do not change frozen scoring/fixtures."
+        }
+      ],
+      "actual_fixture_report": {
+        "path": "validation/frozen-lexer.report.json",
+        "byte_size": 35604,
+        "sha256": "ace50f715fb69ed9dd1088810367c8d96bc52582a5d51ce353c1eba0a14118c2",
+        "cases_passed": 26,
+        "cases_total": 26,
+        "acceptance_groups_passed": 4,
+        "acceptance_groups_total": 4,
+        "stress_passed": 8,
+        "stress_total": 8,
+        "errors": []
+      },
+      "result": "Actual frozen report passed: 26/26 cases, 4/4 acceptance groups, stress 8/8, errors empty; original task/suite hashes match.",
+      "limitations": "Unit gate tests synthesize reports and mock child execution; they are not additional real lexer runs. The actual 26-case report is separate. This protects evidence integrity, not general language/architecture correctness or instruction-corpus efficacy."
+    },
+    {
+      "id": "ENG-05",
+      "name": "catalog 元数据、历史与生成产物边界",
+      "rule_kind": "audit_infrastructure_protection",
+      "original_requirements": [
+        {
+          "path": "reports/instruction-audit/2026-12-11-restart/verification-plan.md",
+          "first_line": 4,
+          "last_line": 4,
+          "quote": "- 盘点：复用现有发现逻辑；元数据清单与实际上下文分开；不把归档全文自动送入候选任务。"
+        }
+      ],
+      "change_kind": "Metadata-only catalog added; archive JSON and catalog-only .runtime pruning added while legacy inventory remains text-only.",
+      "implementation": [
+        {
+          "path": "scripts/instruction_audit.py",
+          "functions": [
+            "catalog",
+            "catalog_role",
+            "_inventory",
+            "ignored_workflow_archives",
+            "workflow_archive_candidate"
+          ]
+        }
+      ],
+      "bounded_property": "Emit paths/bytes/hashes/provenance/role only, default delivery unobserved; label history/generated artifacts, omit bodies and source blocks, prune live runtime/dependencies/symlink targets within bounded discovery. Preserve legacy text inventory.",
+      "violations_detected": [
+        {
+          "path": "scripts/tests/test_instruction_catalog.py",
+          "method": "test_archive_contains_hashes_and_no_text_or_blocks",
+          "case_meaning": "Fail if body text/blocks/segmentation leaks into catalog."
+        },
+        {
+          "path": "scripts/tests/test_instruction_catalog.py",
+          "method": "test_catalog_archive_json_metadata_keeps_legacy_inventory_text_only",
+          "case_meaning": "Fail if excluded runtime/symlink records or JSON body leaks, or legacy inventory gains JSON."
+        },
+        {
+          "path": "scripts/tests/test_instruction_catalog.py",
+          "method": "test_discovery_and_filenames_never_invent_delivery_evidence",
+          "case_meaning": "Fail if filenames/discovery invent actual_sent or tool_read."
+        },
+        {
+          "path": "scripts/tests/test_instruction_catalog.py",
+          "method": "test_external_file_and_directory_symlinks_fail_closed",
+          "case_meaning": "External symlink paths fail closed."
+        }
+      ],
+      "valid_inputs_accepted": [
+        {
+          "path": "scripts/tests/test_instruction_catalog.py",
+          "method": "test_catalog_archive_json_metadata_keeps_legacy_inventory_text_only",
+          "case_meaning": "Valid archived text/JSON produce metadata with unobserved delivery."
+        },
+        {
+          "path": "scripts/tests/test_instruction_catalog.py",
+          "method": "test_audit_reports_are_generated_artifacts_and_untracked_hash_exclusions",
+          "case_meaning": "Tracked reports and untracked report exclusions retain generated-artifact metadata."
+        },
+        {
+          "path": "scripts/tests/test_instruction_catalog.py",
+          "method": "test_root_nested_conditional_and_document_role_defaults",
+          "case_meaning": "Expected path-based roles remain defaults, not observed delivery."
+        }
+      ],
+      "result": "Catalog tests included in passed 122-test run; delivered catalog contains 822 metadata-only records with unobserved delivery.",
+      "limitations": "Tests use temporary fixture Git repositories, not original archives. No complete global discovery, source transmission or semantic completeness is inferred. Generated-report exclusions are generation-time snapshots, not the final artifact manifest."
+    }
+  ],
+  "no_checks_rerun_by_report_lane": true,
+  "no_archives_rehashed_by_report_lane": true,
+  "whole_quote_or_document_complete_claim": false,
+  "global_oracle_status": "received_and_integrated; parent_global_review_closed; no_new_engineering_work",
+  "global_reference_scope": {
+    "path": "validation/global-reference-review.json",
+    "kind": "quote_locator_and_binary_identity_validation_not_semantic_proof",
+    "guide_quotes": 225,
+    "separate_normative_quotes": 8,
+    "quote_count": 233,
+    "quote_matches": 233,
+    "evidence_locator_count": 238,
+    "valid_evidence_locators": 238,
+    "archive_identity": {
+      "path": "AxmolFighter-Client/Content/mugen/config/config.bin",
+      "expected": {
+        "magic": "MGCF",
+        "version_big_endian": 1,
+        "schema_hash_big_endian": "7073513250190217224",
+        "bytes": 22133946,
+        "sha256": "2a9926dc63a2dff14043b40f3264ecb69d51de301055e26c13fb24beb53dfa62"
+      },
+      "actual": {
+        "magic": "MGCF",
+        "version_big_endian": 1,
+        "schema_hash_big_endian": "7073513250190217224",
+        "bytes": 22133946,
+        "sha256": "2a9926dc63a2dff14043b40f3264ecb69d51de301055e26c13fb24beb53dfa62"
+      },
+      "matches": true
+    },
+    "failures": [],
+    "locator_or_identity_is_semantic_proof": false,
+    "fresh_build_test_pack_or_verify_result": false,
+    "report_lane_rehashed_archive": false
+  },
+  "parent_global_review": {
+    "status": "closed",
+    "path": "validation/parent-global-review.md",
+    "completed_source_groups": [
+      "Authentication: Rust token resolution, C++ token override/rejection, gateway constant-time comparison and registration rejection/close branches.",
+      "Accounts: explicit Argon2id parameters, random salt, stored-hash verification, the shared invalid-credentials response, account migrations and startup migration invocation.",
+      "Skill progression: session transition admission, owned-row SQL lock shared with profession changes, expected-level/cap checks, signed role-level formula, exactly-one increment, schema constraints, chain defaults plus saved foreign-profession levels, server response construction, creation/list/selection loading and source protobuf IDs/tags.",
+      "Disconnect/results: Game transient clearing versus retained battle records, result validation and claim before the first await, deduplicated recovery-task scheduling, Town reconnect identity and transient clearing, Game-only entry, entry/re-entry ownership, selective removal, neighbor leave pushes and empty-scene reclamation.",
+      "Gateway/protocol: bind/accept error propagation, clean-shutdown branch, listener supervision, 11/15-byte Rust codec layouts and big-endian encoding. No cross-language byte-equivalence execution is claimed.",
+      "Battle: source guards and finite create/rejoin/cancel codes, WaitingReady cancellation and route erasure, hotbar expansion and authoritative validation, fixed-capacity FIFO/drop-oldest/failed-head retention, service-snapshot/online/offline callbacks, failure exit code and watchdog restart policy, C++20/shared mugen build settings and service constants.",
+      "Editor: Windows CMake launcher generation and template paths. Registry adoption and complete `.box` interoperability remain judgment or unresolved."
+    ],
+    "confirmed_findings": [
+      "Chinese database-error responses in player/progress.rs",
+      "Additional hotbar coverage rejection",
+      "Editor/converter duration discrepancy"
+    ],
+    "limits": "Isolated properties at stated current-code boundaries only; residual normative text, full lifecycles, deployment, generated consumers and complete interoperability remain unresolved. Guidance commands were not run for this review.",
+    "new_build_test_generator_or_experiment": false,
+    "product_or_guide_changes": false,
+    "full_semantic_completion_claimed": false,
+    "rules_RepoRoot_parameter": "Valid as written; no raw command correction needed."
+  }
+}

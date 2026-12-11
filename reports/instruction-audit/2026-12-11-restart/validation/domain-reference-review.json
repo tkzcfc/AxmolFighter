@@ -1,0 +1,1865 @@
+{
+  "schema": "instruction-audit-reference-review-v1",
+  "method": "Automated exact quote and source range check only; range validity is not semantic verification.",
+  "rules": [
+    {
+      "id": "L4-C01",
+      "path": "AxmolFighter-Client/AGENTS.md",
+      "first": 16,
+      "last": 16,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "76e8e84c80c7b33e574927dd4251a92ceb42b12b6672a9623a997e8a4461154b"
+    },
+    {
+      "id": "L4-C02",
+      "path": "AxmolFighter-Client/AGENTS.md",
+      "first": 22,
+      "last": 22,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "76e8e84c80c7b33e574927dd4251a92ceb42b12b6672a9623a997e8a4461154b"
+    },
+    {
+      "id": "L4-C03",
+      "path": "AxmolFighter-Client/AGENTS.md",
+      "first": 27,
+      "last": 27,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "76e8e84c80c7b33e574927dd4251a92ceb42b12b6672a9623a997e8a4461154b"
+    },
+    {
+      "id": "L4-C04",
+      "path": "AxmolFighter-Client/AGENTS.md",
+      "first": 56,
+      "last": 56,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "76e8e84c80c7b33e574927dd4251a92ceb42b12b6672a9623a997e8a4461154b"
+    },
+    {
+      "id": "L4-C05",
+      "path": "AxmolFighter-Client/AGENTS.md",
+      "first": 59,
+      "last": 59,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "76e8e84c80c7b33e574927dd4251a92ceb42b12b6672a9623a997e8a4461154b"
+    },
+    {
+      "id": "L4-M01",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 26,
+      "last": 26,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M02",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 26,
+      "last": 26,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M03",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 30,
+      "last": 30,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M04",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 30,
+      "last": 30,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M05",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 31,
+      "last": 31,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M06",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 32,
+      "last": 32,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M07",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 32,
+      "last": 32,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M08",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 32,
+      "last": 32,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M09",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 32,
+      "last": 32,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M10",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 32,
+      "last": 32,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M11",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 32,
+      "last": 32,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M12",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 33,
+      "last": 33,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M13",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 33,
+      "last": 33,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M14",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 33,
+      "last": 33,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M15",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 90,
+      "last": 90,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M16",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 90,
+      "last": 90,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M17",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 34,
+      "last": 34,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M18",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 34,
+      "last": 34,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M19",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 39,
+      "last": 39,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M20",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 39,
+      "last": 39,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M21",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 98,
+      "last": 98,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M22",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 67,
+      "last": 67,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M23",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 68,
+      "last": 68,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M24",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 69,
+      "last": 69,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M25",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 69,
+      "last": 69,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M26",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 69,
+      "last": 69,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M27",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 70,
+      "last": 70,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M28",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 70,
+      "last": 70,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M29",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 71,
+      "last": 71,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M30",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 71,
+      "last": 71,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M31",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 73,
+      "last": 73,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M32",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 73,
+      "last": 73,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M33",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 73,
+      "last": 73,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M34",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 73,
+      "last": 73,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M35",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 73,
+      "last": 73,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M36",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 73,
+      "last": 73,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M37",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 77,
+      "last": 77,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M38",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 77,
+      "last": 77,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M39",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 77,
+      "last": 77,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M40",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 77,
+      "last": 77,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M41",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 78,
+      "last": 78,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M42",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 78,
+      "last": 78,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M43",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 80,
+      "last": 80,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M44",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 81,
+      "last": 81,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M45",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 82,
+      "last": 82,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M46",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 82,
+      "last": 82,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M47",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 84,
+      "last": 84,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M48",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 84,
+      "last": 84,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M49",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 89,
+      "last": 89,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M50",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 89,
+      "last": 89,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M51",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 89,
+      "last": 89,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M52",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 89,
+      "last": 89,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M53",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 91,
+      "last": 91,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M54",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 91,
+      "last": 91,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M55",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 92,
+      "last": 92,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M56",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 54,
+      "last": 54,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M57",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 96,
+      "last": 96,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M58",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 100,
+      "last": 100,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M59",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 110,
+      "last": 110,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M60",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 115,
+      "last": 115,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M61",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 133,
+      "last": 133,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M62",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 134,
+      "last": 134,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M63",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 134,
+      "last": 134,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M64",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 134,
+      "last": 134,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M65",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 135,
+      "last": 135,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M66",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 135,
+      "last": 135,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M67",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 157,
+      "last": 157,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M68",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 150,
+      "last": 150,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-M69",
+      "path": "AxmolFighter-Client/Source/mugen/AGENTS.md",
+      "first": 38,
+      "last": 38,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "25edfa02062ff910dbd0d2157b68550c70fef56adbe553fc933fde8e24604261"
+    },
+    {
+      "id": "L4-G01",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 3,
+      "last": 3,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G02",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 3,
+      "last": 3,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G03",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 5,
+      "last": 5,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G04",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 7,
+      "last": 7,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G05",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 27,
+      "last": 27,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G06",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 31,
+      "last": 31,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G07",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 31,
+      "last": 31,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G08",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 31,
+      "last": 31,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G09",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 31,
+      "last": 31,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G10",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 31,
+      "last": 31,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G11",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 31,
+      "last": 31,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G12",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 31,
+      "last": 31,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G13",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 31,
+      "last": 31,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G14",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 32,
+      "last": 32,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G15",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 32,
+      "last": 32,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G16",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 32,
+      "last": 32,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G17",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 32,
+      "last": 32,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G18",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 33,
+      "last": 33,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G19",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 33,
+      "last": 33,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G20",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 33,
+      "last": 33,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G21",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 33,
+      "last": 33,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G22",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 33,
+      "last": 33,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G23",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 40,
+      "last": 40,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G24",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 49,
+      "last": 49,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G25",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 50,
+      "last": 50,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G26",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 51,
+      "last": 51,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G27",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 51,
+      "last": 51,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G28",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 51,
+      "last": 51,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G29",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 53,
+      "last": 53,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G30",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 62,
+      "last": 62,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G31",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 21,
+      "last": 21,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G32",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 21,
+      "last": 21,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G33",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 23,
+      "last": 23,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-G34",
+      "path": "AxmolFighter-Config/AGENTS.md",
+      "first": 23,
+      "last": 23,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "709fc57855389b14e597dc18969ea9fa4ec040f3c057aaae414b6f8473347d6a"
+    },
+    {
+      "id": "L4-T01",
+      "path": "AxmolFighter-Tools/AGENTS.md",
+      "first": 15,
+      "last": 15,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "d8cb6bc69b4e910d58a9da2dd28cac52cfe54c66c8b3bc50d327359d2597b968"
+    },
+    {
+      "id": "L4-T02",
+      "path": "AxmolFighter-Tools/AGENTS.md",
+      "first": 19,
+      "last": 19,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "d8cb6bc69b4e910d58a9da2dd28cac52cfe54c66c8b3bc50d327359d2597b968"
+    },
+    {
+      "id": "L4-T03",
+      "path": "AxmolFighter-Tools/AGENTS.md",
+      "first": 19,
+      "last": 19,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "d8cb6bc69b4e910d58a9da2dd28cac52cfe54c66c8b3bc50d327359d2597b968"
+    },
+    {
+      "id": "L4-T04",
+      "path": "AxmolFighter-Tools/AGENTS.md",
+      "first": 19,
+      "last": 19,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "d8cb6bc69b4e910d58a9da2dd28cac52cfe54c66c8b3bc50d327359d2597b968"
+    },
+    {
+      "id": "L4-T05",
+      "path": "AxmolFighter-Tools/AGENTS.md",
+      "first": 21,
+      "last": 21,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "d8cb6bc69b4e910d58a9da2dd28cac52cfe54c66c8b3bc50d327359d2597b968"
+    },
+    {
+      "id": "L4-T06",
+      "path": "AxmolFighter-Tools/AGENTS.md",
+      "first": 21,
+      "last": 21,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "d8cb6bc69b4e910d58a9da2dd28cac52cfe54c66c8b3bc50d327359d2597b968"
+    },
+    {
+      "id": "L4-T07",
+      "path": "AxmolFighter-Tools/AGENTS.md",
+      "first": 21,
+      "last": 21,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "d8cb6bc69b4e910d58a9da2dd28cac52cfe54c66c8b3bc50d327359d2597b968"
+    },
+    {
+      "id": "L4-T08",
+      "path": "AxmolFighter-Tools/AGENTS.md",
+      "first": 30,
+      "last": 30,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "d8cb6bc69b4e910d58a9da2dd28cac52cfe54c66c8b3bc50d327359d2597b968"
+    },
+    {
+      "id": "L4-T09",
+      "path": "AxmolFighter-Tools/AGENTS.md",
+      "first": 30,
+      "last": 30,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "d8cb6bc69b4e910d58a9da2dd28cac52cfe54c66c8b3bc50d327359d2597b968"
+    },
+    {
+      "id": "L4-D01",
+      "path": "AxmolFighter-Client/Source/mugen/DESIGN.md",
+      "first": 153,
+      "last": 153,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "dfd32d4fffc12214e2ebee83819f1c122b78c57bcc724e5949f70dd332b02898"
+    },
+    {
+      "id": "L4-D02",
+      "path": "AxmolFighter-Client/Source/mugen/DESIGN.md",
+      "first": 155,
+      "last": 155,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "dfd32d4fffc12214e2ebee83819f1c122b78c57bcc724e5949f70dd332b02898"
+    },
+    {
+      "id": "L4-D03",
+      "path": "AxmolFighter-Client/Source/mugen/DESIGN.md",
+      "first": 1124,
+      "last": 1124,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "dfd32d4fffc12214e2ebee83819f1c122b78c57bcc724e5949f70dd332b02898"
+    },
+    {
+      "id": "L4-D04",
+      "path": "AxmolFighter-Client/Source/mugen/DESIGN.md",
+      "first": 1139,
+      "last": 1139,
+      "in_bounds": true,
+      "quote_exact": true,
+      "sha256": "dfd32d4fffc12214e2ebee83819f1c122b78c57bcc724e5949f70dd332b02898"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E01",
+      "path": "AxmolFighter-Client/CMakeLists.txt",
+      "first": 48,
+      "last": 54,
+      "in_bounds": true,
+      "sha256": "5f13e23fe620ba78af2f6c1cb23e595e78936d248be5b0c867a881132d888f89"
+    },
+    {
+      "id": "E02",
+      "path": "AxmolFighter-Client/Source/mugen/sim/World.cpp",
+      "first": 39,
+      "last": 51,
+      "in_bounds": true,
+      "sha256": "4f9149a10b24a3febf346dd42e6e4d4d2bb2ac21a22383100c5071db48cfe355"
+    },
+    {
+      "id": "E02",
+      "path": "AxmolFighter-Client/Source/mugen/sim/Schedule.cpp",
+      "first": 9,
+      "last": 50,
+      "in_bounds": true,
+      "sha256": "92c2452972cb8f65391e362efa444fe83a65be24a21763b59f3e52661fcab527"
+    },
+    {
+      "id": "E02",
+      "path": "AxmolFighter-Client/Source/mugen/sim/Systems.h",
+      "first": 9,
+      "last": 21,
+      "in_bounds": true,
+      "sha256": "dabe21652f5e3c81809e1f584d1e16db9da42fb8bb05530c59aa9c06d6f5494c"
+    },
+    {
+      "id": "E03",
+      "path": "AxmolFighter-Client/Source/mugen/sim/Components.h",
+      "first": 81,
+      "last": 130,
+      "in_bounds": true,
+      "sha256": "21c662e3bfb401ff918423c3870e7b040550ee1bcea0fd3c4c6109a0ac4a3391"
+    },
+    {
+      "id": "E03",
+      "path": "AxmolFighter-Client/Source/mugen/sim/Singletons.h",
+      "first": 191,
+      "last": 231,
+      "in_bounds": true,
+      "sha256": "c1c9700728cb0cbc40d796bcfd478f408a7244dad91f2ae82b2bb372b8e56ce3"
+    },
+    {
+      "id": "E03",
+      "path": "AxmolFighter-Client/Source/mugen/core/ecs/ECSManager.h",
+      "first": 42,
+      "last": 60,
+      "in_bounds": true,
+      "sha256": "da74300f93e37cd96b9b4065caaabf77ccf698ef4b07cf7e29ee85a9977f062f"
+    },
+    {
+      "id": "E03",
+      "path": "AxmolFighter-Client/Source/mugen/core/ecs/ECSManager.h",
+      "first": 182,
+      "last": 187,
+      "in_bounds": true,
+      "sha256": "da74300f93e37cd96b9b4065caaabf77ccf698ef4b07cf7e29ee85a9977f062f"
+    },
+    {
+      "id": "E04",
+      "path": "AxmolFighter-Client/Source/mugen/core/ecs/EventQueue.h",
+      "first": 9,
+      "last": 25,
+      "in_bounds": true,
+      "sha256": "e03dd6cea0e0ebb27079b5e2b9814a9b4b5b5d5edf1a5448bf53bc216fd1a41d"
+    },
+    {
+      "id": "E04",
+      "path": "AxmolFighter-Client/Source/mugen/sim/frame/FlushSystem.cpp",
+      "first": 14,
+      "last": 47,
+      "in_bounds": true,
+      "sha256": "6445393559c4143c6a62eddc736f35808fa4975251514cc5d91f56c21406b5a5"
+    },
+    {
+      "id": "E04",
+      "path": "AxmolFighter-Client/Source/mugen/sim/World.h",
+      "first": 48,
+      "last": 49,
+      "in_bounds": true,
+      "sha256": "2953b9e05b66e96dd8048e322978ef8f85271ba5da8c8aca498210d4bb4b1249"
+    },
+    {
+      "id": "E05",
+      "path": "AxmolFighter-Client/Source/mugen/sim/buff/BuffOps.cpp",
+      "first": 1,
+      "last": 8,
+      "in_bounds": true,
+      "sha256": "1c70b7eb7d1725885aa13dde38fea2360c15c2b4252210a53f9c5df7b9471c76"
+    },
+    {
+      "id": "E05",
+      "path": "AxmolFighter-Client/Source/mugen/sim/buff/BuffOps.cpp",
+      "first": 22,
+      "last": 36,
+      "in_bounds": true,
+      "sha256": "1c70b7eb7d1725885aa13dde38fea2360c15c2b4252210a53f9c5df7b9471c76"
+    },
+    {
+      "id": "E05",
+      "path": "AxmolFighter-Client/Source/mugen/sim/buff/BuffOps.cpp",
+      "first": 617,
+      "last": 651,
+      "in_bounds": true,
+      "sha256": "1c70b7eb7d1725885aa13dde38fea2360c15c2b4252210a53f9c5df7b9471c76"
+    },
+    {
+      "id": "E05",
+      "path": "AxmolFighter-Client/Source/mugen/sim/buff/BuffOps.cpp",
+      "first": 735,
+      "last": 780,
+      "in_bounds": true,
+      "sha256": "1c70b7eb7d1725885aa13dde38fea2360c15c2b4252210a53f9c5df7b9471c76"
+    },
+    {
+      "id": "E06",
+      "path": "AxmolFighter-Client/Source/mugen/core/ecs/ComponentPool.h",
+      "first": 14,
+      "last": 16,
+      "in_bounds": true,
+      "sha256": "4c7ad0f5276604d40c98d926cd80f206e8ebb09811d219d3fda25a63099877f0"
+    },
+    {
+      "id": "E06",
+      "path": "AxmolFighter-Client/Source/mugen/core/ecs/ECSManager.h",
+      "first": 50,
+      "last": 54,
+      "in_bounds": true,
+      "sha256": "da74300f93e37cd96b9b4065caaabf77ccf698ef4b07cf7e29ee85a9977f062f"
+    },
+    {
+      "id": "E07",
+      "path": "AxmolFighter-Client/Source/mugen/core/ecs/ECSManager.h",
+      "first": 150,
+      "last": 178,
+      "in_bounds": true,
+      "sha256": "da74300f93e37cd96b9b4065caaabf77ccf698ef4b07cf7e29ee85a9977f062f"
+    },
+    {
+      "id": "E07",
+      "path": "AxmolFighter-Client/Source/mugen/core/ecs/EntityStore.h",
+      "first": 25,
+      "last": 28,
+      "in_bounds": true,
+      "sha256": "165d3dd95014adbcaf1cc8cbd596eaef63255d514c50cfdbdfe1f850105b90da"
+    },
+    {
+      "id": "E07",
+      "path": "AxmolFighter-Client/TestsHeadless/sim_tests/EcsLifecycleTest.cpp",
+      "first": 38,
+      "last": 61,
+      "in_bounds": true,
+      "sha256": "06370982487d5a0feef9b47638593788d8818faf34c3febc48a0711f0e1ad6ac"
+    },
+    {
+      "id": "E07",
+      "path": "AxmolFighter-Client/TestsHeadless/sim_tests/EcsLifecycleTest.cpp",
+      "first": 122,
+      "last": 138,
+      "in_bounds": true,
+      "sha256": "06370982487d5a0feef9b47638593788d8818faf34c3febc48a0711f0e1ad6ac"
+    },
+    {
+      "id": "E08",
+      "path": "AxmolFighter-Client/Source/mugen/core/ecs/ECSManager.h",
+      "first": 64,
+      "last": 77,
+      "in_bounds": true,
+      "sha256": "da74300f93e37cd96b9b4065caaabf77ccf698ef4b07cf7e29ee85a9977f062f"
+    },
+    {
+      "id": "E08",
+      "path": "AxmolFighter-Client/Source/mugen/core/ecs/ECSManager.h",
+      "first": 182,
+      "last": 230,
+      "in_bounds": true,
+      "sha256": "da74300f93e37cd96b9b4065caaabf77ccf698ef4b07cf7e29ee85a9977f062f"
+    },
+    {
+      "id": "E08",
+      "path": "AxmolFighter-Client/TestsHeadless/sim_tests/EcsSnapshotTest.cpp",
+      "first": 9,
+      "last": 126,
+      "in_bounds": true,
+      "sha256": "6ff571c91e9be0911f8db5c50f2bc17de50e066e29b5cb9698014812e96b16ac"
+    },
+    {
+      "id": "E09",
+      "path": "AxmolFighter-Client/Source/mugen/core/ecs/Entity.h",
+      "first": 7,
+      "last": 26,
+      "in_bounds": true,
+      "sha256": "aefe008fccb3b422d54608d74b46b083d8e927878141478163ae631fddc476c1"
+    },
+    {
+      "id": "E10",
+      "path": "AxmolFighter-Client/Source/mugen/sim/World.cpp",
+      "first": 55,
+      "last": 119,
+      "in_bounds": true,
+      "sha256": "4f9149a10b24a3febf346dd42e6e4d4d2bb2ac21a22383100c5071db48cfe355"
+    },
+    {
+      "id": "E10",
+      "path": "AxmolFighter-Client/Source/mugen/sim/World.h",
+      "first": 73,
+      "last": 87,
+      "in_bounds": true,
+      "sha256": "2953b9e05b66e96dd8048e322978ef8f85271ba5da8c8aca498210d4bb4b1249"
+    },
+    {
+      "id": "E11",
+      "path": "AxmolFighter-Client/Source/mugen/sim/skill/SkillRules.h",
+      "first": 88,
+      "last": 96,
+      "in_bounds": true,
+      "sha256": "439ee3c4916d16972826a4ab1e9e87065112abab28788d280c0226fef9c25068"
+    },
+    {
+      "id": "E11",
+      "path": "AxmolFighter-Client/TestsHeadless/sim_tests/CastApiTest.cpp",
+      "first": 134,
+      "last": 147,
+      "in_bounds": true,
+      "sha256": "bc07da0a1201fa711b4121196a8ce87db817c7a712ffffa21835d7a68f80693c"
+    },
+    {
+      "id": "E11",
+      "path": "AxmolFighter-Client/TestsHeadless/sim_tests/CastApiTest.cpp",
+      "first": 225,
+      "last": 229,
+      "in_bounds": true,
+      "sha256": "bc07da0a1201fa711b4121196a8ce87db817c7a712ffffa21835d7a68f80693c"
+    },
+    {
+      "id": "E12",
+      "path": "AxmolFighter-Client/Source/mugen/sim/Singletons.h",
+      "first": 32,
+      "last": 37,
+      "in_bounds": true,
+      "sha256": "c1c9700728cb0cbc40d796bcfd478f408a7244dad91f2ae82b2bb372b8e56ce3"
+    },
+    {
+      "id": "E12",
+      "path": "AxmolFighter-Client/Source/mugen/sim/base/Rng.cpp",
+      "first": 33,
+      "last": 54,
+      "in_bounds": true,
+      "sha256": "8d9184464f0e7b05a9179dc0b6d729def3285cdfdc1de9c8105a3aa0c9dc5666"
+    },
+    {
+      "id": "E12",
+      "path": "AxmolFighter-Client/Source/mugen/sim/World.h",
+      "first": 52,
+      "last": 55,
+      "in_bounds": true,
+      "sha256": "2953b9e05b66e96dd8048e322978ef8f85271ba5da8c8aca498210d4bb4b1249"
+    },
+    {
+      "id": "E13",
+      "path": "AxmolFighter-Client/Source/mugen/sim/ai/AiRules.h",
+      "first": 17,
+      "last": 82,
+      "in_bounds": true,
+      "sha256": "a43b90a023b919955ba2f446fe2d119433eca1ca741359b6a84a6759929e2ba1"
+    },
+    {
+      "id": "E14",
+      "path": "AxmolFighter-Client/Source/mugen/conf/ConfigTables.h",
+      "first": 161,
+      "last": 230,
+      "in_bounds": true,
+      "sha256": "c8c9dabfb52f17a77addaf46390f97e7da481067c62b6145e87b032b3c84fc74"
+    },
+    {
+      "id": "E14",
+      "path": "AxmolFighter-Client/Source/mugen/conf/ConfigFormat.h",
+      "first": 24,
+      "last": 57,
+      "in_bounds": true,
+      "sha256": "345779f3298ac54ffcf39482b00bf1dcae2216d99edb37566ca34de8f84006e2"
+    },
+    {
+      "id": "E15",
+      "path": "AxmolFighter-Tools/config_converter/source/SourceTables.h",
+      "first": 791,
+      "last": 810,
+      "in_bounds": true,
+      "sha256": "b1f38342eea186c582ff1458afd05d772fe3d20d713d468f8e767b926276a604"
+    },
+    {
+      "id": "E15",
+      "path": "AxmolFighter-Tools/config_converter/main.cpp",
+      "first": 106,
+      "last": 120,
+      "in_bounds": true,
+      "sha256": "bb0c8287413a9d904e749803d7a41ee19d7c6e1fd1bd510385662940b9a99070"
+    },
+    {
+      "id": "E15",
+      "path": "AxmolFighter-Tools/config_converter/main.cpp",
+      "first": 150,
+      "last": 157,
+      "in_bounds": true,
+      "sha256": "bb0c8287413a9d904e749803d7a41ee19d7c6e1fd1bd510385662940b9a99070"
+    },
+    {
+      "id": "E16",
+      "path": "AxmolFighter-Tools/config_converter/LuaReader.h",
+      "first": 65,
+      "last": 100,
+      "in_bounds": true,
+      "sha256": "5e7d04f25dc612ebe5b5936742904aa1c8d82ca379577a4281f390ebd358f882"
+    },
+    {
+      "id": "E16",
+      "path": "AxmolFighter-Tools/config_converter/LuaReader.h",
+      "first": 109,
+      "last": 151,
+      "in_bounds": true,
+      "sha256": "5e7d04f25dc612ebe5b5936742904aa1c8d82ca379577a4281f390ebd358f882"
+    },
+    {
+      "id": "E16",
+      "path": "AxmolFighter-Tools/config_converter/LuaReader.cpp",
+      "first": 53,
+      "last": 74,
+      "in_bounds": true,
+      "sha256": "b1ac981917aa4ebf95b00fc974db00571d72cbf49127672090ba8c682b4794b6"
+    },
+    {
+      "id": "E16",
+      "path": "AxmolFighter-Tools/config_converter/LuaNumeric.h",
+      "first": 6,
+      "last": 34,
+      "in_bounds": true,
+      "sha256": "d25661f4f4accc6b9e3979b55ffa26c476703226a05db589a0a5c51aebbdf87b"
+    },
+    {
+      "id": "E17",
+      "path": "AxmolFighter-Client/Source/mugen/conf/ConfigFormat.h",
+      "first": 19,
+      "last": 22,
+      "in_bounds": true,
+      "sha256": "345779f3298ac54ffcf39482b00bf1dcae2216d99edb37566ca34de8f84006e2"
+    },
+    {
+      "id": "E17",
+      "path": "AxmolFighter-Client/Source/mugen/conf/ReflectedConfig.cpp",
+      "first": 38,
+      "last": 58,
+      "in_bounds": true,
+      "sha256": "a3f7005c74a6c67a6c382159fcd8c34b3a8ca0100a4efce29d0ce4dd60b4c10f"
+    },
+    {
+      "id": "E17",
+      "path": "AxmolFighter-Tools/config_converter/main.cpp",
+      "first": 150,
+      "last": 157,
+      "in_bounds": true,
+      "sha256": "bb0c8287413a9d904e749803d7a41ee19d7c6e1fd1bd510385662940b9a99070"
+    },
+    {
+      "id": "E18",
+      "path": "AxmolFighter-Tools/config_converter/script/migrate/import/TableAnnotations.lua",
+      "first": 1,
+      "last": 2,
+      "in_bounds": true,
+      "sha256": "115fcfb9a84b9ab0bf426b6ca6e68346ca5e1f55a8bd16b3084019e28b79d467"
+    },
+    {
+      "id": "E18",
+      "path": "AxmolFighter-Tools/config_converter/script/migrate/import/TableAnnotations.lua",
+      "first": 42,
+      "last": 52,
+      "in_bounds": true,
+      "sha256": "115fcfb9a84b9ab0bf426b6ca6e68346ca5e1f55a8bd16b3084019e28b79d467"
+    },
+    {
+      "id": "E18",
+      "path": "AxmolFighter-Tools/config_converter/script/migrate/import/TableAnnotations.lua",
+      "first": 130,
+      "last": 145,
+      "in_bounds": true,
+      "sha256": "115fcfb9a84b9ab0bf426b6ca6e68346ca5e1f55a8bd16b3084019e28b79d467"
+    },
+    {
+      "id": "E18",
+      "path": "AxmolFighter-Tools/config_converter/script/migrate/import/TableConvert.lua",
+      "first": 725,
+      "last": 776,
+      "in_bounds": true,
+      "sha256": "4bf58bfdab7e9f68b54d207934ea6f3f36ff9c7658780e511f5583800fc17550"
+    },
+    {
+      "id": "E19",
+      "path": "AxmolFighter-Tools/config_converter/script/migrate/import/TableConvert.lua",
+      "first": 1029,
+      "last": 1080,
+      "in_bounds": true,
+      "sha256": "4bf58bfdab7e9f68b54d207934ea6f3f36ff9c7658780e511f5583800fc17550"
+    },
+    {
+      "id": "E19",
+      "path": "AxmolFighter-Tools/config_converter/script/migrate/import/run_table_convert.lua",
+      "first": 32,
+      "last": 84,
+      "in_bounds": true,
+      "sha256": "b39e8d1ff43c46d5c3bd97b05f54c4facc83db4e89473c60fdab4f62b164ace7"
+    },
+    {
+      "id": "E19",
+      "path": "AxmolFighter-Tools/config_converter/script/migrate/import/run_table_convert.lua",
+      "first": 174,
+      "last": 174,
+      "in_bounds": true,
+      "sha256": "b39e8d1ff43c46d5c3bd97b05f54c4facc83db4e89473c60fdab4f62b164ace7"
+    },
+    {
+      "id": "E20",
+      "path": "AxmolFighter-Tools/config_converter/script/migrate/import/TableConvert.lua",
+      "first": 707,
+      "last": 710,
+      "in_bounds": true,
+      "sha256": "4bf58bfdab7e9f68b54d207934ea6f3f36ff9c7658780e511f5583800fc17550"
+    },
+    {
+      "id": "E20",
+      "path": "AxmolFighter-Config/table/res_sound.lua",
+      "first": 9,
+      "last": 21,
+      "in_bounds": true,
+      "sha256": "94f0f559493f5fa5f933d35f77732768e3111ebc042aa076d457f9155eec3625"
+    },
+    {
+      "id": "E21",
+      "path": "AxmolFighter-Tools/config_converter/lower/SkillLower.cpp",
+      "first": 24,
+      "last": 53,
+      "in_bounds": true,
+      "sha256": "2f7356e97efcd1e432dd7fa3d1f5e137a147fd3fc9dadbac67d87758cd6e6e4f"
+    },
+    {
+      "id": "E21",
+      "path": "AxmolFighter-Tools/config_converter/lower/SkillLower.cpp",
+      "first": 78,
+      "last": 79,
+      "in_bounds": true,
+      "sha256": "2f7356e97efcd1e432dd7fa3d1f5e137a147fd3fc9dadbac67d87758cd6e6e4f"
+    },
+    {
+      "id": "E21",
+      "path": "AxmolFighter-Tools/config_converter/ConfigFoundationLowerTest.cpp",
+      "first": 146,
+      "last": 183,
+      "in_bounds": true,
+      "sha256": "0011d74c97d2e88ffb2baca3e5238ad0b0dabea2e5ecdb95f307e9c733b0a8c2"
+    },
+    {
+      "id": "E22",
+      "path": "AxmolFighter-Tools/config_converter/source/SourceTables.h",
+      "first": 440,
+      "last": 440,
+      "in_bounds": true,
+      "sha256": "b1f38342eea186c582ff1458afd05d772fe3d20d713d468f8e767b926276a604"
+    },
+    {
+      "id": "E22",
+      "path": "AxmolFighter-Tools/config_converter/lower/RoleLower.cpp",
+      "first": 75,
+      "last": 87,
+      "in_bounds": true,
+      "sha256": "191fdbc8780b55401f8fc5df71cb6caca1f188a09cab3d9acc913b8aec3648b8"
+    },
+    {
+      "id": "E22",
+      "path": "AxmolFighter-Tools/config_converter/ConfigFoundationLowerTest.cpp",
+      "first": 94,
+      "last": 138,
+      "in_bounds": true,
+      "sha256": "0011d74c97d2e88ffb2baca3e5238ad0b0dabea2e5ecdb95f307e9c733b0a8c2"
+    },
+    {
+      "id": "E22",
+      "path": "AxmolFighter-Tools/config_converter/lower/HitLower.cpp",
+      "first": 28,
+      "last": 34,
+      "in_bounds": true,
+      "sha256": "194d7f621d41994e946b079d6107d15b16c041452efc77ddd9a11ac27c174f63"
+    },
+    {
+      "id": "E23",
+      "path": "AxmolFighter-Client/Source/mugen/conf/CommandRules.cpp",
+      "first": 21,
+      "last": 42,
+      "in_bounds": true,
+      "sha256": "e1f4b5a125451eeef6a7e3a460de6dab81f7a6736edce3d5ae520bf594f3dc8c"
+    },
+    {
+      "id": "E23",
+      "path": "AxmolFighter-Client/Source/mugen/conf/CommandRules.cpp",
+      "first": 45,
+      "last": 95,
+      "in_bounds": true,
+      "sha256": "e1f4b5a125451eeef6a7e3a460de6dab81f7a6736edce3d5ae520bf594f3dc8c"
+    },
+    {
+      "id": "E23",
+      "path": "AxmolFighter-Client/Source/mugen/conf/CommandRules.cpp",
+      "first": 101,
+      "last": 165,
+      "in_bounds": true,
+      "sha256": "e1f4b5a125451eeef6a7e3a460de6dab81f7a6736edce3d5ae520bf594f3dc8c"
+    },
+    {
+      "id": "E23",
+      "path": "AxmolFighter-Tools/config_converter/lower/Lower.cpp",
+      "first": 1047,
+      "last": 1047,
+      "in_bounds": true,
+      "sha256": "20e0c750e42a2e06b571fb1a2c5e1533a8d692d6e7a54049d86dc40ad8d20975"
+    },
+    {
+      "id": "E24",
+      "path": "AxmolFighter-Tools/config_converter/lower/Lower.cpp",
+      "first": 775,
+      "last": 810,
+      "in_bounds": true,
+      "sha256": "20e0c750e42a2e06b571fb1a2c5e1533a8d692d6e7a54049d86dc40ad8d20975"
+    },
+    {
+      "id": "E24",
+      "path": "AxmolFighter-Tools/config_converter/LowerValidateTest.cpp",
+      "first": 192,
+      "last": 227,
+      "in_bounds": true,
+      "sha256": "a810a469d7b7e24c44259ba5e4254d138b51d1674a1b2c3f918796af1fd357ac"
+    },
+    {
+      "id": "E25",
+      "path": "AxmolFighter-Tools/config_converter/lower/AbilityLower.cpp",
+      "first": 122,
+      "last": 168,
+      "in_bounds": true,
+      "sha256": "0cd71f66de4c6cdeb838210894c47b8f7295e96595e8fb4467fac4a8df646e8e"
+    },
+    {
+      "id": "E26",
+      "path": "AxmolFighter-Tools/config_converter/lower/BuffLower.cpp",
+      "first": 1551,
+      "last": 1556,
+      "in_bounds": true,
+      "sha256": "3d64410ea36b4d15677840be9b91395beab6ac2835902ef69ea1e005448dd529"
+    },
+    {
+      "id": "E27",
+      "path": "AxmolFighter-Tools/config_converter/lower/LowerBuffShared.cpp",
+      "first": 368,
+      "last": 380,
+      "in_bounds": true,
+      "sha256": "f26a7a5423b6bf49e22c9d597b94f3a25b2fd121a4297a26efe6494d5a7e622d"
+    },
+    {
+      "id": "E27",
+      "path": "AxmolFighter-Tools/config_converter/SkillSlotCodeLowerTest.cpp",
+      "first": 76,
+      "last": 89,
+      "in_bounds": true,
+      "sha256": "1800150a64057098fe14d0bbb9f38cc890218c95f2163076e50dc75c4daab1d5"
+    },
+    {
+      "id": "E28",
+      "path": "AxmolFighter-Tools/config_converter/lower/BuffLower.cpp",
+      "first": 1236,
+      "last": 1266,
+      "in_bounds": true,
+      "sha256": "3d64410ea36b4d15677840be9b91395beab6ac2835902ef69ea1e005448dd529"
+    },
+    {
+      "id": "E29",
+      "path": "AxmolFighter-Tools/config_converter/lower/BuffLower.cpp",
+      "first": 1537,
+      "last": 1548,
+      "in_bounds": true,
+      "sha256": "3d64410ea36b4d15677840be9b91395beab6ac2835902ef69ea1e005448dd529"
+    },
+    {
+      "id": "E29",
+      "path": "AxmolFighter-Tools/config_converter/main.cpp",
+      "first": 84,
+      "last": 103,
+      "in_bounds": true,
+      "sha256": "bb0c8287413a9d904e749803d7a41ee19d7c6e1fd1bd510385662940b9a99070"
+    },
+    {
+      "id": "E29",
+      "path": "AxmolFighter-Tools/config_converter/main.cpp",
+      "first": 141,
+      "last": 148,
+      "in_bounds": true,
+      "sha256": "bb0c8287413a9d904e749803d7a41ee19d7c6e1fd1bd510385662940b9a99070"
+    },
+    {
+      "id": "E30",
+      "path": "AxmolFighter-Client/Source/mugen/conf/ReflectedConfig.h",
+      "first": 47,
+      "last": 77,
+      "in_bounds": true,
+      "sha256": "a03ecd82082e716999eadeee70be1bd12c30b8333be608cc69cd3d1d44a7a1ba"
+    },
+    {
+      "id": "E30",
+      "path": "AxmolFighter-Client/Source/mugen/core/ecs/ECSManager.h",
+      "first": 100,
+      "last": 127,
+      "in_bounds": true,
+      "sha256": "da74300f93e37cd96b9b4065caaabf77ccf698ef4b07cf7e29ee85a9977f062f"
+    },
+    {
+      "id": "E31",
+      "path": "AxmolFighter-Client/Source/io/VfsFileUtils.cpp",
+      "first": 88,
+      "last": 168,
+      "in_bounds": true,
+      "sha256": "fd1c9b3dd9b4c72d3f84be04a1d4da5cd68bfc4295e0cbf6abaacd4aea09ff52"
+    },
+    {
+      "id": "E31",
+      "path": "AxmolFighter-Client/Source/io/VfsFileUtils.cpp",
+      "first": 181,
+      "last": 192,
+      "in_bounds": true,
+      "sha256": "fd1c9b3dd9b4c72d3f84be04a1d4da5cd68bfc4295e0cbf6abaacd4aea09ff52"
+    },
+    {
+      "id": "E31",
+      "path": "AxmolFighter-Client/Source/io/VfsFileUtils.cpp",
+      "first": 233,
+      "last": 238,
+      "in_bounds": true,
+      "sha256": "fd1c9b3dd9b4c72d3f84be04a1d4da5cd68bfc4295e0cbf6abaacd4aea09ff52"
+    },
+    {
+      "id": "E31",
+      "path": "AxmolFighter-Client/Source/mugen/core/io/ContentMount.h",
+      "first": 49,
+      "last": 91,
+      "in_bounds": true,
+      "sha256": "efb2e8ef8e8e410dfe4b5aad2782505d5ba1f98584dc77cc165801d7302cd72a"
+    },
+    {
+      "id": "E31",
+      "path": "AxmolFighter-Client/Source/mugen/core/io/FileUtils.h",
+      "first": 18,
+      "last": 22,
+      "in_bounds": true,
+      "sha256": "57c93702c5ae5d8b9edf4aec1be2610d939e634f3ff797020df6778b49e86534"
+    },
+    {
+      "id": "E32",
+      "path": "AxmolFighter-Client/Source/mugen/sim/World.h",
+      "first": 25,
+      "last": 25,
+      "in_bounds": true,
+      "sha256": "2953b9e05b66e96dd8048e322978ef8f85271ba5da8c8aca498210d4bb4b1249"
+    },
+    {
+      "id": "E32",
+      "path": "AxmolFighter-Client/Source/mugen/sim/replay/Replay.h",
+      "first": 10,
+      "last": 10,
+      "in_bounds": true,
+      "sha256": "a8ffa4c5badbc72bef36e24cb973fbdb79c85e23d9e285d4eeb3390eda1a0608"
+    },
+    {
+      "id": "E32",
+      "path": "AxmolFighter-Client/Source/mugen/sim/net/NetCodec.h",
+      "first": 10,
+      "last": 10,
+      "in_bounds": true,
+      "sha256": "2a47fe25bbb7cc155b943501d7aa27b8098a6ded15601609352d3adbe75cd83c"
+    },
+    {
+      "id": "E32",
+      "path": "AxmolFighter-Client/Source/mugen/sim/World.cpp",
+      "first": 70,
+      "last": 73,
+      "in_bounds": true,
+      "sha256": "4f9149a10b24a3febf346dd42e6e4d4d2bb2ac21a22383100c5071db48cfe355"
+    },
+    {
+      "id": "E32",
+      "path": "AxmolFighter-Client/Source/mugen/sim/replay/Replay.cpp",
+      "first": 38,
+      "last": 38,
+      "in_bounds": true,
+      "sha256": "4773dd915f32765f823944e8a5d74e698982a34c12c327d9b4bb9b7103c44ca5"
+    },
+    {
+      "id": "E32",
+      "path": "AxmolFighter-Client/Source/mugen/sim/net/NetCodec.cpp",
+      "first": 63,
+      "last": 64,
+      "in_bounds": true,
+      "sha256": "1be7e2349c7bd06b917e03257d3da915bd7b1a4b868c2dc332b170231359a458"
+    },
+    {
+      "id": "E33",
+      "path": "AxmolFighter-Client/Source/mugen/sim/anim/HitboxRules.h",
+      "first": 10,
+      "last": 51,
+      "in_bounds": true,
+      "sha256": "44976731e38c165459c988b3ef7c047e3ae54bc0d026ac8d4dd15d5bd77545bc"
+    },
+    {
+      "id": "E33",
+      "path": "AxmolFighter-Client/TestsHeadless/sim_tests/HitboxDepthTest.cpp",
+      "first": 37,
+      "last": 78,
+      "in_bounds": true,
+      "sha256": "467c7751e1d89e75406f94578f33757409817dca9517d21ffccb5125df095928"
+    },
+    {
+      "id": "E34",
+      "path": "AxmolFighter-Tools/config_converter/main.cpp",
+      "first": 169,
+      "last": 188,
+      "in_bounds": true,
+      "sha256": "bb0c8287413a9d904e749803d7a41ee19d7c6e1fd1bd510385662940b9a99070"
+    },
+    {
+      "id": "E35",
+      "path": "AxmolFighter-Tools/config_converter/script/migrate/import/TableConvert.lua",
+      "first": 28,
+      "last": 262,
+      "in_bounds": true,
+      "sha256": "4bf58bfdab7e9f68b54d207934ea6f3f36ff9c7658780e511f5583800fc17550"
+    },
+    {
+      "id": "E35",
+      "path": "AxmolFighter-Tools/config_converter/script/migrate/import/run_table_convert.lua",
+      "first": 32,
+      "last": 84,
+      "in_bounds": true,
+      "sha256": "b39e8d1ff43c46d5c3bd97b05f54c4facc83db4e89473c60fdab4f62b164ace7"
+    },
+    {
+      "id": "E35",
+      "path": "AxmolFighter-Config/table/artifact.lua",
+      "first": 1,
+      "last": 3,
+      "in_bounds": true,
+      "sha256": "01f2c57acb01ab9656f90eae10bd3a6474c354572feafb2a5d7d61e1fe982d06"
+    },
+    {
+      "id": "E35",
+      "path": "AxmolFighter-Client/Source/mugen/conf/ConfigTables.h",
+      "first": 197,
+      "last": 200,
+      "in_bounds": true,
+      "sha256": "c8c9dabfb52f17a77addaf46390f97e7da481067c62b6145e87b032b3c84fc74"
+    }
+  ]
+}

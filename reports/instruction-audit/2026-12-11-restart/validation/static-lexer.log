@@ -1,0 +1,11 @@
++ /opt/homebrew/opt/python@3.13/bin/python3.13 -B /Users/fangcheng/work/AxmolFighter/scripts/check_structure.py --root /Users/fangcheng/work/AxmolFighter
++ /opt/homebrew/opt/python@3.13/bin/python3.13 -B -m unittest discover -s /Users/fangcheng/work/AxmolFighter/scripts/tests -p 'test_*.py'
+..........................................................................................................................
+----------------------------------------------------------------------
+Ran 122 tests in 12.771s
+
+OK
++ pwsh -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File /Users/fangcheng/work/AxmolFighter/AxmolFighter-Client/TestsHeadless/check_rules.ps1
+Lexer report: /private/var/folders/jw/tr37lrb925z9hrfkxwsg4cvh0000gn/T/opencode/opencode/repository-rule-lexer-p5_zw99k.json
++ /opt/homebrew/opt/python@3.13/bin/python3.13 -B /Users/fangcheng/work/AxmolFighter/scripts/benchmarks/rule_lexer_benchmark.py evaluate --checker /Users/fangcheng/work/AxmolFighter/AxmolFighter-Client/TestsHeadless/check_rules.ps1 --output /private/var/folders/jw/tr37lrb925z9hrfkxwsg4cvh0000gn/T/opencode/opencode/repository-rule-lexer-p5_zw99k.json
+{"status": "completed", "score": 4, "max_score": 4, "stress": {"passed": 8, "measured": 8, "total": 8, "failed_ids": [], "error_ids": []}, "output": "/private/var/folders/jw/tr37lrb925z9hrfkxwsg4cvh0000gn/T/opencode/opencode/repository-rule-lexer-p5_zw99k.json"}
