@@ -38,7 +38,7 @@ AxmolFighter/
 
 | 子目录 | 职责 |
 |--------|------|
-| `core/` | 数学、反射、序列化、数据 ECS，不依赖引擎 |
+| `core/` | 数学、反射、序列化、数据 ECS，不依赖引擎；`serialize/Endian.h` 提供大端读写原语，`ByteBuffer` 显式独占存储，`Hash` 保持独立的小端输入规则 |
 | `conf/` | 配置结构体、`Config` 加载、职业 id 换算（`TypeConversions`）、职业链与技能树归属（`ProfessionRules`） |
 | `avatar/` | 角色表现：逻辑侧（`MotionPlayer`、外观解析、`AvatarPaths`）在根目录，渲染侧在 `avatar/render/` |
 | `render/` | 仅客户端：Spine 后端、`LayerRuntimeLoader`、`VirtualCamera`；战斗表现在 `render/battle/`（`WorldPresenter` 与 `AvatarPresenter`/`MapPresenter`/`CameraDirector`/`DisplaySpinePresenter`/`BuffSpinePresenter`/`RoleBubble`/`SoundPlayer`/`HurtNumber`/`DebugDraw`）。角色/特效/宠物挂地图 `.layer` 的 entity 层，全屏 Spine 使用屏幕层，对话气泡、飘字与调试框使用表现 overlay |
@@ -60,8 +60,6 @@ P1 快照23/回放16 的验收计数保留为历史，与下列 P2 结果分别�
 | P1 离线 smoke | room 2071501、role 101 正常运行至 300 个逻辑帧并退出，world hash 为 `b23d028dfd6a995b`；启动日志包含离开城镇 request 1308 发送失败与 timeout，不是零告警运行 |
 
 P2 已交付（root `d92a43c8d458275bcbb524b27b16188a812b8008`，Client `015b1a52f9a2139649a559e94f756a5aa221f043`）：转换器 configure/build/selftest/pack/verify 通过；当时配置 schemaHash `897940254764509627`，config.bin 21384065 字节，SHA256 `2f83e10d3ba48d36803fff156bd64e74daa352bdec44dede1e3f6c8ff496ef5a`；`check_rules.ps1` 通过；战斗服重建后 `battle_tests` 仍为 1012 PASS / 0 FAIL；重建 CLI 74 份摘要逐字节一致，未改 golden。macOS Release 主应用及测试目标重建通过；选定 18 个引擎套件 153/153 个用例、39770/39770 条断言通过，0 失败，另 35 项因 filter 跳过。最终 Debug 无头 833/833 个用例、378510/378510 条断言通过，0 失败、0 跳过；传送/召唤定向回归 26/26 个用例、2629/2629 条断言通过。Gate2 与结构审查已通过并记录非阻塞限制：P12 换房提交不单独复核接触英雄生命，配置 Machine 放置非当前普通玩法可达；未跑全部 188 个引擎用例。无推送，无实机视觉验收。
-
-仓库静态检查：`python scripts/check_repository.py --static` 运行结构检查、Python 检查器测试和 `check_rules.ps1`；`--lexer` 运行独立的 C++/Rust 注释与字面量夹具基准，并要求验收与压力用例全部完成且通过，校验报告与检查器完整文件包的身份。规则检查通过 `TestsHeadless/RuleLexer.ps1` 保留物理行号并区分注释与字符串字面量；各组独立预检必需输入，缺失或空的检查器、辅助脚本及静态源码范围返回 2。CI 在 `.github/workflows/checks.yml` 中执行两组检查，只用显式 HTTPS 地址初始化 Client、Server，不递归拉取其余子模块。CI 按根仓库记录的 Client gitlink 检出；使用本地新增或修改的 Client 检查脚本前，须先发布对应 Client 提交并更新根 gitlink。
 
 完整 schedule 的 25 组受控顿帧 probe 已测量，clone/快照恢复结果一致；数值与范围见 [DESIGN §3.4](AxmolFighter-Client/Source/mugen/DESIGN.md#34-顿帧--定身期间的计时)。P1 未改生产暂停规则。上述测试与 smoke 不代替实机视觉验收；短闪参数是全局初值，战斗反馈观感与舒适度仍待验收。NPC 功能入口只对明确支持的绑定开放，当前城镇 NPC 的 `systemId={0}` 不会推断或打开功能。
 
@@ -87,13 +85,21 @@ P2 已交付（root `d92a43c8d458275bcbb524b27b16188a812b8008`，Client `015b1a5
 
 ### 输入、指令与默认键位
 
+M06 指令编译器归 `AxmolFighter-Tools/config_converter/command/CommandCompiler.h/.cpp` 所有，命名空间为 `mugen::tools::command`，由转换器显式编译。无头构建仅 `mugen_sim_tests` 为构造测试配置而编入该 `.cpp`，并私有包含 converter 根目录；`mugen_base`、`mugen_sim`、`mugen_sim_cli`、客户端应用与战斗服不编入指令编译器。运行时只消费 `CommandDef`，不解析指令字符串。
+
+`sim/net/ProtocolLimits.h` 是 `mugen::sim::net` 四个协议常量的唯一声明源：`kMaxInputLead=90`、`kHashInterval=30`、`kReceivedWindowFrames=64`、`kHashHistoryFrames=900`；`LockstepAuthority.h` 与 `NetBattleSync.h` 直接包含它。当前格式为 snapshot29/replay24/setup3、成员移除标签 6。
+
+`sim/net/LocalInputSchedule` 持有本地已排程输入、最近输入和排程前沿，按原顺序提交回滚会话并保留冗余发送历史；`InputTiming` 持有配置、时钟估计、领先量、输入延迟及反馈窗口，只接收调用方传入的时间和排程前沿。`NetBattleSync` 保留会话、采样与启动/重同步协调，启动时在快照探针前后分阶段更新时钟状态。`sim/rollback/SnapshotHistory` 持有固定深度的快照环和保留下界，使用 `World::clone` 存储；`PresentationDelivery` 持有表现去重键环和待交付事件，清空待交付列表不会清除去重键。`RollbackSession` 保留输入预测、统计、回滚与重置次序及克隆探针，在原调用位置包围快照存储。
+
+回滚初次装入已有第 F 帧的世界时，快照位置、保留下界和已确认输入均从 F 开始。预测窗口查询不写统计；只有实际推进尝试被窗口阻止时才计一次停顿，并在采样输入前完成准入。外部系统命令中的全局暂停与慢放保留标签 1/2，但整帧拒绝，必须先校验再修改世界、输入历史或排程；网络沿用解码失败的警告/跳过策略，回放拒绝该输入，不新增断线或终止客户端策略。剧情阻挡、顿帧与 KO 慢放仍由各自规则控制。
+
 `sim/input/InputTypes.h` 的 `InputDirection` 是屏幕绝对 8 向加 Neutral；`aimOf` 是方向到移动象限/角度的唯一换算。`InputKey` 是 flags：Attack/Jump/Skill/Dodge/Crazy/Awaken 占位 0–5，Hotbar1..12 占位 8–19，提供 `HotbarAll`/`Any` 命名组合；`InputKeyMask` 为同一类型的位集别名。实际装配栏数量按 `hotbar_slot` 表，打包拒绝超过 12 行。
 
 `PlayerInput{slot, direction, held, pressed, released, lateSteps}` 表示帧末方向/按住状态、本帧边沿及主体之前的有序迟到步骤。`lateSteps` 至多 `kMaxLateCarryFrames`(12) 步，`InputStep` 不单存 held，按 `inputHeldAfter` 逐步推导；单边沿只能按下此前未按住的键或松开此前按住的键，双边沿按前态解释为按放或松按。`isValidPlayerInput(input, previousHeld)` 校验每步及主体，要求结果等于最终 held；无世界前态的编解码校验可推导的步骤矛盾，`isValidFrameInput` 还拒绝重复槽位。缺少某槽位输入 = 状态不变、没有新边沿；显式默认输入表示 Neutral、无键按住，也须满足前态校验。同帧点按同时置 pressed/released，不置 held。边界要求 `pressed & ~held ⊆ released`、`released & held ⊆ pressed`，违反即拒绝，不修正。`PlayerInputStateComponent` 保存 direction/held、普攻连发相位 `attackHeldFrames`、32 条方向变化/按键按下历史（frame、绝对方向或 key、当帧 facing）以及环形缓冲与历史序号，全部进入快照 18 和 hash；`PlayerControlComponent.requests` 仅保存本帧有序请求并逐帧排空，暂停/顿帧期间的 `pending` 为单槽施法预输入，新请求覆盖旧请求，同键 Held 不覆盖原 Pressed 的历史序号；松开键掩码与方向变化标记也进入快照/hash，恢复时只消费最新预输入一次。迟到步骤按序写历史，帧号记消费它们的当前逻辑帧。
 
 `InputSystem` 更新状态并生成按下/按住/松开请求，`PlayerIntentSystem` 在可控制且非施法时每帧按当前方向生成移动意图（Neutral 停止，其余跑动），硬直结束后仍按方向便继续移动；施法中方向变化仍供 FreeMove/方向列读取。普攻按住每 `input_rule.attackRepeatFrames`（当前 6）帧请求一次，其余动作/装配栏键按住每帧请求；Skill 仅按下边沿查指令，本身无动作，Awaken 预留。`HoldRelease` 已实现：`SkillCastComponent` 记录当前与缓存下一招的发起键及提前松开状态，松开对应键切到 `SkillDef.releaseSequences`；按住重复不重启蓄力。当前源数据没有此类条目，单测构造配置覆盖。PVP 禁用由 `skill_leaf.pvpForbidden` 判断，装配栏和指令共用检查。
 
-指令流水线：`skill_leaf.command` / `commandPriority` → 转换器调用 `conf::command::build` → `battle_command`（`conf/battle/CommandDef{id=leafId, skillId, steps, priority}`）→ 技能簿预排候选 → `resolveKeyPress`。空串不允许指令释放；语法只接受 `↑↓←→↖↗↙↘` 和 `<Attack>`/`<Jump>`/`<Skill>`，无空白、最多 8 步且以按键结尾，横向编译成相对朝向的 Back/Forward。打包拒绝非法语法、被动或 basicAction 叶子带指令、同一基础职业谱系（含兄弟转职）出现相同步骤（不同优先级也不允许）。运行时只读编译结果，不解析字符串。`input_rule` 必须恰有 id=1 一行，`attackRepeatFrames` 与 `commandStepFrames` 均为正数；当前相邻指令步最大间隔为 9 帧。
+指令流水线：`skill_leaf.command` / `commandPriority` → 转换器调用 `mugen::tools::command::build`（`AxmolFighter-Tools/config_converter/command/CommandCompiler.h/.cpp`） → `battle_command`（`conf/battle/CommandDef{id=leafId, skillId, steps, priority}`）→ 技能簿预排候选 → `resolveKeyPress`。空串不允许指令释放；语法只接受 `↑↓←→↖↗↙↘` 和 `<Attack>`/`<Jump>`/`<Skill>`，无空白、最多 8 步且以按键结尾，横向编译成相对朝向的 Back/Forward。打包拒绝非法语法、被动或 basicAction 叶子带指令、同一基础职业谱系（含兄弟转职）出现相同步骤（不同优先级也不允许）。运行时只读编译结果，不解析字符串。`input_rule` 必须恰有 id=1 一行，`attackRepeatFrames` 与 `commandStepFrames` 均为正数；当前相邻指令步最大间隔为 9 帧。
 
 指令只在结尾键按下边沿从历史向前匹配，跳过 Neutral 和未要求的斜向，要求的斜向必须出现，其他不匹配方向中断；`↓↓` 需要中间松开产生两次方向变化。朝向锁定为首步记录的 facing。候选为已学主动指令叶子，无需装配；排序为优先级降序 > 步数降序 > 技能 id 升序，取第一个匹配且可释放者，全部不可释放时回到键本义。成功后推进 `commandHistoryFloor`，历史不再被重复利用。栏外候选以 `SkillEntryKind::Command` 和 leaf id 标识，已装配的指令条目复用其 `Hotbar` 条目；叶子 11012 已加入树 11，指令为 `←↓→<Skill>`。
 
@@ -112,6 +118,8 @@ P2 已交付（root `d92a43c8d458275bcbb524b27b16188a812b8008`，Client `015b1a5
 
 表现事件带稳定身份以便回滚去重：`PresentationEvent` 的 `ordinal` 每帧从零重计，`seq` 仍为全局单调；`RollbackSession` 收集各帧事件，按「帧 + 实体 + ordinal + 载荷」哈希去重后经 `eventsToPresent()` 输出，重推产生的同帧同内容事件被跳过、误预测产生的新事件照常呈现（不撤销已播放事件）。联机和离线战斗都由 `WorldPresenter::presentEvents(events, …)` 消费显式列表，不再按 `seq` 单调去重。离线 `LocalBattleMode` 在引导后及每次 tick 后立即复制收集事件，按 tick 先后与帧内原序合并为当次渲染批次，统一交付后清空；后续零 tick 渲染只交付空批次，不重播已交付事件。sim 的事件生命周期不变：`PresentationEvents` 保留至下一帧 P0 才清空，队列及序号参与快照/hash；客户端批次不进入 sim。
 
+`WorldPresenter` 的两个表现入口共用私有批次管线，分别保持世界队列序号去重与显式交付列表的消费策略。地图同步、角色表现和事件消费保留顺序，事件消费后重新读取血条视图，避免节点回收后沿用旧借用。`conf/map/LayerDocument` 持有地图 JSON 文档并校验对象根；逻辑加载与渲染加载各自保留 IO、诊断、字段解释和独立读取时机。
+
 战斗文本由 `WorldPresenter` 在既有事件接受过滤之后，按原序复制 `FightTip`、`SceneTitle`、`PortalDenied` 到专用待交付批次；`takeTextBatch()` 一次转交并清空，`textEpoch()` 标识文本入口。换房、同地图新入口、帧号倒退、成功的网络快照重同步和退出会清空旧批次并更新入口；这些客户端状态不进入模拟、快照或 hash。
 
 `IBattleMode` 转发文本入口与批次；实际 `GameScreen::onLoadingRevealed()` 回调之前禁止排空，保留 HUD 创建前产生的引导文本。`BattleHudPanel` 在玩家 HUD 数据有效性判断之前处理入口清理及文本交付，揭盖后以真实秒数推进 `ui/battle/BattleTextPresentation`；该对象借用 `Screen_Battle/BattleTextPresentation` 节点，并在节点和资源包释放前销毁。传送门拒绝提示只匹配当前本地角色的完整世代句柄。
@@ -120,7 +128,7 @@ P2 已交付（root `d92a43c8d458275bcbb524b27b16188a812b8008`，Client `015b1a5
 
 逐击反馈来自 `sim::HitImpact{bool critical}`，`event.entity` 为受击目标；只按内部 `HitEvent.result == HitResult::Hit` 的直接事实产生，零伤害仍通知。Miss/Evade/NoDamage 与 DOT/Heal 不触发，不从 HP 变化或飘字反推命中。Avatar 按普通/暴击两档短闪，计时包络只在 render 层，与既有状态亮度叠合，不写模拟状态。专用 `avatar_hit_flash` shader 只提高 RGB；状态亮度的原 alpha 语义保持不变，命中结束后精确恢复原材质对象，共享 `avatar_intensity` 未改。本轮顿帧仅测量，不改变玩法计时；短闪参数是全局初值，实机观感与舒适度仍待验收。
 
-表现层显示节点复用与伤害飘字（`WorldPresenter`）：`AvatarPresenter` 按实体句柄逐帧比对外观身份（实体组 + 配置行 id + 是否绑定动作文件），回滚恢复快照后同一句柄指向另一个实体时回收并重建显示节点（同时丢弃该句柄的宠物与换装覆盖）。无时装的 Avatar / 无动作文件的 Spine 节点摘下后按外观键进入复用池（每键上限 8、合计上限 64，复位颜色/缩放后重放动作），`loadMap` 与表现层析构时清空；时装角色实例私有，不入池。P-7：`render/` 与 `ui/` 只读 `sim/view/{WorldView（含 BuffPresentationView、readProtectionOutline）,HudView,DebugView}` 与 `sim/present/PresentationEvent.h`，不 include 组件头。`PresentationEvent` 的 `HurtNumber` 载荷携带 `critical`、`hasContact`、`contact`（命中接触点，屏幕平面），不进入追踪输出。伤害飘字用位图字体 `Content/mugen/font/hurt_{normal,hero,crit,word}.fnt`（共用图集 `shared.png`，由参考战斗文字图集转出：玩家方伤害 / 敌方打玩家 / 暴击 / 未命中·闪避文字），`ax::Label::createWithBMFont` 按字体池化，按 50ms 步进播放 20 步（放大回落 → 停留 → 上升淡出），最多同时 64 条。新增 `Content` 资源后需重新 configure（`cmake -S AxmolFighter-Client -B AxmolFighter-Client/build`）才会进入 Xcode 产物。`Content/mugen/font` 不进 Xcode Copy Files；应用与引擎测试目标均通过 `mg_sync_bundle_fonts` 在 POST_BUILD 同步到包内（macOS `Contents/Resources/mugen/font`，iOS 扁平包 `mugen/font`，在隐式签名之前），增删改一次正常构建即生效。Win/Linux 仍符号链接 `Content`。
+表现层显示节点复用与伤害飘字（`WorldPresenter`）：`AvatarPresenter` 按实体句柄逐帧比对外观身份（实体组 + 配置行 id + 是否绑定动作文件），回滚恢复快照后同一句柄指向另一个实体时回收并重建显示节点（同时丢弃该句柄的宠物与换装覆盖）。无时装的 Avatar / 无动作文件的 Spine 节点摘下后按外观键进入复用池（每键上限 8、合计上限 64，复位颜色/缩放后重放动作），`loadMap` 与表现层析构时清空；时装角色实例私有，不入池。P-7：`render/` 与 `ui/` 只通过 `sim/view/` 读取世界事实，另可 include `sim/present/PresentationEvent.h`、`sim/present/ResourcePlanQuery.h`、`sim/debug/DebugCommands.h` 与 `sim/town/TownCommands.h` 这四个窄公共接口头；不 include 组件头或 sim 内部实现。`PresentationEvent` 的 `HurtNumber` 载荷携带 `critical`、`hasContact`、`contact`（命中接触点，屏幕平面），不进入追踪输出。伤害飘字用位图字体 `Content/mugen/font/hurt_{normal,hero,crit,word}.fnt`（共用图集 `shared.png`，由参考战斗文字图集转出：玩家方伤害 / 敌方打玩家 / 暴击 / 未命中·闪避文字），`ax::Label::createWithBMFont` 按字体池化，按 50ms 步进播放 20 步（放大回落 → 停留 → 上升淡出），最多同时 64 条。新增 `Content` 资源后需重新 configure（`cmake -S AxmolFighter-Client -B AxmolFighter-Client/build`）才会进入 Xcode 产物。`Content/mugen/font` 不进 Xcode Copy Files；应用与引擎测试目标均通过 `mg_sync_bundle_fonts` 在 POST_BUILD 同步到包内（macOS `Contents/Resources/mugen/font`，iOS 扁平包 `mugen/font`，在隐式签名之前），增删改一次正常构建即生效。Win/Linux 仍符号链接 `Content`。
 
 
 特效预建与材质：转换器保留 `effect.preloadCount` 到 `EffectDef`（参与配置 schema hash），本地与联网战斗在加载地图后通过 `collectBattleEffectIds(setup)` 收集装配和房间怪物可达的特效，并按外观键预建节点；同键汇总可达配置的预建数，配置容量优先于普通 8/64 回收上限。`WorldView` 复用快照字符串，`AvatarPresenter` 用实体状态标记存活。`RoleIntensity` 通过独享材质 uniform 传入真实倍率；`Ghost` 从当前只读事实恢复启用状态，每 0.12s 捕获一次插值姿态并在 0.5s 内淡出；保护描边由纯查询 `view::readProtectionOutline` 按当前合闩来源恢复，捕获只含主身体及已嫁接槽，不含独立翅膀、武器、光环；旧 `SuperArmorBorder`/`WhiteFrame` 事件仅作诊断。自定义 shader 位于 `Client/Source/shaders`，由 Axmol 自动编译。联网面板额外统计 snapshot 克隆次数及平均/最大耗时；`RollbackSession` 仅提供非序列化探针，墙钟和计时结果留在 `NetBattleMode`，耗时包含在已有 sim/net 统计内。
@@ -133,17 +141,35 @@ Ghost 捕获只含主身体及已嫁接槽，不含独立挂件；位置用插�
 
 连击与评价由 `ComboMeterComponent` 提供：命中时累加连击数并结算评价经验，超时（`kComboTimeMs` 2000ms）清零，并按评价等级每帧衰减。评价经验按 `kComboStageExp` 阈值（200/500/1000/1700/2500）映射为评价等级，封顶 2500；击杀与眩晕各额外增加 `kComboKillExp`/`kComboStunExp`（50），首领（roleType 4）按 `kComboBossExpRate`（3）倍率结算，击杀奖励按目标去重。评价等级供 Buff/能力条件读取；连击规则按评价等级写入 `ComboExpScale` 倍率。
 
+连击数 250 归入最后一档（M=3、N=1.5）。特效最后一个片段因撞墙 EndClip 结束时不生成后继特效，退出片段清理位移策略前保留该结束原因。变身表现事件携带本次实际替换的旧、新实体句柄。`bootstrapBattle` 失败后清空世界，包括未序列化的临时状态；配置重载则先完整校验归档及两个派生索引，失败保留此前已加载的数据和借用存储。
+
+`AvatarAssetArchive` 是头像资源的构建与归档数据，按原顺序保存 `aniDatas`、`combatTimelines`、`motionMaps`；`AvatarAssetCache` 只持有加载、绑定、清理和只读查询，转换器直接写归档，保持既有字节与 schema。配置转换在索引前要求配对数组长度相等，并拒绝无效模式、目标、观察器容量和非正缩放；运行时 `ConfigSemantics` 校验归档仍保留的语义，再发布配置与索引。源表中已被转换丢弃的信息必须在转换端校验。
+
+逻辑地图加载区分读取、解析或对象根失败与合法空地图；`MapRegion` 完整加载成功后才替换已有区域。世界初始化失败恢复默认世界，房间传送先确认目的地图可加载，再执行旧房间清理和费用扣除。
+
 `core/ecs` 是数据 ECS，不含 `core/bt` 与 `core/ecs/System.h`。`Entity` 是低 20 位 index、高 12 位 generation 的句柄，0 无效。`ECSManager<ComponentTuple, SingletonTuple>` 按登记顺序固定类型 id，以 sparse/dense 数组保存可拷贝的反射组件，tuple 保存单例。生产登记表在 `sim/Components.h` / `sim/Singletons.h`；核心不依赖测试头文件。系统是 `void runXxx(World&)` 自由函数。
 
 `destroy` 只标记，实体到 `flushDestroyed` 才失效；按销毁请求顺序进入 FIFO 空闲表，存活列表稳定压缩，generation 用尽的 slot 永久退役。`each<Ts...>(fn)` 按创建顺序、调用开始时的固定上界遍历，回调参数是 `(Entity, Ts&...)`。遍历中可创建/标记销毁，禁止 flush；组件池增删后须重新 `get/tryGet`，不能继续使用可能已失效的引用。快照包含 slot（含待销毁次序及下一创建序号）、创建顺序、FIFO、按类型 id 排列的组件池和单例；反序列化只接受从未分配 slot 的空 manager，失败不写入目标。`clone` 深拷贝，`hash` 对快照字节使用 xxh64。
 
 施法 API 在 `sim/skill/SkillRules` 分为三步：`queryCastAvailability(const World&, entity, skillIndex, CastSource)` 为纯查询，返回 `CastAvailability`，不触发 Buff、不消耗 RNG 或次数；`prepareCast` 对有效条目触发 `BeforePrepareSkill` 后重查条件，并仅在 `AiDirect` 下设置 SkillAi 检查冷却、抽概率并扣减可用次数，成功返回 `PreparedCast`；`commitCast` 立即开始施放或写入下一招/切招。`CastSource{PlayerKey, AiDirect, Command}` 区分释放来源，只有 AI 直发检查 SkillAi 闸门；玩家按键本义和指令共用准备/提交入口。
 
+`sim/skill/LoadoutBook` 持有装配条目枚举与技能簿构建，保留学习、装配栏、链与模式的既定顺序；施法与冷却入口仍在 `SkillRules`。`sim/input/InputHistory` 只负责历史环写入和按固定键序记录按下沿，方向请求、朝向采样、警告门控和连发推进由 `InputSystem` 持有。`sim/skill/timeline/ClipPlaybackQuery` 按显式角色/特效种类读取片段并复制播放配置；进入、退出、控制和 cue 执行仍在原时间轴入口，配置采样位置不变。
+
 `sim/ai` 是怪物决策层。`AiRules.h` 的 `kMonsterRules` 是 constexpr 条件表，每行最多三项判断，对应一个动作，可附带进入警戒和冷却，按优先级从高到低匹配：未警戒时，被激怒或在索敌范围内发现目标就释放 `EnumMonsterSpecialSkill::Wake` 对应的醒技能并进入警戒；巡逻结束后释放 `EnumMonsterSpecialSkill::Idle` 对应的待机技能；其余情况巡逻。警戒后有目标时，技能间隔就绪或连段等待续接就尝试普通技能；目标在追击范围外就追击；否则在警戒范围内游走。`AiSystem` 在 AI 阶段按优先级降序、原配置索引升序，通过纯 `queryCastAvailability` 筛选并依次调用 `prepareCast`，完成准备 Buff、概率抽样、检查冷却与次数消耗；全部失败时同帧继续追击/游走。首个成功请求写入 `IntentComponent.aiCastCandidates` 首项（count 为 0 或 1），并经 `completeCastSelection` 更新共享间隔。Wake/Idle 同样在选择阶段准备。`SkillRequestSystem` 仅调用唯一提交入口 `commitCast`，不重复准备；待处理受击可以阻止提交，但不跳过已完成的 AI 尝试消耗。Wake/Idle 未绑定 SkillAi 配置时直接通过该闸门。移动仍共用 `RoleFsmSystem` / `LocomotionSystem`；攻击中不新选规则或目标，同条目续接仍允许；移动中只允许更高优先级的规则抢占。`WorldSetup::aiEnabled` 可整体关闭怪物决策，并随回放/快照归档，保证跨端重放一致。自动战斗、走向传送门不在此实现范围。
 
 `sim/room` 装配战斗房间的门、障碍和物品：门采用 Close/Active/Transfer 三阶段，Fight_End 开放 Room 类型门；碰撞请求延迟到帧尾换房，保留玩家与 `isPassRoom` 角色句柄和池状态。障碍按受击次数销毁，死亡掉落接入命中结算，物品抛射完成后可拾取并施加 Buff。
 
+房间原型装配与初始/波次生成由 `RoomSpawnRules` 持有；`RoomRules` 保留进入顺序、副本状态、掉落和传送规则。`GoodsRules` 中的 `acceptGoodsCollect` 是唯一收集准入事务：校验阶段和钥匙余额后，依次锁定拾取者、记录放置释放、写入余额并重置动作与音效。物理接触的奖励仍由 `InteractSystem` 在准入成功后执行；自动拾取保留自己的阶段与奖励策略。
+
 `RoomDirectorSystem` 推进 PVE 房间状态机（清场、Clear/Defense/Survive、波次、复活、KO 慢放）与 PVP 决斗（按 `WorldSetup::pvp` 分支，不按房间类型猜测：禁用复活，出生位置不读房间 `actorPos*`，而按阵营分左右两队；玩家阵营不得为中立 1，`bootstrapBattle` 会拒绝中立玩家；一方被清空判 KO，超时按剩余生命比例判定）。复活和返回城镇通过 `FrameInput.systemCommands`；房间提示与胜负只发出表现事件。限时与出生生命倍率来自 `WorldSetup::pvpTimeLimit`（默认 100 秒）与 `pvpHpScale`。
+
+`sim/room/CampHealthSummary` 为房间判定和表现事件共用的纯查询：按实体创建顺序汇总带玩家槽位的活动英雄（含已死亡英雄），排除回收中实体，再按阵营总生命与总上限求比例；总上限非正时比例为零。存活人数、阵营是否在场和胜负规则仍由房间导演持有。
+
+Buff 求值通过 `BuffInternal.h` 的只读 `Query` 采样当前寄存器与实例身份，`BuffEval.cpp` 每次按身份查询，不持有跨回调实例指针；可变 `Exec` 仅用于执行。`sim/buff/AbilityRules` 持有根特效创建者校验、首个出生回调前登记及回调后继续判定，由 `sim/life/EffectAssembly` 装配特效时调用。`EntityFactory` 保留分派、队首排空与房间元数据附加。非活动但仍存在的能力可接收根，保留含失效世代的有序历史；停止、销毁和恢复策略仍由原生命周期入口执行。
+
+`sim/combat/ContactRules` 持有接触路由与上下文填充，接触排序、命中闸门和结算仍在各自入口。`sim/role/HitStateRules` 推进倒地完成闩和未完成时的计时；状态转换及进入回调仍由 FSM 在追击处理后的原位置执行。
+
+`sim/view/WorldFacts` 提供当前 tick 输入的只读事实入口，借用只在 tick 内有效；世界保留输入指针的安装和移除职责。战斗服复活准入通过既有 `HudView` 房间事实读取复活状态。`DamageBox` 仅保留几何与反射，调试绘制位于 `render/debug/DamageBoxDebug.h`；`avatar/data/SpineAssetQuery` 统一资源表到动作路径的查询，装配入口保持原有查询时机和独立缩放规则。属性曲线使用 `conf/keys/AttributeCurveKey` 区分 profile 与 level，运行时和转换器共享同一排序键；配置行和归档格式不变。
 
 命中与 DOT 共用 `combat::rules::standardHurt`：英雄用物攻与等级伤害表，召唤物递归取最终主人的标准伤害，其它角色用基础伤害与十级分段伤害表；召唤物没有有效最终主人时标准伤害为零。命中公式的攻防倍率、暴击与增伤仍读取直接攻击者的属性。
 
@@ -184,7 +210,7 @@ Buff 的 `CoolingSlots` / `CoolingSlotTable` 按正在冷却的基础装配栏�
 
 数值超出目标整数或 Q44.20 Fixed 范围时，LuaReader 饱和到该类型边界；每种受影响表告警一次，并逐条输出原值与存储值。小数写入整数仍失败。`MG_CONFIG_REFS` 的全部引用边输出悬空数量与前五个样例，包括战斗链在内均只告警，不修改源 id；运行时遍历这些引用必须使用可空 `find`。
 
-运行时派生表放 `conf/battle/`（命名空间 `mugen::conf::battle`，见 `Source/mugen/DESIGN.md` §9）：`SkillDef`/`ClipDef`/`EffectClipDef`/`EffectDef`/`HitDef`/`RoleDef`/`BuffDef`/`AbilityDef`/`AiDef`/`SkillAiDef`/`CommandDef`/`BossWarningDef`。`RoleDef` 同时保留角色名称（`nameId`）、分层血条（`hpBarCount`）、脚底缩放（`shadow`）、对白气泡位置（`dialogPos`）、Buff 表现锚点（`buffPos`/`buffScale`）及恰好两个作者偏移的 `vertexPos`（`FixedVec2`，空或缺项不回退）等表现数据，转换器打包后由只读视图、HUD 和客户端表现层消费。它们是**派生表**（登记在 `MG_DERIVED_TABLES`，是 `MG_CONFIG_TABLES` 的子集），不读取独立 Lua 表，而是由 `config_converter` 在读完全部源表后、写盘前，用 `AxmolFighter-Tools/config_converter/lower/` 的纯函数（每族一个 `.cpp`：`SkillLower`/`ClipLower`/`EffectLower`/`HitLower`/`RoleLower`/`BuffLower`/`AbilityLower`/`AiLower`，条件编号共用 `LowerBuffShared`；指令由 `lower/Lower.cpp` 调用共享 `conf::command::build` 编译）计算并按 `id`（`KeyById`）排序，随归档一起进 `schemaHash`。Boss 警告由独立手工表 `boss_warning.lua` 提供 `{id=1, resourceId, animation}` 单例绑定，转换器读取 `res_spine` 指向的 Spine 资源及动画原始时长，编译为 `BossWarningDef{id, resourceId, animation, durationFrames}`。sim 固定按绑定 id 1 查找；资源编号、动画名和编译帧数只作为配置值。房间 `isWarning[1]` 的 Boss 角色 Spine 是另一项资源，不属于共享背景绑定。数据流：源表 `buff`/`buff_rule`/`special_ability` → 转换器降级 → `conf/battle` 的 `BuffDef`/`AbilityDef` → `config.bin` → 运行时解释器（op / 谓词 / `ValueExpr`）；指令为 `skill_leaf.command`/`commandPriority` → `CommandDef` → sim 匹配。`input_rule` 由 Config 独立维护；技能条目的项目字段由 Tools 注解维护并经 Import 生成。Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的行数写在 `lower_report.txt` 的 buckets 段：buff 9337 行（9203 降级、128 no-op、6 unsupported）；ability 854 行（308 降级、546 no-op）；no-op 范围为神器、晶体、可控特效。降级把 `effectIds/effectFrames`、`cameraId/cameraFrame` 等平行数组合并为按帧排序的 cue 列表；`skill` 的抬起释放语义保留为 `SkillDef::releaseSequences`/`pressTimeMs`（`releaseSequences` 为空表示没有抬起释放段；条目是否按蓄力释放由 `skill_leaf.castMode` 决定）。`SkillDef` 携带 `icon` 与 `crazyVariantSkillId`（默认 0，由源表 `crazy_attack` 对照填写，不按内容 id 特判），`RoleDef` 携带 `headImage`/`resFashion`/`tier`/`spineRelativePosition`/`vertexPos`，`EffectDef` 携带 `tier`/`spineRelativePosition`，`BuffDef` 携带 `presentation`（`icon`、`spineId` 等）且 `BuffOp.summonRoleId` 保持默认 0，S4c 对既有 `SummonLink` 按绑定能力的 `special_ability.effectId` 首项 → `action_effect.summonId` → role 填写（读取 `action_effect`，不以同 id 的实体 `EffectDef` 代替），运行时 UI/渲染直接读 `conf::battle::*Def`，不再依赖源战斗表。`HitDef.hitMust` 源值只接受 0/1。悬空引用、平行数组不等长、异常字符串数据写入 `Content/mugen/config/lower_report.txt`（与 `config.bin` 同目录）；引用悬空只告警不判失败。`role.lua` 101、102、104（玩家职业）的 `roleType` 已由 3 改为 1（玩家类型）：运行时据此跳过怪物 AI、死亡不掉落、不参与清场判定。
+运行时派生表放 `conf/battle/`（命名空间 `mugen::conf::battle`，见 `Source/mugen/DESIGN.md` §9）：`SkillDef`/`ClipDef`/`EffectClipDef`/`EffectDef`/`HitDef`/`RoleDef`/`BuffDef`/`AbilityDef`/`AiDef`/`SkillAiDef`/`CommandDef`/`BossWarningDef`。`RoleDef` 同时保留角色名称（`nameId`）、分层血条（`hpBarCount`）、脚底缩放（`shadow`）、对白气泡位置（`dialogPos`）、Buff 表现锚点（`buffPos`/`buffScale`）及恰好两个作者偏移的 `vertexPos`（`FixedVec2`，空或缺项不回退）等表现数据，转换器打包后由只读视图、HUD 和客户端表现层消费。它们是**派生表**（登记在 `MG_DERIVED_TABLES`，是 `MG_CONFIG_TABLES` 的子集），不读取独立 Lua 表，而是由 `config_converter` 在读完全部源表后、写盘前，用 `AxmolFighter-Tools/config_converter/lower/` 的纯函数（每族一个 `.cpp`：`SkillLower`/`ClipLower`/`EffectLower`/`HitLower`/`RoleLower`/`BuffLower`/`AbilityLower`/`AiLower`，条件编号共用 `LowerBuffShared`；指令由 `lower/Lower.cpp` 调用工具侧 `mugen::tools::command::build`（`command/CommandCompiler.h/.cpp`）编译）计算并按 `id`（`KeyById`）排序，随归档一起进 `schemaHash`。Boss 警告由独立手工表 `boss_warning.lua` 提供 `{id=1, resourceId, animation}` 单例绑定，转换器读取 `res_spine` 指向的 Spine 资源及动画原始时长，编译为 `BossWarningDef{id, resourceId, animation, durationFrames}`。sim 固定按绑定 id 1 查找；资源编号、动画名和编译帧数只作为配置值。房间 `isWarning[1]` 的 Boss 角色 Spine 是另一项资源，不属于共享背景绑定。数据流：源表 `buff`/`buff_rule`/`special_ability` → 转换器降级 → `conf/battle` 的 `BuffDef`/`AbilityDef` → `config.bin` → 运行时解释器（op / 谓词 / `ValueExpr`）；指令为 `skill_leaf.command`/`commandPriority` → `CommandDef` → sim 匹配。`input_rule` 由 Config 独立维护；技能条目的项目字段由 Tools 注解维护并经 Import 生成。Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的行数写在 `lower_report.txt` 的 buckets 段：buff 9337 行（9203 降级、128 no-op、6 unsupported）；ability 854 行（308 降级、546 no-op）；no-op 范围为神器、晶体、可控特效。降级把 `effectIds/effectFrames`、`cameraId/cameraFrame` 等平行数组合并为按帧排序的 cue 列表；`skill` 的抬起释放语义保留为 `SkillDef::releaseSequences`/`pressTimeMs`（`releaseSequences` 为空表示没有抬起释放段；条目是否按蓄力释放由 `skill_leaf.castMode` 决定）。`SkillDef` 携带 `icon` 与 `crazyVariantSkillId`（默认 0，由源表 `crazy_attack` 对照填写，不按内容 id 特判），`RoleDef` 携带 `headImage`/`resFashion`/`tier`/`spineRelativePosition`/`vertexPos`，`EffectDef` 携带 `tier`/`spineRelativePosition`，`BuffDef` 携带 `presentation`（`icon`、`spineId` 等）且 `BuffOp.summonRoleId` 保持默认 0，S4c 对既有 `SummonLink` 按绑定能力的 `special_ability.effectId` 首项 → `action_effect.summonId` → role 填写（读取 `action_effect`，不以同 id 的实体 `EffectDef` 代替），运行时 UI/渲染直接读 `conf::battle::*Def`，不再依赖源战斗表。`HitDef.hitMust` 源值只接受 0/1。悬空引用、平行数组不等长、异常字符串数据写入 `Content/mugen/config/lower_report.txt`（与 `config.bin` 同目录）；引用悬空只告警不判失败。`role.lua` 101、102、104（玩家职业）的 `roleType` 已由 3 改为 1（玩家类型）：运行时据此跳过怪物 AI、死亡不掉落、不参与清场判定。
 
 ## 网络与服务架构
 
@@ -350,7 +376,7 @@ Buff 的 `CoolingSlots` / `CoolingSlotTable` 按正在冷却的基础装配栏�
 - **自适应输入领先量**：客户端在「估计服务器帧 + 输入领先量」处预测并提交输入。估计服务器帧由 `BattleFramesPush` 到达时刻校时得出，天然落后真实帧约一个单向时延 d，输入再花 d 才到服务器，所以输入到达时约领先服务器「领先量 − 2d」帧，领先量至少要覆盖一个 RTT 加抖动，否则输入会在目标帧被 tick 之后才到达（迟到）。固定 4 帧领先量只能容忍约 66 ms 单向时延，因此领先量改为闭环自适应，由 `BattleStartPush.input_delay_frames`（当前 4，`kInputDelayFrames`）给出初值。
   - **服务器反馈**（`BattleFramesPush`，按接收方槽位个性化）：`input_slack_min/frame/samples` = 自上次推送以来该槽位首次到达的输入帧里最小的「到达富余帧数」（输入帧号 − 到达时已 tick 帧 − 1，负数为迟到）及对应帧号；`late_inputs` = 该槽位累计迟到帧数；`echo_client_time_ms` = 回显该槽位最近一条 `BattleInputPush.client_time_ms`（只回显一次），客户端用它测 RTT（含至多一个服务器 tick 的持有时间，略偏大）。`LockstepAuthority` 用每槽位最后接受的来源帧号拒绝冗余重发与非递增提交，`kReceivedWindowFrames`=64 仅限制过旧来源帧参与统计，窗口外仍接续提交 frame/held 并保留电平。
   - **客户端控制律**（`NetBattleSync::onServerFeedback`，纯整数）：最小富余 < `m_slackTargetFrames`(2) 时立即按缺口增大（单次至多 `m_maxLeadStep`=8），上限 `min(m_maxLeadFrames=30, 回滚深度−16, kMaxInputLead−8)`；只有一个观察窗口（`m_shrinkWindowFrames`=30 帧）内最小富余始终 ≥ 目标 + `m_shrinkMarginFrames`(2) 才缩小，每窗口至少 1 帧、富余大时约缩富余的三分之一，且不低于 `ceil((srtt + 2·rttvar)/frame_ms)` 与 `m_minLeadFrames`(2)。领先量变化后，帧号早于生效帧的旧样本被忽略，避免途中数据造成连续超调。
-  - **不跳帧、不改写**：领先量只改变 `targetFrame`。增大时本地预测多追几帧（帧号连续）；缩小时 `targetFrame` 低于当前帧，`NetBattleMode::onUpdate` 自然等待。每个帧号只生成并发送一次输入（`RollbackSession::canAdvance` 在 `InputSampler::sample` 前先判断预测窗口，被停顿的帧不消费边沿）；冗余重发只会重发同一帧的同一内容。
+  - **不跳帧、不改写**：领先量只改变 `targetFrame`。增大时本地预测多追几帧（帧号连续）；缩小时 `targetFrame` 低于当前帧，`NetBattleMode::onUpdate` 自然等待。每个帧号只生成并发送一次输入（有推进需求且未达到追帧上限时，先调用 `RollbackSession::admitAdvance`，通过后才调用 `InputSampler::sample`；窗口阻塞的实际尝试只计数一次且不消费边沿，`canAdvance` 只作无副作用查询）；冗余重发只会重发同一帧的同一内容。
   - **迟到输入处理**：迟到 < `kMaxLateCarryFrames`=12 帧时，按来源帧升序把 `InputStep{direction, pressed, released}` 写入下一个未 tick 帧的 `PlayerInput.lateSteps`，逐步消费后再处理本帧主体，保留方向序列与重复点击；仅相邻相同且无边沿步骤可合并。确认广播后，发送方客户端必要时回滚为服务器结果（一次 `localMispredictions`），对账包含步骤。迟到 ≥12 帧丢弃边沿但仍保留最新 direction/held，避免停留在旧按住状态；缺失输入保持状态且清空边沿/步骤。服务端只自行生成 lateSteps，拒绝客户端注入、非递增/重复来源帧及相对此前 held 非法的步骤。`net_duel_sync_test` 在 20/60/120/200 ms 单向时延 + 抖动、以及 20→150 ms 突变与 200→20 ms 恢复下验证：收敛后服务器不再记录任何迟到输入、本地输入不被改写、同帧号输入内容唯一；领先量收敛到约「RTT（含抖动）帧数 + 2~3 帧」。
 - **本地英雄「被拉回 / 重影」的根因与对策**（`net_duel_sync_test` 的 `runMovementSuite`：键盘式 / 摇杆式持续移动，100~400 ms 单向时延 + 抖动、100→300 ms 突变与 300→100 ms 恢复）：
   1. **表现层插值进度与逻辑 tick 不同相（稳态重影的主因，无需任何回滚也出现）**：联网时逻辑 tick 由时钟估计驱动，旧实现的渲染 alpha 是独立回绕的墙钟锯齿，与「previous/current 随 tick 滚动」不同相，位置在一个逻辑帧内来回跳约 27 单位。现在 `TickAlpha`（`render/battle/PoseTrack.h`）从最近一次逻辑 tick 起算 alpha（tick 迟到停在 1、不回绕）。
@@ -485,6 +511,7 @@ game 服装配及养成：启动时用 mlua 读取 Lua 源表 `hotbar_slot`/`pro
 
 - 一个角色 = 一个 `.motion`（动作名 → 串接的 spine 动画 + `.box` 时间轴）。逻辑侧 `MotionPlayer` 与渲染侧 `Avatar` 绑定同一个 `.motion`，时长同源；快照只序列化 `.motion` 路径与播放标量。
 - 事件只从逻辑侧 `.box` 收集（`MotionPlayer::step`），渲染不产生游戏事件。
+- 共享 Motion 在渲染期间只读；零时长 Spine 动画的适配由渲染实例处理，不改写共享片段。缺失动作名的诊断抑制记录随 avatar 缓存实际清空/重载而清除，普通查询不重置记录。
 - `Avatar`（渲染节点）= 一个身体 `SpineBody` + 若干挂件 `AvatarAccessory`（武器/翅膀/光环前后，规则见 `AvatarAccessoryRules.h`）。没有分层：Avatar 持有当前 Motion 与绝对时间，按绝对时间给身体摆 pose；挂件循环动画独立推进。
 - 资源描述 `AvatarDesc`（骨架、atlas 列表、皮肤、缩放、`.motion`、挂件 ResSpine id、职业）；外观 `FashionAppearance` 经 `FashionResolver` 解析为 `AvatarDesc`。
 - 加载方式 `AvatarLoadMode`：
@@ -542,3 +569,6 @@ game 服装配及养成：启动时用 mlua 读取 Lua 源表 `hotbar_slot`/`pro
 ## 维护要求
 
 修改目录结构、协议常量、帧格式、service_id、配置流水线或 mugen 架构时，同步更新本文件对应章节。
+
+### M24 仿真公共边界
+`sim/view/` 仅保留 const 世界事实查询；调试施法写入口位于 `sim/debug/DebugCommands`（`sim::debug`），城镇立即生成/销毁/位置写入口位于 `sim/town/TownCommands`（`sim::town`）。资源依赖闭包位于 `sim/present/ResourcePlanQuery`（`sim::present`）；角色/玩家查询返回 Spine 资源 id，战斗查询返回 EffectDef 配置 id，均升序去重。P-7 只精确放行这三个公共头，不开放 domain 内部组件。无转发兼容入口，不改变快照、哈希或协议布局。

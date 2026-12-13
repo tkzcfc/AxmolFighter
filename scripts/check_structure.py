@@ -3,7 +3,9 @@
 
 This is a lexical check of the documented, unqualified void runXxx(World&)
 signatures and four named X-macros, not a C++ parser or preprocessor. It does
-not infer header accuracy, rule ownership, purity, or snapshot completeness.
+not infer header accuracy, purity, or snapshot completeness. Additional finite
+token policies cover named owners, APIs, declarations, dispatches and enums;
+they do not establish arbitrary alias or macro-expanded C++ semantics.
 Exit codes: 0 clean, 1 rule violations, 2 invalid input or invocation.
 """
 
@@ -305,6 +307,232 @@ def check_registry(source: Source, name: str) -> tuple[list[tuple[tuple[str, ...
     return result, diagnostics
 
 
+def code_text(source: Source) -> str:
+    """Mask non-code without joining identifiers across comments or literals."""
+    text = list("\n".join(source.lines))
+    for token in source.tokens:
+        if token.kind != "code":
+            for index in range(token.offset, min(len(text), token.offset + len(token.value))):
+                if text[index] != "\n":
+                    text[index] = " "
+    return "".join(text)
+
+
+def delimiter_pairs(tokens: list[Token]) -> dict[int, int]:
+    pairs = {}
+    stack = []
+    closing = {"(": ")", "{": "}", "[": "]"}
+    for index, token in enumerate(tokens):
+        if token.kind != "code":
+            continue
+        if token.value in closing:
+            stack.append((index, closing[token.value]))
+        elif token.value in closing.values() and stack and stack[-1][1] == token.value:
+            start, _ = stack.pop()
+            pairs[start] = index
+    return pairs
+
+
+def function_sites(source: Source) -> list[tuple[int, int, str]]:
+    """Recognize ordinary named definitions, not declarations or call sites."""
+    tokens = source.code
+    pairs = delimiter_pairs(tokens)
+    sites = []
+    for index in range(1, len(tokens) - 1):
+        name = tokens[index].value
+        if not IDENTIFIER.fullmatch(name) or name in {"if", "while", "for", "switch", "catch"}:
+            continue
+        opening = index + 1
+        end = pairs.get(opening)
+        if tokens[opening].value != "(" or end is None or end + 1 not in pairs:
+            continue
+        if tokens[end + 1].value != "{" or tokens[index - 1].value in {".", ">", ":", "=", "return"}:
+            continue
+        sites.append((tokens[end + 1].offset, tokens[pairs[end + 1]].offset, name))
+    return sites
+
+
+def check_owners(source: Source) -> list[Diagnostic]:
+    relative = Path(source.path).relative_to(MUGEN).as_posix()
+    if not relative.startswith("sim/"):
+        return []
+    text = code_text(source)
+    sites = function_sites(source)
+    diagnostics = []
+
+    def allowed(offset: int, file: str, function: str) -> bool:
+        enclosing = [(end - start, name) for start, end, name in sites if start < offset < end]
+        return relative == "sim/" + file and bool(enclosing) and min(enclosing)[1] == function
+
+    def reject(offset: int, rule: str) -> None:
+        diagnostics.append(Diagnostic(source.path, text.count("\n", 0, offset) + 1, rule))
+
+    for match in re.finditer(r"\brootEffects\b", text):
+        tail = text[match.end():]
+        method = re.match(r"\s*\.\s*(\w+)\s*\(", tail)
+        if method and method[1] in {"push_back", "emplace_back", "insert", "assign", "erase", "clear", "resize", "swap", "pop_back"}:
+            owner = ("buff/AbilityRules.cpp", "registerRoot") if method[1] == "push_back" else ("buff/BuffOps.cpp", "recoverAbilityRoots")
+            if method[1] not in {"push_back", "clear"} or not allowed(match.start(), *owner):
+                reject(match.start(), "ability-owner: rootEffects mutation outside exact owner")
+        elif re.match(r"\s*=(?!=)", tail):
+            reject(match.start(), "ability-owner: rootEffects assignment is not an authorized mutation")
+        elif relative not in {"sim/buff/AbilityRules.cpp", "sim/buff/BuffOps.cpp", "sim/buff/BuffComponents.h"}:
+            reject(match.start(), "ability-owner: rootEffects occurrence outside named owners")
+
+    queue = r"\bEventQueue\s*<\s*SpawnRequest\s*>\s*>\s*\(\s*\)\s*\.\s*"
+    for match in re.finditer(queue, text):
+        tail = text[match.end():]
+        statement_start = max(text.rfind(";", 0, match.start()), text.rfind("{", 0, match.start())) + 1
+        prefix = text[statement_start:match.start()]
+        borrow = re.search(r"\bauto\s*&\s*(\w+)\s*=", prefix)
+        readonly = re.search(r"\bconst\s+auto\s*&", prefix)
+        drain = allowed(match.start(), "life/EntityFactory.cpp", "spawnFlush")
+        cancel = allowed(match.start(), "buff/BuffOps.cpp", "cancelAbilityRoots")
+        reset = allowed(match.start(), "frame/FlushSystem.cpp", "clearEventQueues")
+        if borrow and not readonly and tail.startswith("items"):
+            if not drain:
+                reject(match.start(), "spawn-owner: mutable items borrow outside spawnFlush")
+            # Follow only this explicitly recognized local spelling, within its function.
+            end = min((end for start, end, _ in sites if start < match.start() < end), default=len(text))
+            alias = re.escape(borrow[1])
+            for operation in re.finditer(r"\b" + alias + r"\s*\.\s*(front|erase|clear|pop_back)\s*\(", text[match.end():end]):
+                if not drain or operation[1] == "clear":
+                    reject(match.end() + operation.start(), "spawn-owner: borrowed queue drain outside spawnFlush")
+        direct = re.match(r"(?:items\s*\.\s*)?(front|erase|clear|pop_back)\s*\(", tail)
+        if direct and not ((direct[1] in {"front", "erase", "pop_back"} and drain) or (direct[1] == "clear" and reset)):
+            reject(match.start(), "spawn-owner: direct queue drain/reset outside exact owner")
+        if re.search(r"\b(?:std\s*::\s*)?erase_if\s*\([^;]*$", prefix) and not cancel:
+            reject(match.start(), "spawn-owner: pending-root cancellation outside cancelAbilityRoots")
+    return diagnostics
+
+
+DIRECT_APIS = {
+    "rand", "srand", "time", "clock", "timespec_get", "clock_gettime", "gettimeofday",
+    "QueryPerformanceCounter", "QueryPerformanceFrequency", "GetTickCount", "GetTickCount64",
+    "GetSystemTime", "GetSystemTimeAsFileTime", "GetSystemTimePreciseAsFileTime",
+    "mach_absolute_time", "mach_continuous_time",
+}
+
+
+def check_determinism(source: Source) -> list[Diagnostic]:
+    relative = Path(source.path).relative_to(MUGEN).as_posix()
+    if not relative.startswith(("core/", "sim/")):
+        return []
+    text = code_text(source)
+    diagnostics = []
+
+    def reject(offset: int, rule: str) -> None:
+        diagnostics.append(Diagnostic(source.path, text.count("\n", 0, offset) + 1, rule))
+
+    names = "|".join(sorted(DIRECT_APIS))
+    for match in re.finditer(r"\b(?:" + names + r")\s*\(", text):
+        prefix = text[:match.start()].rstrip()
+        # Explicit global/std qualification only; members and other namespaces pass.
+        if prefix.endswith((".", "->")):
+            continue
+        if prefix.endswith("::"):
+            qualification = re.search(r"([\w:]+)\s*::$", prefix)
+            if qualification and qualification[1].strip(":") not in {"", "std"}:
+                continue
+        if re.search(r"\b(?:void|int|unsigned|long|time_t|clock_t)\s+$", text[:match.start()]):
+            continue  # Recognized ordinary API declarations are not calls.
+        reject(match.start(), "determinism-api: direct random/system-clock call")
+    chrono = r"\b(?:std\s*::\s*)?chrono\s*::\s*(?:system_clock|steady_clock|high_resolution_clock)\s*::\s*now\s*\("
+    for match in re.finditer(chrono, text):
+        reject(match.start(), "determinism-api: named chrono clock now call")
+    # Ordinary single-declarator objects only; no type inference or C++ parser claim.
+    declaration = r"\b(?:static|thread_local)\s+([^;{}]+?)(?=[;{])"
+    for match in re.finditer(declaration, text):
+        head = re.split(r"=|\{", match[1], maxsplit=1)[0].strip()
+        if re.search(r"\bconstexpr\b", head):
+            continue
+        if re.search(r"\b\w+\s*\(", head) and not re.search(r"\(\s*\*", head):
+            continue  # Ordinary static function declaration/definition.
+        if not re.search(r"\b\w+\s*(?:\[[^\]]*\])?\s*$", head):
+            continue
+        object_type = re.sub(r"\b\w+\s*(?:\[[^\]]*\])?\s*$", "", head)
+        qualifiers = object_type.rsplit("*", 1)[-1] if "*" in object_type else object_type
+        if not re.search(r"\bconst\b", qualifiers):
+            reject(match.start(), "determinism-static: recognized mutable static/thread_local object")
+    return diagnostics
+
+
+def check_dispatches(source: Source) -> list[Diagnostic]:
+    selected = {
+        (MUGEN / "sim/buff/BuffEval.cpp").as_posix(): {"ValueKind"},
+        (MUGEN / "sim/buff/BuffOps.cpp").as_posix(): {"BuffOpKind", "CdTarget", "CdMode"},
+    }.get(source.path, set())
+    if not selected:
+        return []
+    tokens = source.code
+    pairs = delimiter_pairs(tokens)
+    switches = []
+    for index, token in enumerate(tokens):
+        if token.value != "switch" or index + 1 not in pairs:
+            continue
+        opening = pairs[index + 1] + 1
+        if opening in pairs and tokens[opening].value == "{":
+            switches.append((opening, pairs[opening]))
+    diagnostics = []
+    for opening, end in switches:
+        # Labels belong to the nearest enclosing switch, even inside case blocks.
+        own = [index for index in range(opening + 1, end)
+               if not any(opening < nested < index < nested_end < end for nested, nested_end in switches)]
+        kinds = {tokens[index + 1].value for index in own
+                 if tokens[index].value == "case" and index + 3 < end
+                 and [t.value for t in tokens[index + 2:index + 4]] == [":", ":"]}
+        if kinds & selected:
+            for index in own:
+                if tokens[index].value == "default" and index + 1 < end and tokens[index + 1].value == ":":
+                    diagnostics.append(Diagnostic(source.path, tokens[index].line, "rule-switch: selected dispatch has own default label"))
+    return diagnostics
+
+
+def check_enums(source: Source) -> list[Diagnostic]:
+    relative = Path(source.path).relative_to(MUGEN).as_posix()
+    sparse = {"SkillCheck", "MiscCheck"} if relative == "conf/battle/BuffDef.h" else set()
+    flags = {"InputKey"} if relative == "sim/input/InputTypes.h" else (
+        {"EntityRoleStatus", "RoleTag", "EntityCamp"} if relative == "conf/GameDef.h" else set())
+    text = code_text(source)
+    diagnostics = []
+    for match in re.finditer(r"\benum\s+(?:class\s+)?(\w+)\s*(?::[^{};]+)?\{([^{}]*)\}", text):
+        name = match[1]
+        if name not in sparse | flags:
+            continue
+        line = text.count("\n", 0, match.start()) + 1
+        if name in flags and not re.search(r"\bMG_ENUM_FLAGS\s*\(\s*" + name + r"\s*\)", text):
+            diagnostics.append(Diagnostic(source.path, line, "flag-enum: missing MG_ENUM_FLAGS for " + name))
+        for member in re.finditer(r"(?:^|,)\s*(\w+)\s*(?:=\s*([^,]+))?", match[2]):
+            offset = match.start(2) + member.start(1)
+            member_line = text.count("\n", 0, offset) + 1
+            if name in sparse:
+                if member[1] in {"Count", "kCount"}:
+                    diagnostics.append(Diagnostic(source.path, member_line, "sparse-enum: selected enum has count sentinel"))
+                continue
+            expression = (member[2] or "").strip()
+            zero = bool(re.fullmatch(r"0[uU]?", expression))
+            masks = {"HotbarAll": "0x000FFF00u", "Any": "0x000FFFFFu"}
+            mask = name == "InputKey" and masks.get(member[1]) == expression
+            shift = bool(re.fullmatch(r"1[uU]\s*<<\s*\d+", expression))
+            identifier = r"[A-Za-z_][A-Za-z0-9_]*"
+            combination = bool(re.fullmatch(identifier + r"(?:\s*\|\s*" + identifier + r")+", expression))
+            if not (zero or mask or shift or combination):
+                diagnostics.append(Diagnostic(source.path, member_line, "flag-enum: member requires unsigned single-bit shift or named combination"))
+            # Trailing comments or immediately preceding comment lines document a member.
+            documented = any(token.kind == "comment" and (
+                token.line == member_line or
+                (token.line + token.value.count("\n") == member_line - 1 and
+                 not text.splitlines()[member_line - 2].strip())
+            ) for token in source.tokens)
+            if not documented:
+                diagnostics.append(Diagnostic(source.path, member_line, "flag-enum: member is missing comment"))
+    return diagnostics
+
+
+def check_token_policies(source: Source) -> list[Diagnostic]:
+    return check_owners(source) + check_determinism(source) + check_dispatches(source) + check_enums(source)
+
+
 def check(root: Path) -> list[Diagnostic]:
     if not root.is_dir():
         raise InputError(".:1: input-error: root is not a directory")
@@ -328,6 +556,14 @@ def check(root: Path) -> list[Diagnostic]:
                 REGISTRIES["MG_DERIVED_TABLES"].as_posix(), line,
                 "registry-subset: MG_DERIVED_TABLES entry is absent from MG_CONFIG_TABLES",
             ))
+    # Optional production files keep small synthetic registry/signature trees valid.
+    try:
+        policy_paths = sorted(path for path in (root / MUGEN).rglob("*")
+                              if path.is_file() and path.suffix in {".h", ".cpp", ".inc"})
+    except OSError as error:
+        raise InputError(f"{MUGEN.as_posix()}:1: input-error: cannot enumerate policy sources") from error
+    for path in policy_paths:
+        diagnostics.extend(check_token_policies(load_source(root, path.relative_to(root))))
     return sorted(diagnostics)
 
 

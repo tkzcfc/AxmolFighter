@@ -283,6 +283,190 @@ class RegistryTests(Fixture):
                 self.assert_findings((CONFIG, 9, "registry-subset: MG_DERIVED_TABLES entry is absent from MG_CONFIG_TABLES"))
 
 
+class TokenPolicyTests(Fixture):
+    """Finite lexical contracts, with independent accepted and rejected snippets."""
+
+    def policies(self, path: str, text: str) -> list[tuple[int, str]]:
+        source = structure.Source(path, tuple(text.splitlines()), tuple(structure.tokenize(text)))
+        return [(item.line, item.rule) for item in structure.check_token_policies(source)]
+
+    def test_root_registration_recovery_and_history_read_sites(self) -> None:
+        for file, function, body in (
+            ("buff/AbilityRules.cpp", "registerRoot", "ability->rootEffects.push_back(entity);"),
+            ("buff/BuffOps.cpp", "recoverAbilityRoots", "ability->rootEffects.clear();"),
+            ("buff/BuffOps.cpp", "finishAbility", "roots = ability->rootEffects;"),
+            ("buff/AbilityRules.cpp", "containsRoot", "return ability->rootEffects.end();"),
+        ):
+            with self.subTest(file=file, function=function):
+                self.assertEqual(self.policies(SIM + file, f"void {function}(World& world) {{ {body} }}"), [])
+        self.assertEqual(self.policies(SIM + "buff/BuffComponents.h",
+                                     "std::vector<Entity> rootEffects{}; MG_REFLECT(A, rootEffects)"), [])
+        self.assertEqual(self.policies(SIM + "buff/AbilityRules.cpp",
+                                     "void registerRoot() { a->rootEffects\n . push_back\n (entity); }"), [])
+
+    def test_root_same_mutations_wrong_file_or_function_fail(self) -> None:
+        for file, function, body in (
+            ("buff/Other.cpp", "registerRoot", "a.rootEffects.push_back(e);"),
+            ("buff/AbilityRules.cpp", "other", "a.rootEffects.push_back(e);"),
+            ("buff/BuffOps.cpp", "other", "a.rootEffects.clear();"),
+            ("buff/Other.cpp", "recoverAbilityRoots", "a.rootEffects.clear();"),
+            ("buff/BuffOps.cpp", "recoverAbilityRoots", "a.rootEffects.erase(it);"),
+        ):
+            with self.subTest(file=file, body=body):
+                self.assertEqual(self.policies(SIM + file, f"void {function}() {{ {body} }}"), [
+                    (1, "ability-owner: rootEffects mutation outside exact owner")])
+        self.assertEqual(self.policies(SIM + "other.cpp", "auto roots = a.rootEffects;"), [
+            (1, "ability-owner: rootEffects occurrence outside named owners")])
+        self.assertEqual(self.policies(SIM + "buff/BuffOps.cpp", "void f() { a.rootEffects = {}; }"), [
+            (1, "ability-owner: rootEffects assignment is not an authorized mutation")])
+
+    def test_root_owner_name_in_declaration_or_call_does_not_authorize(self) -> None:
+        text = "void registerRoot(); void other() { registerRoot(); a.rootEffects.push_back(e); }"
+        self.assertEqual(self.policies(SIM + "buff/AbilityRules.cpp", text), [
+            (1, "ability-owner: rootEffects mutation outside exact owner")])
+
+    def test_spawn_authorized_drain_cancel_and_frame_reset(self) -> None:
+        queue = "world.ecs().singleton<EventQueue<SpawnRequest>>()"
+        cases = (
+            ("life/EntityFactory.cpp", "spawnFlush", f"auto& items = {queue}.items; request = std::move(items.front()); items.erase(items.begin());"),
+            ("buff/BuffOps.cpp", "cancelAbilityRoots", f"std::erase_if({queue}.items, [](const SpawnRequest& r) {{ return true; }});"),
+            ("frame/FlushSystem.cpp", "clearEventQueues", f"{queue}.clear();"),
+        )
+        for file, function, body in cases:
+            with self.subTest(file=file):
+                self.assertEqual(self.policies(SIM + file, f"void {function}() {{ {body} }}"), [])
+        self.assertEqual(self.policies(SIM + "life/EntityFactory.cpp",
+                                     "void spawnFlush() { auto & items = world.ecs().singleton<\nEventQueue < SpawnRequest > >\n().items; items.front(); items.erase(items.begin()); }"), [])
+        self.assertEqual(self.policies(SIM + "life/EntityFactory.cpp",
+                                     f"void spawnFlush() {{ auto& items = {queue}.items; items.clear(); }}"), [
+            (1, "spawn-owner: borrowed queue drain outside spawnFlush")])
+
+    def test_spawn_wrong_function_and_file_fail_independently(self) -> None:
+        queue = "world.ecs().singleton<EventQueue<SpawnRequest>>()"
+        for file, function in (("life/EntityFactory.cpp", "other"), ("other.cpp", "spawnFlush")):
+            with self.subTest(file=file):
+                text = f"void {function}() {{ auto& items = {queue}.items; items.front(); items.erase(items.begin()); }}"
+                self.assertEqual(self.policies(SIM + file, text), [
+                    (1, "spawn-owner: mutable items borrow outside spawnFlush"),
+                    (1, "spawn-owner: borrowed queue drain outside spawnFlush"),
+                    (1, "spawn-owner: borrowed queue drain outside spawnFlush"),
+                ])
+        for file, function, body, rule in (
+            ("buff/BuffOps.cpp", "other", f"std::erase_if({queue}.items, pred);", "pending-root cancellation outside cancelAbilityRoots"),
+            ("other.cpp", "cancelAbilityRoots", f"std::erase_if({queue}.items, pred);", "pending-root cancellation outside cancelAbilityRoots"),
+            ("frame/FlushSystem.cpp", "other", f"{queue}.clear();", "direct queue drain/reset outside exact owner"),
+            ("other.cpp", "clearEventQueues", f"{queue}.clear();", "direct queue drain/reset outside exact owner"),
+            ("other.cpp", "f", f"{queue}.items.front();", "direct queue drain/reset outside exact owner"),
+        ):
+            with self.subTest(body=body, file=file):
+                self.assertEqual(self.policies(SIM + file, f"void {function}() {{ {body} }}"), [(1, "spawn-owner: " + rule)])
+
+    def test_spawn_producers_queries_calls_and_materialize_pass(self) -> None:
+        queue = "world.ecs().singleton<EventQueue<SpawnRequest>>()"
+        body = f"{queue}.push(request); {queue}.empty(); {queue}.size(); {queue}.items.empty(); const auto& items = {queue}.items;"
+        for file in ("effect/EffectRules.cpp", "role/RoleSpawn.cpp", "skill/TimelineRules.cpp", "room/RoomRules.cpp",
+                     "room/RoomTransferSystem.cpp", "frame/FlushSystem.cpp", "life/EntityFactory.cpp"):
+            with self.subTest(file=file):
+                self.assertEqual(self.policies(SIM + file, "void f() { " + body + " }"), [])
+        self.assertEqual(self.policies(SIM + "town/TownCommands.cpp",
+                                     "void spawnFlush(World&, SpawnStage); void f() { spawnFlush(world, stage); materialize(world, request, stage); }"), [])
+
+    def test_direct_random_time_platform_and_chrono_calls_fail(self) -> None:
+        for api in sorted(structure.DIRECT_APIS):
+            for qualification in ("", "::", "std::"):
+                with self.subTest(api=api, qualification=qualification):
+                    self.assertEqual(self.policies(SIM + "other.cpp", f"void f() {{ {qualification}{api}\n (0); }}"), [
+                        (1, "determinism-api: direct random/system-clock call")])
+        for clock in ("system_clock", "steady_clock", "high_resolution_clock"):
+            self.assertEqual(self.policies((structure.MUGEN / "core/clock.cpp").as_posix(),
+                                         f"auto t = std :: chrono :: {clock} :: now\n ();"), [
+                (1, "determinism-api: named chrono clock now call")])
+
+    def test_comments_literals_unrelated_members_namespaces_and_nonproduction_pass(self) -> None:
+        text = '\n'.join((
+            '// rand(); rootEffects.clear(); static int state;',
+            'auto s = "clock(); \\" rand();";',
+            'auto r = u8R"tag(time(); rootEffects.clear(); static int state;)tag";',
+            'void f() { object.rand(); object->clock(); custom::rand(); my_rand(); }',
+        ))
+        self.assertEqual(self.policies(SIM + "other.cpp", text), [])
+        self.assertEqual(self.policies(SIM + "other.h", "int rand(); void srand(unsigned seed); time_t time(time_t*);"), [])
+        for folder in ("conf", "avatar", "render"):
+            self.assertEqual(self.policies((structure.MUGEN / folder / "cache.cpp").as_posix(),
+                                         "static Cache cache; void f() { rand(); std::chrono::steady_clock::now(); }"), [])
+
+    def test_mutable_scalar_pointer_and_thread_local_fail(self) -> None:
+        for declaration in ("static int count;", "static int count = 0;", "static Cache cache{};",
+                            "thread_local Cache cache;", "static const T* pointer;", "static T const* pointer = nullptr;",
+                            "static T* const* pointer;", "static int values[3];"):
+            with self.subTest(declaration=declaration):
+                self.assertEqual(self.policies(SIM + "other.cpp", declaration), [
+                    (1, "determinism-static: recognized mutable static/thread_local object")])
+
+    def test_static_functions_const_objects_and_constexpr_tables_pass(self) -> None:
+        for declaration in ("static void helper();", "static T* helper(int x) { return nullptr; }",
+                            "static constexpr int table[] = {1, 2};", "static const T value{};",
+                            "static T const value = {};", "static T* const pointer = nullptr;",
+                            "static const T* const pointer = nullptr;", "thread_local const int value = 1;"):
+            with self.subTest(declaration=declaration):
+                self.assertEqual(self.policies(SIM + "other.cpp", declaration), [])
+
+    def test_selected_dispatch_own_default_fails_nested_default_passes(self) -> None:
+        for file, kind in (("BuffEval.cpp", "ValueKind"), ("BuffOps.cpp", "BuffOpKind"),
+                           ("BuffOps.cpp", "CdTarget"), ("BuffOps.cpp", "CdMode")):
+            path = SIM + "buff/" + file
+            with self.subTest(kind=kind):
+                valid = f"switch (x) {{ case {kind}::A: {{ switch (y) {{ default: break; }} }} break; }}"
+                self.assertEqual(self.policies(path, valid), [])
+                self.assertEqual(self.policies(path, valid[:-1] + "default: break; }"), [
+                    (1, "rule-switch: selected dispatch has own default label")])
+                self.assertEqual(self.policies(path, f"switch(x) {{ default: switch(y) {{ case {kind}::A: break; }} }}"), [])
+        self.assertEqual(self.policies(SIM + "buff/BuffEval.cpp",
+                                     "switch (x) { case PredKind::A: default: break; }"), [])
+        self.assertEqual(self.policies(SIM + "other.cpp",
+                                     "switch (x) { case ValueKind::A: default: break; }"), [])
+
+    def test_sparse_selected_count_only_and_real_count_operation_passes(self) -> None:
+        path = (structure.MUGEN / "conf/battle/BuffDef.h").as_posix()
+        for name in ("SkillCheck", "MiscCheck"):
+            for member in ("Count", "kCount"):
+                self.assertEqual(self.policies(path, f"enum class {name} {{ A = 1, {member} = 99 }};"), [
+                    (1, "sparse-enum: selected enum has count sentinel")])
+            self.assertEqual(self.policies(path, f"enum class {name} {{ A = 1, B = 99 }};"), [])
+        self.assertEqual(self.policies(path, "enum class BuffOpKind { Apply, Count = 99 }; void f() { op = BuffOpKind::Count; }"), [])
+        self.assertEqual(self.policies((structure.MUGEN / "conf/GameDef.h").as_posix(),
+                                     "enum class FashionPosition { kBody, kCount };"), [])
+        self.assertEqual(self.policies(SIM + "other.h", "enum class SkillCheck { Count };"), [])
+
+    def test_selected_flags_unsigned_comments_macros_zero_and_named_masks_pass(self) -> None:
+        for file, name in (("sim/input/InputTypes.h", "InputKey"), ("conf/GameDef.h", "EntityRoleStatus"),
+                           ("conf/GameDef.h", "RoleTag"), ("conf/GameDef.h", "EntityCamp")):
+            with self.subTest(name=name):
+                text = f"enum class {name} : uint32_t {{\n None = 0, // empty\n A = 1u << 0, // first\n B = 1U << 1, // second\n Both = A | B, // combined\n}};\nMG_ENUM_FLAGS({name})"
+                self.assertEqual(self.policies((structure.MUGEN / file).as_posix(), text), [])
+        path = SIM + "input/InputTypes.h"
+        text = "enum class InputKey {\n HotbarAll = 0x000FFF00u, // hotbar\n Any = 0x000FFFFFu, // all\n}; MG_ENUM_FLAGS(InputKey)"
+        self.assertEqual(self.policies(path, text), [])
+        self.assertEqual(self.policies(path, "enum class InputKey {\n // first bit\n A = 1u << 0,\n}; MG_ENUM_FLAGS(InputKey)"), [])
+
+    def test_selected_flags_invalid_bits_missing_comments_and_macro_fail(self) -> None:
+        path = SIM + "input/InputTypes.h"
+        for expression in ("1", "2u", "1 << 0", "1u << x", "0x80u", "1 | 2"):
+            self.assertEqual(self.policies(path, f"enum class InputKey {{\n A = {expression}, // bit\n}}; MG_ENUM_FLAGS(InputKey)"), [
+                (2, "flag-enum: member requires unsigned single-bit shift or named combination")])
+        self.assertEqual(self.policies(path, "enum class InputKey {\n A = 1u << 0,\n}; MG_ENUM_FLAGS(InputKey)"), [
+            (2, "flag-enum: member is missing comment")])
+        self.assertEqual(self.policies(path, "enum class InputKey {\n A = 1u << 0, // bit\n};"), [
+            (1, "flag-enum: missing MG_ENUM_FLAGS for InputKey")])
+        self.assertEqual(self.policies(path, "enum class OtherFlags { A = 1 };"), [])
+        self.assertEqual(self.policies(path, '// enum class InputKey { A = 1 };\nauto text = R"(enum class InputKey { A = 1 };)";'), [])
+
+    def test_new_policies_are_wired_into_synthetic_tree_check(self) -> None:
+        path = SIM + "other.cpp"
+        self.put(path, "void f() { rand(); }\n")
+        self.assert_findings((path, 1, "determinism-api: direct random/system-clock call"))
+
+
 class CliTests(Fixture):
     def invoke(self, *arguments: str) -> tuple[int, str, str]:
         stdout = io.StringIO()
