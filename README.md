@@ -91,7 +91,7 @@ P2 已交付（root `d92a43c8d458275bcbb524b27b16188a812b8008`，Client `015b1a5
 
 `AutoFightSkillView` 只读查询按键、技能和 SkillAi 条件。`AutoFightSkills` 在本地维护检查间隔、次数和独立随机序列，按输入历史逐帧完成搓招。远程技能可提前起手，只有短程技能可用时允许进入其射程。神器按槽位就绪顺序触发。普通技能只提前预约同槽续段，换招前重新判断距离。选招优先级依次为同槽续段、转职技能、普通装配技能、已装配的指令技能、普攻，同级按装配顺序。
 
-中间房胜利后，`sim/view/AutoPortalView` 查询已开放、满足准入条件且通往未探索房间的门。角色走到门口触发传送，若开门前已在门内则先走出再进入。换房时清理锁定目标并保留自动状态，最终胜利或失败后停止。
+中间房胜利后，`sim/view/AutoPortalView` 先寻可拾取钥匙，再查询满足准入条件且通往未探索房间的门；无直接出口时可经已探索房间折返。移动会参考障碍命中盒绕行，实际拾取、门接触和钥匙扣费仍走原规则。若开门前已在门内则先走出再进入。换房时清理锁定目标并保留自动状态，最终胜利或失败后停止。
 
 M06 指令编译器归 `AxmolFighter-Tools/config_converter/command/CommandCompiler.h/.cpp` 所有，命名空间为 `mugen::tools::command`，由转换器显式编译。无头构建仅 `mugen_sim_tests` 为构造测试配置而编入该 `.cpp`，并私有包含 converter 根目录；`mugen_base`、`mugen_sim`、`mugen_sim_cli`、客户端应用与战斗服不编入指令编译器。运行时只消费 `CommandDef`，不解析指令字符串。
 
