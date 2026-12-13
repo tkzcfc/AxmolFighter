@@ -552,26 +552,34 @@ game 服装配及养成：启动时用 mlua 读取 Lua 源表 `hotbar_slot`/`pro
 
 ## 资源加载器（Source/resource, 命名空间 gameres）
 
-- 定位：异步预加载一批资源并驱动进度条。`View` 子类重写 `onPrepareLoad()` 声明要加载的资源；什么都不声明就不会出现加载界面，直接创建正式内容（见下面的“View 加载流程”）。
+- `ResourceLoader` 异步预加载一批资源并报告进度。启动批次用它预热常驻图标，`Screen` 子类在 `onPrepareLoad()` 中声明页面资源。
 - `Resource`：资源描述基类，负责“加载什么”和持有加载结果；内置 `TextureResource` / `SpriteFramesResource` / `SpineResource` / `FguiPackageResource` / `AudioResource` / `ConfigResource` / `MapResource`，开发者可以继承它接入自定义类型。`ConfigResource` 在主线程解析全路径、工作线程反序列化；`MapResource` 只解析 `.layer` 的 JSON（`mugen::LayerRuntimeLoader::collectResources`，不建节点）再派生出 Spine/纹理/SpriteFrames/背景音乐子资源。`SpineResource` 按 ResSpine id 构造时，id 必须 `> 0` 才会走"按 id 查表"的路径（0 是"未配置"的常见哨兵值）。
 - `ResourceLoaderRegistry`：按 `ResourceType` 注册加载函数（签名 `void(std::shared_ptr<T>, const LoadTaskPtr&)`）和进度权重；`ResourceLoader::add<T>(...)` 按“类型 + key”去重，只能在 `start()` 之前调用；`LoadTask::spawn<T>(...)` 可以从一个资源内部派生子资源（受同一并发上限调度，均分计入父资源进度，不计入总权重），用于组合型资源（`FguiPackageResource` 派生图集纹理、`MapResource` 派生地图引用的各类资源）。
 - 进度：`Σ(weight_i * progress_i) / Σ(weight_i)`，权重只由注册表按类型配置（默认 FGUI 包 10、Map 10、Spine 3、Config 2、其余 1）；复杂类型可以调大权重避免进度卡在接近 100% 不动。有任务结束时才触发 `onProgress`；失败的任务也算结束，失败列表可以通过 `getFailedResources()` 轮询。
 - 帧预算：主线程上的加载工作（启动任务、`onChildrenDone` 收尾、`runOnWorker` 的 `then`）统一排队，每帧在 `setFrameBudget`（默认 8ms）内执行，超出部分顺延到下一帧，每帧至少执行一项。
-- 生命周期：加载函数被调用过的资源（含失败的）由 `ResourceLoader` 持有，**析构时立即**调用 `releaseHold()`（不延迟）。调用方负责把 `ResourceLoader` 持有到真正不再需要这些资源的那一刻——典型用法是 `View` 把它持有到自己销毁为止（见下面的“View 加载流程”），这样加载完成的资源在整个 View 存活期间都不会被 `SpineSkeletonCache::purgeUnused()` 或 `FGUIPackageManager::unload()` 过早回收。需要资源比某个 View 活得更久（常驻资源）时，用 `std::shared_ptr` 让多个持有者共用同一个 `ResourceLoader`，最后一个持有者销毁时才真正释放（`AppContext::globalLoader()` 和 `LaunchView` 就是这么共用的）。
+- `ResourceLoader` 析构时先取消加载，再对已调用加载函数的资源（含失败项）调用 `releaseHold()`。`Screen` 用 `getResourceLoader()` 按需创建加载器，也可用 `setResourceLoader()` 共享外部加载器。离场时页面只释放自己的引用，其他持有者仍可继续加载。
+- `FGUIPackageManager::load` 按路径计数，逐项取得包，失败时逆序归还本次已取得的引用。首次注册前检查 `.fui` 文件标记、压缩标志、包头长度和声明的包名，并拒绝与现有包名、ID 或路径索引冲突的包，避免覆盖常驻包。包头检查不验证完整载荷，无法保证从任意损坏的二进制文件中恢复。
 - FGUI 包始终加载描述文件。`FguiPackageResource(path, preloadTextures=true, preloadSpine=true)` 控制是否预热 ATLAS 纹理（随后 `UIPackage::getItemAsset` 接管）和 SPINE 图集页贴图；骨架只在 `fairygui::UIConfig::useSkeletonCache` 为 true 时写入 `GCache`。`preloadSpine==false` 时不预热 Spine 页贴图也不预热骨架。同一 loader 内按路径去重，第一次 add 的开关生效。`FGUIPackageManager::unload` 引用计数归零时按包内 ATLAS/SPINE 清单从 `TextureCache` / `GCache` 精确释放，不调用全量 `removeUnusedTextures` / `clearSkeletonData`。SOUND 等其他项不处理。
 - `gameres::addRoleSpine(loader, roleId)`：按角色 id 预热身体 Spine。路径和缩放只来自 `mugen::AvatarPaths::resolveRoleSpine`（`battle::RoleDef::resSpineId` → `res_spine`），不再猜测城镇 `_city` 骨架，也不再给 `/hero/` 强制 0.25 缩放。
 - `gameres::addRoleEffects(loader, roleId, aiDifficulty=0)`：预热怪物 AI 技能会创建的特效 Spine，收集逻辑在 `mugen::sim::view::collectRoleEffectSpineIds`（角色配置与 AI，不含职业装配技能）。职业角色走 `gameres::addPlayerEffects(loader, setup)` / `collectPlayerEffectSpineIds(const PlayerSetup&)`，按玩家实际装配收集（经 `loadoutEntries` 换算的技能 + 已学会被动条目的 buff）。再沿 `nextSkill` / 特效 cue / 命中特效 / 子特效 / 召唤角色展开；每个 `resSpineId` 以 `SpineResource(id)` 加入 loader，和运行时 `MgSkeletonAnimation::createFromCache(id)` 共用缓存 key。
 
-### View 加载流程（Source/ui/core）
+### 启动与常驻资源（Source/StartupController.cpp、AppContext.cpp）
 
-- `View::onPrepareLoad()`：在这里通过 `getResourceLoader()`（本 View 专属的加载器，持有到 View 销毁为止）或 `setResourceLoader(外部共同持有的加载器)`（比如 `AppContext::globalLoader()`；本 View 只负责在它还没 `start()` 时调用 `start()`，销毁时只释放自己的引用，不影响其他持有者）添加资源。没有加载器就不会显示加载界面。资源就绪后创建正式内容并调用 `onEnter()`；World / 输入等主线程组装放在 `onEnter`。
-- 加载界面统一是 `ui/widgets/common/LoadingLayer`（Common 包里的 `LoadingLayer` 组件），进度显示不是直接跟着真实进度跳动，而是经过 `ProgressSmoother`（纯函数，不依赖引擎）平滑：落后时按指数缓动追赶（带最低速度，保证追得上）；追上后朝着一个比真实进度略高、但不超过 95% 的上限缓慢“爬行”，让玩家感觉一直在动；全部完成后再用较快的匀速冲到 100%。
-- 预加载失败时调用 `View::onResourceLoadFailed(failed)`，默认只打印警告并返回 `true`，继续创建正式内容（运行时按老办法自行处理资源缺失，比如 Avatar 身体贴不上就是个空壳，不影响城镇/副本正常进入）。返回 `false` 才算致命。`LaunchView` 覆盖这个函数，让配置表这类核心资源加载失败一律致命。致命时弹出“资源加载失败”对话框，确认后结束程序；View 会一直停留在 Loading 状态，同一个 View 实例只会触发一次。
-- `TownView` / `GameView` 在 `onPrepareLoad` 里用 `MapResource` 预热 `.layer` 引用的资源；`GameView` 还会按本地玩家调用 `addPlayerEffects`、按房间 `monsterIds` 调用 `addRoleEffects` 预热角色特效 Spine。`initTown` / 战斗 `init` 放到 `onEnter`。
-- `AppContext` 持有一个全局加载器（`globalLoader()`：目前是 `config.bin`、`avatar.bin`，以后可以继续加别的常驻资源），生命周期和 AppContext 相同（`std::shared_ptr`），由 `LaunchView` 通过 `setResourceLoader()` 共同持有并驱动加载。`UI/Common` 本身是同步加载的（`AppContext::create/destroy` 直接 `FGUIPackageManager::load/unload`，只读取包描述，图集等到用到时才解码），因为 `LaunchView` 的进度条和 `AppContext` 的断线遮罩都要用到它，必须在第一个 View 创建之前就绪。
-- 启动流程：`MainScene` → `LaunchView`（驱动全局加载器）→ 加载完成后连接服务器 → `LoginView` → 登录成功 → `CharacterLobbyView`。
+1. `MainScene` 驱动 `StartupController`。每次尝试先由 `ResidentResources::acquire()` 依次同步取得 `UI/Res_Backgrounds`、`UI/Res_GeneralIcons`、`UI/Common_Base`，注册字体，再由控制器检查基础界面文件和关键控件。
+2. 启动批次异步读取 `config.bin`（已加载则跳过）和 `avatar.bin` 到批次私有对象，同时用常驻加载器预热图标包的图集。三项全部成功后才发布配置和动作归档，将 `ResidentResources` 移交给 `AppContext` 并初始化界面。销毁上下文时先拆界面树，再释放常驻加载器，最后逆序卸载常驻包。
+3. 在线启动先取得并探测 `UI/Screen_Login`，保留探测引用到 `LoginScreen` 接管。离线战斗直接请求 `GameScreen`。控制器驱动 `AppContext::update` 等待首屏导航票据，提交后在线分支才发起默认服务器连接。**启动成功（`Result::Running`）只表示首屏已挂接**，页面加载和揭盖仍可能尚未完成。
+4. 配置、动作归档或预热任务失败可重试，基础界面、登录界面或首屏提交失败进入致命错误状态。失败或退出时撤销待处理的首屏票据，释放本次持有的包、批次和仍归控制器所有的上下文。销毁批次会等待独立配置任务结束。退出优先于同帧完成，重试后忽略旧批次的按钮请求。
+
+### Screen 加载与导航（Source/ui/core）
+
+- `ScreenManager` 先构造候选页并整批取得 `getPackages()` 声明的包。取包失败时旧页、控件和栈顶代次保持不变。成功后 `Switch` 清栈，`Push` 隐藏原页及所属控件，`Pop` 销毁栈顶并恢复下层。每次换顶都更新代次。
+- `Screen::onPrepareLoad()` 后若没有加载器，直接创建内容并进入 `Active`。有加载器时先显示 `Common_Base/LoadingLayer`，在加载更新中按需启动加载器并平滑显示进度。`TownScreen` 和 `GameScreen` 用 `MapResource` 预热地图，战斗页还预热玩家和怪物特效。
+- 预加载失败时 `onResourceLoadFailed` 默认记录警告并允许继续。返回 `false` 时，有下层页面就请求退栈，栈底页则释放资源、进入 `Failed` 并提示确认退出。准备或加载中途离场也归还包和加载器引用，只有执行过 `onEnter()` 才调用 `onExit()`。
+- 加载进度收尾后，页面在遮盖下创建正式内容并调用 `onEnter()`。后续正常执行 `onUpdate()` 和控件更新后，栈顶页仍未离场且 `isReadyToReveal()` 为真才调用 `onLoadingRevealed()`，再次确认未离场后撤盖。`Switch` 后也要等新页正常更新且未离场才调度 `SpineSkeletonCache::purgeUnused()`。
+- `AppContext` 先更新 `PartyClient`，再更新 `ScreenManager`。导航请求返回 `NavigationTicket`，在 `Pending` 且尚未开始提交时可取消。普通页面请求校验栈顶代次和会话身份，同轮同动作同目标的重复请求共用首份参数和票据，冲突请求被拒绝。`Loading` 期间普通导航只允许退栈。
+- `ScreenManager::update` 在页面、控件和揭盖回调结束后的尾部安全点统一提交。按 `SessionReset > Return > Entry > Page` 排序，同级保持登记顺序，权威请求各自校验有效性。每轮最多执行一次栈操作，结果为 `Committed` 或 `Rejected`，其余待处理票据转为 `Expired`。提交期间新增的请求留到下一轮。
+- `UIManager::requestBack()` 优先处理最上层正在显示的控件，只有 `Visible` 且所属页未离场时才调用 `onBack()`。开合动画和连接遮罩都阻止返回穿透。无控件遮挡时才交给可见栈顶页，加载遮盖期间须同时满足 `canPop()` 和 `allowsLoadingBack()` 才能退栈，否则由未遮盖的 `Active` 页处理 `onBack()`。
 - 离线副本 `LocalBattleMode`、联机 PvP `NetBattleMode` 与 `TownScreen` 都跑在 `mugen::sim` 上。
-- `ViewManager` 切换 View 时，`SpineSkeletonCache::purgeUnused()` 延后到新 View 进入 Active 之后才调度（而不是切换的那一刻）：新 View 的加载器这时已经把自己要用的共享数据标记为"在用"，不会被这次清理误删、又重新加载一遍（例如两个城镇之间来回传送，共用的英雄/传送门 Spine 不会被反复卸载重建）。
 
 ## 编码规范
 
