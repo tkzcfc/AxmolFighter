@@ -252,6 +252,12 @@ Buff 的 `CoolingSlots` / `CoolingSlotTable` 按正在冷却的基础装配栏�
 
 账号表最初为 `accounts.password VARCHAR(128)`。迁移 `20261217000009_accounts_password_hash.sql` 删除已有明文账号（无法转哈希）后把列改名为 `password_hash VARCHAR(255)`。注册保存带随机盐的 Argon2id（v19，m=19456，t=2，p=1）哈希；登录验证哈希，账号不存在与密码错误返回同一错误。开发库随 game 服启动自动迁移，不必手动重建。
 
+### Game 和 Town 的状态归属
+
+- `game/game/src/delegate.rs` 实现 `BackendDelegate`，创建 `player` 会话并接收服务生命周期通知。`game_shared/mod.rs` 的 `GameShared` 装配后端连接、数据库池、配置表、`account::AccountRuntime` 和 `domain::DomainState`。账号运行时管理登录绑定、账号互斥、选角缓存和场景切换 guard。`domain` 下的 `battle`、`town`、`party`、`duel` 分别管理战斗归属与路由、城镇绑定与代次、队伍与副本记录、决斗邀请与准备状态。
+- `player` 分发客户端请求，`app` 编排进出城镇、决斗与重连、组队与副本 RPC。`domain::rejoin` 负责选角时的重连判定和结果转换，`domain::town` 与 `domain::battle` 各自维护服务生命周期。`game_shared` 子模块在原有锁和 guard 下协调跨域提交、断线清理、结果认领及返城恢复。`repository` 负责角色和成长数据读写，`values::CharacterProgress` 保存成长数据，`mapping` 负责角色和队伍的协议转换。
+- `game/town/src/rules` 定义移动和 AOI 规则及共享值类型。`scene` 下的 `attempts`、`membership`、`presence` 和 `aoi` 分别处理进入编号高水位、场景成员变更、在场查询和订阅。`TownShared` 在同一把锁内更新 `SceneManager` 并将推送入队。被拒绝的新进入尝试仍消耗编号，只有成功进入才提交成员关系。
+
 ## Protobuf
 
 - proto3 + `optimize_for = LITE_RUNTIME`；每个业务消息内嵌 `MsgId` 枚举，C++ 用 `PB::Game::FooReq::Id` 取协议号。
@@ -504,7 +510,7 @@ game 服装配及养成：启动时用 mlua 读取 Lua 源表 `hotbar_slot`/`pro
 - PartyDungeon：异常掉线由 battle 在下一确认帧移除该玩家英雄，剩余成员继续；Game 保留 offline party slot/name/class/profession，原会话重连后仅恢复普通 online party 身份，不重返当前战斗。只有当前 captain 离线才按稳定槽位选择最早在线成员接任；全员离线解散。离线槽位须回来或由 captain 踢出后，party 才可发起下一副本。
 - Duel 对手不收专门通知；断线者原地待机即可见。PartyDungeon 结果仍按开局冻结 roster 上报；中途离队或掉线不会重算怪物参数或从结果 roster 删除成员。
 
-**game 服（Duel）**：`GameShared.player_battles`（`player_id → ActivePlayerBattle{battle_id, battle_instance_id, room_id, character_id, class_ids}`）独立于 session：`start_duel_battle` 成功后写入；`BattleResultReq` / battle 实例下线时清除；客户端 session 断开或 game 自身 gateway 断连时**不清**，`active_battles` 同样保留。PartyDungeon 使用独立的 frozen run/roster 记录，不通过 `player_battles` 恢复参战席位。Duel 结果接受后删除 `battle_id` 记录去重；即使玩家没有在线 session，也会清除对应玩家战斗记录。`handle_select_character` 仅对可重返的 Duel 通过 `resolve_select_character` 强制选回参战角色并重连；PartyDungeon 再登录按普通选角/城镇流程处理，不做 BattleRejoin：
+**game 服（Duel）** 的 `GameShared.domain.battle.player_battles`（`player_id → ActivePlayerBattle{battle_id, battle_instance_id, room_id, character_id, class_ids}`）独立于 session。`start_duel_battle` 成功后写入，接受 `BattleResultReq` 或 battle 实例下线时清除。客户端 session 断开或 game 自身 gateway 断连时**不清**，`active_battles` 同样保留。PartyDungeon 使用独立的 frozen run/roster 记录，不通过 `player_battles` 恢复参战席位。Duel 结果接受后删除 `battle_id` 记录去重，即使玩家没有在线 session，也会清除对应玩家战斗记录。`handle_select_character` 仅对可重返的 Duel 通过 `resolve_select_character` 强制选回参战角色并重连。PartyDungeon 再登录按普通选角/城镇流程处理，不做 BattleRejoin。
 
 1. gateway `BindServiceReq` 把新 session 绑到该 Duel battle 实例；
 2. RPC `BattleRejoinReq{battle_id, player_id, session_id}`（60003）通知 battle 改绑槽位；失败则回滚绑定。code≠0（战斗不存在 / 已结束 / 玩家不在其中）视为记录过期，丢弃后按普通选角进城镇；gateway/battle 暂不可用则本次进城镇、记录保留；
