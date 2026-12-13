@@ -85,6 +85,12 @@ P2 已交付（root `d92a43c8d458275bcbb524b27b16188a812b8008`，Client `015b1a5
 
 ### 输入、指令与默认键位
 
+本地 PvE 自动战斗由 `ui/battle/LocalAutoFightController` 逐帧生成普通玩家输入。手动操作立即接管，松手后连续空闲 30 个有效逻辑帧再恢复自动。暂停、剧情和首领警告期间冻结倒计时。主动关闭后需手动重开。回放记录实际提交的帧输入，自动开关、接管计时和锁定目标只保存在本地控制器。
+
+`sim/view/AutoFightView` 保留可见且存活的敌人，目标失效后重选最近敌人。通常站位取自当前角色和难度的 `chaseScopeX/Z`，无有效横向范围时按双方半径和跑动步长留出缓冲。`AutoFightSkillView` 按实际按键解析技能和可用性，允许远程技能提前起手，只有短程技能可用时允许进入其射程。过近时优先后退，贴墙可反击。神器仍按槽位就绪顺序触发。普通技能只提前预约同槽续段，换招前重新判断距离。选招优先级依次为同槽续段、转职技能、普通装配技能、已装配的指令技能、普攻，同级按装配顺序。
+
+中间房胜利后，`sim/view/AutoPortalView` 查询已开放、满足准入条件且通往未探索房间的门。角色走到门口触发传送，若开门前已在门内则先走出再进入。换房时清理锁定目标并保留自动状态，最终胜利或失败后停止。
+
 M06 指令编译器归 `AxmolFighter-Tools/config_converter/command/CommandCompiler.h/.cpp` 所有，命名空间为 `mugen::tools::command`，由转换器显式编译。无头构建仅 `mugen_sim_tests` 为构造测试配置而编入该 `.cpp`，并私有包含 converter 根目录；`mugen_base`、`mugen_sim`、`mugen_sim_cli`、客户端应用与战斗服不编入指令编译器。运行时只消费 `CommandDef`，不解析指令字符串。
 
 `sim/net/ProtocolLimits.h` 是 `mugen::sim::net` 四个协议常量的唯一声明源：`kMaxInputLead=90`、`kHashInterval=30`、`kReceivedWindowFrames=64`、`kHashHistoryFrames=900`；`LockstepAuthority.h` 与 `NetBattleSync.h` 直接包含它。当前格式为 snapshot29/replay24/setup3、成员移除标签 6。
