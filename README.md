@@ -185,6 +185,8 @@ powershell -File AxmolFighter-Tools/config_converter/run_config_converter.ps1 --
 
 运行时配置有两个消费面：game/town 启动时通过 mlua 直接读取各自需要的 Lua 源表；客户端和 battle 读取打包后的 `config.bin` 并校验 `schemaHash`。修改源表后必须运行转换器重新打包，按项目规则重编客户端与 battle，并重启 game/town 以重新加载 Lua。只更新其中一侧会造成装配/养成判断不一致；当前阶段有意不增加运行时 schema 握手。
 
+`pack` 在源表降级后、写入归档前调用与运行时加载相同的 `validateConfigSemantics`。语义错误写入 `lower_report.txt`，报告写入失败也会阻止发布归档。需要绑定的规则不能使用表示“未绑定”的编号 0。`BuffAddByDetector` 的首参数在转换为定点数前就必须是整数选择器 1–10，10 表示范围内除自身外的敌方。此范围只适用于区域目标选择，不扩大普通子 Buff 准入选择器或 Ability 的支持域。
+
 全屏墨渍（BuffSuperBlind）于 2026-12-10 接入作者配置：`buff_rule` 新增字段 `inkSpineId`（Import 归属，由 Tools 的 TableAnnotations 维护：全部 162 行默认 0，行 55 `BuffSuperBlind` 为 3010，即 `res_spine` 的 `/mugen/spine/effect/tx_buff_mozhi`），`buff_rule.lua` 已全量重新生成。`source::BuffRuleConfig.inkSpineId` 只存在于源表，不进 `config.bin`；`BuffLower` 经 `RuleIndex.inkSpineIdById` 把规则值降为新增反射打包字段 `conf::battle::BuffOp.inkSpineId`（默认 0），BuffSuperBlind 持久化 `BuffOp{Visual, InkScreen, inkSpineId}`。边界校验：BuffSuperBlind 行 `inkSpineId<=0` 为降级错误（不静默空操作）；任何 op 的 `inkSpineId>0` 必须在 `res_spine` 存在同 id 行（pack 阶段按 BossWarningCompile 先例校验）。运行时 `BuffOps::visualCue` 只在合上（on!=0）时携带资源编号，解除保持 `CueEvent.id=0`；`PresentationSystem` 仅对 `ev.id>0` 发射 `InkScreen`，解除不产生事件，不会误停播放中的实例；`InkScreenPresenter` 与其 `"animation"` 约定不变。快照 29 / 回放 23 不变；`PresentationEvents` 参与世界哈希，因此 BuffSuperBlind 场景的 `finalWorldHash` 改变（数据后果，非布局升级）。重触发语义冻结：门闩首次合上每实例只发一次，同实例再准入不重放，整段移除后重新准入的新实例重放，同帧两个 subType 按序消费、后者胜。当前 live `config.bin`：schemaHash `7073513250190217224`，22133946 字节，SHA256 `2a9926dc63a2dff14043b40f3264ecb69d51de301055e26c13fb24beb53dfa62`；该包由当前工作树（含 P6 未提交表 `artifact`、`crazy_attack` 与全部 P6 降级改动）重打包而成，前文的 S4d canonical 记录（21466237 字节 / `b22ee96...` / `4170948001678182558`）与 P6 临时包记录（22085782 字节 / `93ae506a...` / `5894896828499729100`）自此时起均为历史，不代表当前归档。
 
 工具还提供 `scaffold <ConfigDir> <kind>`、`verify <ContentDir>` 与 `selftest` 子命令。`pack-avatar <ContentDir>` 扫描 `mugen/` 下的 `.box` / `.motion`，以 `/mugen/...` 为 key 写入 `Content/mugen/config/avatar.bin`；文件头为 `MGAV + version + schemaHash`，运行时 schema 不匹配会记录错误并拒绝加载。`spine-box` 和 `spine-box-list` 是 C++ Spine 碰撞框导出子命令。
@@ -224,6 +226,7 @@ Buff 的 `CoolingSlots` / `CoolingSlotTable` 按正在冷却的基础装配栏�
 
 - 客户端只连 gateway；后端启动后向 gateway 注册，gateway 按 `msg_id` 范围路由。默认客户端监听 `0.0.0.0:17000`，内部监听 `127.0.0.1:17100`（`game/gateway/gateway.toml`）。能连上 17100 并不等于可注册：`ServerRegReq.auth_token` 必须与 gateway / 各服务配置中的共享密钥一致（常量时间比较，失败断开）。非空 `AXMOL_INTERNAL_AUTH_TOKEN` 可覆盖 TOML；显式设置为空或最终 token 为空会在启动时报错。仓库中的 `axmol-dev-internal-token` 和数据库凭据仅用于本地开发，不是部署密钥。
 - Gateway 的客户端或内部监听在 bind/accept 失败时进程非零退出；正常信号退出为成功，不再出现监听失败后空转。
+- 服务实例编号必须能无损表示为非负 `i32`。注册和本地配置均拒绝超过 `2147483647` 的编号，避免转换后误入负数自动选服分支。
 - msg_id 范围：game 1–19999，battle 20000–29999，town 30000–39999；game↔battle 内部 60000–60999，game↔town 内部 61000–61999。
 - 帧头：客户端 `len:u32 + cmd:u8 + msg_id:u16 + serial:i32`（11 字节）；后端多一个 `session_id:u32`（15 字节）；大端。
 - serial：0 = push；请求 `-request_id`；响应 `request_id`；后端回包取负。
@@ -284,7 +287,7 @@ Buff 的 `CoolingSlots` / `CoolingSlotTable` 按正在冷却的基础装配栏�
 | 61002/61003 | game↔town | `TownLeaveSceneReq/Resp` | 离开场景 |
 | 61004 | game→town | `TownUpdateAppearanceReq` | 外观变化单向通知 |
 | 61010/61011 | game↔town | `TownSameScenePlayersReq/Resp` | game 在组队邀请/接受前复核所有相关玩家仍在同一 town 场景 |
-| 61012/61013 | game↔town | `TownScenePlayersReq/Resp` | 返回完整同场景玩家快照，供 nearby 与副本返回使用 |
+| 61012/61013 | game↔town | `TownScenePlayersReq/Resp` | 默认查询同场景全员。副本返城以 `subscribed_only=true` 查询本人及当前 AOI 订阅玩家，关闭 AOI 时仍返回全员。Game 与 Town 需配套更新 |
 
 ### 组队流程
 
@@ -322,7 +325,7 @@ Buff 的 `CoolingSlots` / `CoolingSlotTable` 按正在冷却的基础装配栏�
 4. **外观变化**：game 服换装/切宠物后发 `TownUpdateAppearanceReq` → town 广播 `ScenePlayerAppearancePush`。
 5. **AOI**：开启时按地面 XZ 距离维护双向订阅：进入 `aoi_radius` 收到双方完整快照，超过更大的 `aoi_leave_radius` 才退出；进入响应、状态和外观推送共用同一订阅集合。移动只检查九宫格候选及已有邻居，空格随迁移回收。两个半径同时为 0 时全场同步，且不建立全连接邻居集合；默认保持关闭，启用前须确认进入半径覆盖最大视口并留出移动预取距离。
 6. **离开**：客户端进入本地副本/决斗时发 `LeaveSceneReq`（1308）→ game 转发 `TownLeaveSceneReq`（61002）→ town 把玩家移出场景并向当前订阅邻居广播 `ScenePlayerLeavePush`（AOI 关闭时为同场景其他玩家）；返回城镇时重新 `EnterSceneReq`。
-7. **game 下线**：town 记录每次进入请求的来源 game 实例；该实例 `ServerOfflinePush` 时仅移除它所管理的玩家，向 AOI 邻居广播离开并回收空场景，其他 game 实例的玩家继续留在 town。同场景重新进入也会更新所属 game 实例。town 自身 gateway 断连仍退出。
+7. **game 下线**：town 记录成功进入场景的来源 game 实例。该实例 `ServerOfflinePush` 时仅移除它所管理的玩家，向 AOI 邻居广播离开并回收空场景，其他 game 实例的玩家继续留在 town。同场景重新进入成功也会更新所属 game 实例。town 自身与 gateway 断连时清空场景，再重连注册，玩家需重新进入。
 
 ### 客户端模型（`Source/ui/town/TownSync` + `TownScreen`）
 
