@@ -153,7 +153,11 @@ Ghost 捕获只含主身体及已嫁接槽，不含独立挂件；位置用插�
 
 `core/ecs` 是数据 ECS，不含 `core/bt` 与 `core/ecs/System.h`。`Entity` 是低 20 位 index、高 12 位 generation 的句柄，0 无效。`ECSManager<ComponentTuple, SingletonTuple>` 按登记顺序固定类型 id，以 sparse/dense 数组保存可拷贝的反射组件，tuple 保存单例。生产登记表在 `sim/Components.h` / `sim/Singletons.h`；核心不依赖测试头文件。系统是 `void runXxx(World&)` 自由函数。
 
-`destroy` 只标记，实体到 `flushDestroyed` 才失效；按销毁请求顺序进入 FIFO 空闲表，存活列表稳定压缩，generation 用尽的 slot 永久退役。`each<Ts...>(fn)` 按创建顺序、调用开始时的固定上界遍历，回调参数是 `(Entity, Ts&...)`。遍历中可创建/标记销毁，禁止 flush；组件池增删后须重新 `get/tryGet`，不能继续使用可能已失效的引用。快照包含 slot（含待销毁次序及下一创建序号）、创建顺序、FIFO、按类型 id 排列的组件池和单例；反序列化只接受从未分配 slot 的空 manager，失败不写入目标。`clone` 深拷贝，`hash` 对快照字节使用 xxh64。
+`destroy` 只标记，实体到 `flushDestroyed` 才失效。回收的 slot 按销毁请求顺序进入 FIFO 空闲表，存活列表稳定压缩，generation 用尽的 slot 永久退役。`each<Ts...>(fn)` 按创建顺序遍历，以本层遍历开始时的实体数量为界。只读和可写遍历共用深度计数，同一世界由单线程访问。最外层遍历退出前禁止回收和反序列化。遍历深度只属于当前实例，复制构造时从零开始，赋值时保留目标实例的深度。组件池增删后须重新 `get/tryGet`，避免使用因扩容或交换移除而失效的引用。
+
+快照按登记顺序保存实体分配状态、组件池和单例，保留待销毁次序、下一创建序号和空闲表。`ECSManager::writeSnapshot` 可以嵌入世界归档，最外层写入者统一调用 `finish()`。`hash` 对快照字节使用 xxh64。`ECSManager::deserialize` 只接受从未分配 slot 的空管理器，失败时保留原状态。`World::clone()` 复制世界配置、初始化标记和独立的 ECS 数据，副本从遍历深度零开始。
+
+系统入口仍由 `kSchedule` 统一调度。单次施法、角色推进和命中结算等过程在各自实现文件内封装。跨帧状态留在 ECS 中，纯查询独立于提交操作。同步回调可能改变实例列表或触发下一层结算，回调返回后按实体句柄和实例序号重新定位需要继续操作的数据。
 
 施法 API 在 `sim/skill/SkillRules` 分为三步：`queryCastAvailability(const World&, entity, skillIndex, CastSource)` 为纯查询，返回 `CastAvailability`，不触发 Buff、不消耗 RNG 或次数；`prepareCast` 对有效条目触发 `BeforePrepareSkill` 后重查条件，并仅在 `AiDirect` 下设置 SkillAi 检查冷却、抽概率并扣减可用次数，成功返回 `PreparedCast`；`commitCast` 立即开始施放或写入下一招/切招。`CastSource{PlayerKey, AiDirect, Command}` 区分释放来源，只有 AI 直发检查 SkillAi 闸门；玩家按键本义和指令共用准备/提交入口。
 
