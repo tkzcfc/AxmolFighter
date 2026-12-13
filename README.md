@@ -116,11 +116,15 @@ M06 指令编译器归 `AxmolFighter-Tools/config_converter/command/CommandCompi
 <frame> <slot> tap <Key>
 ```
 
-表现事件带稳定身份以便回滚去重：`PresentationEvent` 的 `ordinal` 每帧从零重计，`seq` 仍为全局单调；`RollbackSession` 收集各帧事件，按「帧 + 实体 + ordinal + 载荷」哈希去重后经 `eventsToPresent()` 输出，重推产生的同帧同内容事件被跳过、误预测产生的新事件照常呈现（不撤销已播放事件）。联机和离线战斗都由 `WorldPresenter::presentEvents(events, …)` 消费显式列表，不再按 `seq` 单调去重。离线 `LocalBattleMode` 在引导后及每次 tick 后立即复制收集事件，按 tick 先后与帧内原序合并为当次渲染批次，统一交付后清空；后续零 tick 渲染只交付空批次，不重播已交付事件。sim 的事件生命周期不变：`PresentationEvents` 保留至下一帧 P0 才清空，队列及序号参与快照/hash；客户端批次不进入 sim。
+表现事件带稳定身份以便回滚去重：`PresentationEvent` 的 `ordinal` 每帧从零重计，`seq` 仍为全局单调；`RollbackSession` 收集各帧事件，按「帧 + 实体 + ordinal + 载荷」哈希去重后经 `eventsToPresent()` 输出，重推产生的同帧同内容事件被跳过、误预测产生的新事件照常呈现（不撤销已播放事件）。联机和离线战斗都由 `WorldPresenter::presentEvents(events, …)` 消费显式列表，不再按 `seq` 单调去重。离线 `LocalBattleMode` 在引导后及每次成功 tick 后立即复制事件，`TownScreen` 在初始化后及每次成功 tick 后同样复制到 `LocalPresentationBatch`，按 tick 先后与帧内原序保留待交付副本；零 tick 渲染不重新收集世界队列，而是重试尚未确认的批次，已确认的批次不重播。联机 `NetBattleMode` 保留 `RollbackSession::eventsToPresent()` 中的有序事件，只有收到 `Presented` 才调用 `clearEventsToPresent()`。sim 的事件生命周期不变：`PresentationEvents` 保留至下一帧 P0 才清空，队列及序号参与快照/hash；客户端批次不进入 sim。
 
-`WorldPresenter` 的两个表现入口共用私有批次管线，分别保持世界队列序号去重与显式交付列表的消费策略。地图同步、角色表现和事件消费保留顺序，事件消费后重新读取血条视图，避免节点回收后沿用旧借用。`conf/map/LayerDocument` 持有地图 JSON 文档并校验对象根；逻辑加载与渲染加载各自保留 IO、诊断、字段解释和独立读取时机。
+`WorldPresenter::present` / `presentEvents` 返回交付确认 `PresentationStatus`：`Preparing` / `Failed` 均不消费供给批次，调用方保留有序副本；`Presented` 表示整批已按既有事件过滤与消费策略处置，调用方此时才清空批次，并不表示每条事件都播放。两个入口共用私有批次管线，分别保持世界队列序号去重与显式交付列表的消费策略。事件消费后重新读取血条视图，避免节点回收后沿用旧借用。`conf/map/LayerDocument` 持有地图 JSON 文档并校验对象根；逻辑加载与渲染加载各自保留 IO、诊断、字段解释和独立读取时机。
 
-战斗文本由 `WorldPresenter` 在既有事件接受过滤之后，按原序复制 `FightTip`、`SceneTitle`、`PortalDenied` 到专用待交付批次；`takeTextBatch()` 一次转交并清空，`textEpoch()` 标识文本入口。换房、同地图新入口、帧号倒退、成功的网络快照重同步和退出会清空旧批次并更新入口；这些客户端状态不进入模拟、快照或 hash。
+房间候选 `PendingEntry` 持有目的地 `MapPresentationView{mapKey, roomId, enteredFrame}`、`MapPresenter::Prepared`（同图时使用分离的 entity 根）及独立 `AvatarPresenter`；候选相机、普通角色与头顶生命条资源包通过就绪检查后才提交，准备或失败期间保留已发布房间。`loadMap` 同样先 prepare 成功再释放旧房间。静态城镇 NPC 不由候选持有，而在提交后经 `reconcileTownNpcs` 重新装配；城镇远端不阻塞候选就绪。
+
+交付确认与 `presentationReady()` 分开：后者描述已发布画面的就绪状态，用于揭盖和打开 HUD，不能据此清空事件。`LocalBattleMode` / `NetBattleMode` 在每次 `Presented` 后克隆当前世界与本地角色身份供 `hudWorld()` / `hudLocalPlayer()` 读取，普通 tick 也刷新；已有发布后遇到 `Preparing` / `Failed` 则保留上一份 HUD 事实并冻结玩法控制。`publishedRevision()` 不是 HUD 刷新的唯一触发器。联网对战因 KO 或超时结束时，客户端须等权威 `end_frame` 对应的世界返回 `Presented` 后再显示结算。无法取得该帧时明确报错，禁止用当前世界代替。已确认的投降或断线按原因立即结算。
+
+战斗文本由 `WorldPresenter` 在既有事件接受过滤之后，按原序复制 `FightTip`、`SceneTitle`、`PortalDenied` 到专用待交付批次；`takeTextBatch()` 一次转交并清空，`textEpoch()` 标识文本入口。换房、同地图新入口或帧号倒退触发的候选在提交时先重置旧文本入口，再消费本次确认批次；`Preparing` / `Failed` 不把供给事件送入文本队列。成功的网络快照重同步和退出仍经既有显式重置清理文本；这些客户端状态不进入模拟、快照或 hash。
 
 `IBattleMode` 转发文本入口与批次；实际 `GameScreen::onLoadingRevealed()` 回调之前禁止排空，保留 HUD 创建前产生的引导文本。`BattleHudPanel` 在玩家 HUD 数据有效性判断之前处理入口清理及文本交付，揭盖后以真实秒数推进 `ui/battle/BattleTextPresentation`；该对象借用 `Screen_Battle/BattleTextPresentation` 节点，并在节点和资源包释放前销毁。传送门拒绝提示只匹配当前本地角色的完整世代句柄。
 
@@ -184,6 +188,8 @@ powershell -File AxmolFighter-Tools/config_converter/run_config_converter.ps1 --
 ```
 
 运行时配置有两个消费面：game/town 启动时通过 mlua 直接读取各自需要的 Lua 源表；客户端和 battle 读取打包后的 `config.bin` 并校验 `schemaHash`。修改源表后必须运行转换器重新打包，按项目规则重编客户端与 battle，并重启 game/town 以重新加载 Lua。只更新其中一侧会造成装配/养成判断不一致；当前阶段有意不增加运行时 schema 握手。
+
+导入 `action` 和 `action_effect` 时，`effectIds` 与 `effectFrames` 按原始下标配对，`-1` 占位也消耗一帧记录。导入器只裁掉末尾没有对应 ID 的帧，统计裁剪数量并对非零尾帧逐行告警。历史缺帧和字段类型修正维护在 `TableAnnotations.lua`。新增缺帧或镜头数组长度不一致会中止导入，打包器继续严格校验两组数组。
 
 `pack` 在源表降级后、写入归档前调用与运行时加载相同的 `validateConfigSemantics`。语义错误写入 `lower_report.txt`，报告写入失败也会阻止发布归档。需要绑定的规则不能使用表示“未绑定”的编号 0。`BuffAddByDetector` 的首参数在转换为定点数前就必须是整数选择器 1–10，10 表示范围内除自身外的敌方。此范围只适用于区域目标选择，不扩大普通子 Buff 准入选择器或 Ability 的支持域。
 
