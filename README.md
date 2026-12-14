@@ -22,6 +22,9 @@ AxmolFighter/
 ├── AxmolFighter-Tools/           # 协议生成、配置转换、Spine 导出等工具
 ├── AxmolFighter-UI/              # FairyGUI 工程
 ├── AxmolFighter-Editor/          # 场景/资源编辑器
+│   ├── Source/features/combat/domain/          # 框轨道操作
+│   ├── Source/infrastructure/serialization/   # 场景与图层共用 JSON 读写
+│   └── docs/                                  # 编辑器架构、功能扩展与回归手册
 ├── Reference/                    # 参照工程（黑月）对照文档
 │   ├── heiyue-结构.md            # 入口：启动、src 分层、有效/死代码、帧循环、文件索引
 │   ├── heiyue-战斗逻辑.md        # 参照战斗流程（带文件/函数行号）
