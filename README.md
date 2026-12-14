@@ -171,7 +171,9 @@ Ghost 捕获只含主身体及已嫁接槽，不含独立挂件；位置用插�
 
 `sim/skill/LoadoutBook` 持有装配条目枚举与技能簿构建，保留学习、装配栏、链与模式的既定顺序；施法与冷却入口仍在 `SkillRules`。`sim/input/InputHistory` 只负责历史环写入和按固定键序记录按下沿，方向请求、朝向采样、警告门控和连发推进由 `InputSystem` 持有。`sim/skill/timeline/ClipPlaybackQuery` 按显式角色/特效种类读取片段并复制播放配置；进入、退出、控制和 cue 执行仍在原时间轴入口，配置采样位置不变。
 
-`sim/ai` 的怪物决策由 [ai_tree.lua](AxmolFighter-Config/table/ai_tree.lua) 定义。所有怪物共用一棵树，根 `Selector` 的子节点顺序决定分支优先级。`BehaviorTree` 通过 `AgentDecision` 判断条件和执行动作，失败时同帧继续，成功或运行中则停止遍历。当前八个分支依次处理激怒警觉、视野警觉、巡逻后尝试待机技能、巡逻、普通技能、追击、游走和待机。进入警戒后即使警觉技能失败，也保留警戒并解除旧移动的抢占限制。玩家输入路径不变。
+`sim/ai` 先按出生难度从 `role.aiId` 选出 `AiDef`，再用 `AiDef.treeId` 通过 `Config::getById<AiTreeDef>` 查找 [ai_tree.lua](AxmolFighter-Config/table/ai_tree.lua) 定义的树。多个 AI 可选同一棵树，引用无效时不回退。当前 `ai.lua` 每行都显式指定 `treeId = 1`，怪物行为不变。
+
+所有树共用 `BehaviorTree` 遍历逻辑和 `AgentDecision` 的条件与动作。根 `Selector` 的子节点顺序决定分支优先级，失败时同帧继续，成功或运行中则停止遍历。树 1 的八个分支依次处理激怒警觉、视野警觉、巡逻后尝试待机技能、巡逻、普通技能、追击、游走和待机。进入警戒后即使警觉技能失败，也保留警戒并解除旧移动的抢占限制。玩家输入路径不变。
 
 `AiSystem` 在 AI 阶段按优先级降序、原配置索引升序，通过纯 `queryCastAvailability` 筛选并依次调用 `prepareCast`，完成准备 Buff、概率抽样、检查冷却与次数消耗；全部失败时同帧继续追击/游走。首个成功请求写入 `IntentComponent.aiCastCandidates` 首项（count 为 0 或 1），并经 `completeCastSelection` 更新共享间隔。Wake/Idle 同样在选择阶段准备。`SkillRequestSystem` 仅调用唯一提交入口 `commitCast`，不重复准备；待处理受击可以阻止提交，但不跳过已完成的 AI 尝试消耗。Wake/Idle 未绑定 SkillAi 配置时直接通过该闸门。移动仍共用 `RoleFsmSystem` / `LocomotionSystem`；攻击中跳过行为树，同条目续接仍允许；移动中只允许更高优先级的分支抢占。`WorldSetup::aiEnabled` 可整体关闭怪物决策，并随回放/快照归档，保证跨端重放一致。自动战斗、走向传送门不在此实现范围。
 
@@ -193,7 +195,7 @@ Buff 求值通过 `BuffInternal.h` 的只读 `Query` 采样当前寄存器与实
 
 ## 配置流水线
 
-`ai_tree.lua` 由转换器专门解析，节点的稳定 ID 引用按原顺序转为数组下标，生成 `battle_ai_tree` 单例（`AiTreeDef`，id=1），随 `config.bin` 分发。转换器和归档语义校验共用 `validateAiTree`。新增派生表改变配置 schema，需重新打包并重建客户端和战斗服。行为树编辑、未来 ImGui 编辑器接口、怪物索敌、移动、选招和逐段施放条件见[怪物 AI 配置指南](AxmolFighter-Config/AI.md)。
+`ai_tree.lua` 返回连续的 `{id, nodes}` 数组，树 ID 为全表唯一的正 `int32`。转换器为每棵树生成一行 `battle_ai_tree`（`AiTreeDef`），按原顺序把树内节点引用转为本树的零基下标。转换器和归档语义校验共用 `validateAiTree`，逐树检查。`AiDef.treeId` 改变配置 schema，需重新打包 `config.bin` 并重建客户端和战斗服。新增和选用行为树的示例见[怪物 AI 配置指南](AxmolFighter-Config/AI.md#编辑怪物行为树)。
 
 1. 源表在参照工程 `heiyue/src/imports/table`。
 2. `AxmolFighter-Config/table/*.lua` 是转换后的扁平表。Import 通过 `AxmolFighter-Tools/config_converter/script/migrate/import/TableAnnotations.lua` 合并项目维护的字段、删行与追加行；技能树职业/类别及技能叶子的输入、指令、许可字段应在注解中维护再生成。树的 leaf/buff/rub 组按源顺序合并为 leafIds，树 11 的注解保留 11012；不再输出 skillType、旧树列或 skill_rock。全量导入覆盖 42 张表（含规范化的 fashion_phantom），profession/hotbar_slot/default_loadout/input_rule/两张技能目标编码表/avatar_class/boss_warning/ghost_color/crazy_attack/ai_tree 等独立维护的表不参与覆盖或删除。可先用 `run_table_convert.lua --axmol <仓库根> --all --output-dir <临时表目录>` 逐字节比较，再去掉 output-dir 写回；运行方式与注解格式见 Tools 的 config_converter README。
