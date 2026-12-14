@@ -30,6 +30,9 @@ AxmolFighter/
 │   ├── Source/scene/codec/                    # 节点树与类型专属字段的 JSON 读写
 │   ├── Source/scene/inspector/                # 属性草稿与编辑归属
 │   ├── Source/scene/node_editors/             # 节点属性界面与引擎预览
+│   ├── Source/scene/runtime/                  # 场景节点预览运行时
+│   ├── Source/preview/                       # 预览帧资源与 RenderTexture 生命周期
+│   ├── Source/animation/AnimationPreviewController.h # Box 动画预览控制器
 │   ├── Source/documents/DocumentRegistry.h    # 分配文档实例 ID，按路径去重打开的文件
 │   ├── Source/document_editors/               # 按文档类型分派编辑器，按实例 ID 隔离会话
 │   ├── Source/documents/DocumentCloseService.h # 关闭、重载、退出和重启前确认未保存修改
