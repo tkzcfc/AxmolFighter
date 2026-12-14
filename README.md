@@ -26,6 +26,8 @@ AxmolFighter/
 │   ├── Source/framework/panels/               # 面板标识、菜单与停靠描述
 │   ├── Source/ui/widgets/                     # 共用资源拖放与属性控件
 │   ├── Source/animation/FrameGeometry.h       # ANI 与 Box 共用帧几何计算
+│   ├── Source/documents/DocumentCloseService.h # 关闭、重载、退出和重启前确认未保存修改
+│   ├── Source/infrastructure/filesystem/      # AtomicFile.h 提供原子替换与无覆盖新建
 │   ├── Source/infrastructure/serialization/   # 场景与图层共用 JSON 读写
 │   └── docs/                                  # 编辑器架构、功能扩展与回归手册
 ├── Reference/                    # 参照工程（黑月）对照文档
