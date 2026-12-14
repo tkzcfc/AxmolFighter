@@ -22,22 +22,14 @@ AxmolFighter/
 ├── AxmolFighter-Tools/           # 协议生成、配置转换、Spine 导出等工具
 ├── AxmolFighter-UI/              # FairyGUI 工程
 ├── AxmolFighter-Editor/          # 场景/资源编辑器
-│   ├── Source/features/combat/                # Box 轨道规则、编辑操作、画布拖动与属性区
-│   ├── Source/framework/panels/               # 面板标识、菜单与停靠描述
-│   ├── Source/ui/widgets/                     # 共用资源拖放与属性控件
-│   ├── Source/animation/FrameGeometry.h       # ANI 与 Box 共用帧几何计算
-│   ├── Source/scene/model/                    # 节点类型、创建默认值与共用规则
-│   ├── Source/scene/codec/                    # 节点树与类型专属字段的 JSON 读写
-│   ├── Source/scene/inspector/                # 属性草稿与编辑归属
-│   ├── Source/scene/node_editors/             # 节点属性界面与引擎预览
-│   ├── Source/scene/runtime/                  # 场景节点预览运行时
-│   ├── Source/preview/                       # 预览帧资源与 RenderTexture 生命周期
-│   ├── Source/animation/AnimationPreviewController.h # Box 动画预览控制器
-│   ├── Source/documents/DocumentRegistry.h    # 分配文档实例 ID，按路径去重打开的文件
-│   ├── Source/document_editors/               # 按文档类型分派编辑器，按实例 ID 隔离会话
-│   ├── Source/documents/DocumentCloseService.h # 关闭、重载、退出和重启前确认未保存修改
-│   ├── Source/infrastructure/filesystem/      # AtomicFile.h 提供原子替换与无覆盖新建
-│   ├── Source/infrastructure/serialization/   # 场景与图层共用 JSON 读写
+│   ├── Source/foundation/                     # 与界面、引擎无关的基础实现
+│   ├── Source/framework/documents/            # 文档注册、身份、历史、关闭与元数据
+│   ├── Source/runtime/axmol/                  # Axmol 预览帧与 RenderTexture 生命周期
+│   ├── Source/features/combat/domain/          # Box 类型与轨道规则
+│   ├── Source/features/combat/session/         # Box 编辑操作、拖动与按文档会话
+│   ├── Source/features/combat/ui/              # Box 编辑器、投影与属性区
+│   ├── cmake/modules/EditorSources.cmake      # 按模块收集 CMake 源文件
+│   ├── cmake/CheckArchitecture.cmake          # 纯层依赖边界检查器
 │   └── docs/                                  # 编辑器架构、功能扩展与回归手册
 ├── Reference/                    # 参照工程（黑月）对照文档
 │   ├── heiyue-结构.md            # 入口：启动、src 分层、有效/死代码、帧循环、文件索引
