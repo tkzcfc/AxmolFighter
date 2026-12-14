@@ -605,7 +605,7 @@ game 服装配及养成：启动时用 mlua 读取 Lua 源表 `hotbar_slot`/`pro
 | battle | `AxmolFighter-Server/battle/CMakeLists.txt` |
 | 配置转换 | `AxmolFighter-Tools/config_converter/run_config_converter.ps1` |
 | 协议生成 | `AxmolFighter-Tools/protoc/run_proto_gen.ps1` |
-| 编辑器 | `AxmolFighter-Editor/`（详见其 README） |
+| 编辑器 | `AxmolFighter-Editor/`，文件类型和文档编辑器统一在 `Source/app/BuiltinDocumentFeatures.cpp` 登记，见[文档扩展指南](AxmolFighter-Editor/README.md#文档扩展指南) |
 
 ## 维护要求
 
