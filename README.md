@@ -23,6 +23,7 @@ AxmolFighter/
 ├── AxmolFighter-UI/              # FairyGUI 工程
 ├── AxmolFighter-Editor/          # 场景/资源编辑器
 │   ├── Source/features/combat/                # Box 轨道规则、编辑操作、画布拖动与属性区
+│   ├── Source/framework/panels/               # 面板标识、菜单与停靠描述
 │   ├── Source/ui/widgets/                     # 共用资源拖放与属性控件
 │   ├── Source/animation/FrameGeometry.h       # ANI 与 Box 共用帧几何计算
 │   ├── Source/infrastructure/serialization/   # 场景与图层共用 JSON 读写
@@ -610,7 +611,7 @@ game 服装配及养成：启动时用 mlua 读取 Lua 源表 `hotbar_slot`/`pro
 | battle | `AxmolFighter-Server/battle/CMakeLists.txt` |
 | 配置转换 | `AxmolFighter-Tools/config_converter/run_config_converter.ps1` |
 | 协议生成 | `AxmolFighter-Tools/protoc/run_proto_gen.ps1` |
-| 编辑器 | 文件类型和文档编辑器在 `Source/app/BuiltinDocumentFeatures.cpp` 登记。见[架构与目录](AxmolFighter-Editor/docs/Architecture.md)、[功能扩展](AxmolFighter-Editor/docs/FeatureGuide.md)和[回归验证](AxmolFighter-Editor/docs/Verification.md) |
+| 编辑器 | 在 `Source/app/` 下，`BuiltinDocumentFeatures.cpp` 注册文件类型和文档编辑器，`BuiltinPanels.cpp` 维护面板菜单和默认停靠顺序，`BuiltinModules.cpp` 维护模块装配顺序。见[架构与目录](AxmolFighter-Editor/docs/Architecture.md)、[功能扩展](AxmolFighter-Editor/docs/FeatureGuide.md)和[回归验证](AxmolFighter-Editor/docs/Verification.md) |
 
 ## 维护要求
 
