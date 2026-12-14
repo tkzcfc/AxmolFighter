@@ -22,7 +22,9 @@ AxmolFighter/
 ├── AxmolFighter-Tools/           # 协议生成、配置转换、Spine 导出等工具
 ├── AxmolFighter-UI/              # FairyGUI 工程
 ├── AxmolFighter-Editor/          # 场景/资源编辑器
-│   ├── Source/features/combat/domain/          # 框轨道操作
+│   ├── Source/features/combat/                # Box 轨道规则、编辑操作、画布拖动与属性区
+│   ├── Source/ui/widgets/                     # 共用资源拖放与属性控件
+│   ├── Source/animation/FrameGeometry.h       # ANI 与 Box 共用帧几何计算
 │   ├── Source/infrastructure/serialization/   # 场景与图层共用 JSON 读写
 │   └── docs/                                  # 编辑器架构、功能扩展与回归手册
 ├── Reference/                    # 参照工程（黑月）对照文档
@@ -608,7 +610,7 @@ game 服装配及养成：启动时用 mlua 读取 Lua 源表 `hotbar_slot`/`pro
 | battle | `AxmolFighter-Server/battle/CMakeLists.txt` |
 | 配置转换 | `AxmolFighter-Tools/config_converter/run_config_converter.ps1` |
 | 协议生成 | `AxmolFighter-Tools/protoc/run_proto_gen.ps1` |
-| 编辑器 | `AxmolFighter-Editor/`，文件类型和文档编辑器统一在 `Source/app/BuiltinDocumentFeatures.cpp` 登记，见[文档扩展指南](AxmolFighter-Editor/README.md#文档扩展指南) |
+| 编辑器 | 文件类型和文档编辑器在 `Source/app/BuiltinDocumentFeatures.cpp` 登记。见[架构与目录](AxmolFighter-Editor/docs/Architecture.md)、[功能扩展](AxmolFighter-Editor/docs/FeatureGuide.md)和[回归验证](AxmolFighter-Editor/docs/Verification.md) |
 
 ## 维护要求
 
