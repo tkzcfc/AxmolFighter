@@ -224,7 +224,9 @@ powershell -File AxmolFighter-Tools/config_converter/run_config_converter.ps1 --
 
 战斗状态飘字由 `BuffLower` 将规则映射为 `BuffPresentation.hurtWord`。`Stun` 和 `Durance` 在控制首次生效时显示“眩晕”和“缠绕”。`Poison` 和 `Cold` 每次执行 `Enter` 中的持续伤害操作时显示“剧毒”和“寒冰”，因此有限次数的周期伤害每次生效都会显示。单独添加、移除 Buff 或改变 HP 均不会触发状态文字。`BuffOps` 发送 `CueKind::BuffHurtWord`，`PresentationSystem` 转换成 `HurtNumberTips`，与 `showTips`、`spineId` 独立。既有表现队列参与快照和哈希，触发新事件的帧可能改变哈希，快照、回放与 setup 布局不变。新增反射字段改变配置 schema，客户端与战斗服须一同重编并加载同一份重打包的 `config.bin`。本次打包 schemaHash `569515162425661917`，22151561 字节，SHA256 `8ff636fb2e94deaf7dba57fe8b22a04813855b2fd85517c095658aa94d2aa626`。
 
-工具还提供 `scaffold <ConfigDir> <kind>`、`verify <ContentDir>` 与 `selftest` 子命令。`pack-avatar <ContentDir>` 扫描 `mugen/` 下的 `.box` / `.motion`，以 `/mugen/...` 为 key 写入 `Content/mugen/config/avatar.bin`；文件头为 `MGAV + version + schemaHash`，运行时 schema 不匹配会记录错误并拒绝加载。`spine-box` 和 `spine-box-list` 是 C++ Spine 碰撞框导出子命令。
+工具还提供 `scaffold <ConfigDir> <kind>`、`verify <ContentDir>` 与 `selftest` 子命令。`pack-avatar <ContentDir>` 独立从编辑器工作空间读取 `.box` / `.motion`，以 `/mugen/...` 为 key 和来源路径写入 `Content/mugen/config/avatar.bin`。文件头为 `MGAV + version + schemaHash`，运行时 schema 不匹配会记录错误并拒绝加载。`spine-box` 和 `spine-box-list` 是 C++ Spine 碰撞框导出子命令。
+
+编辑器与转换器共用 `AxmolFighter-Editor/Source/workspace` 和 `Source/3rd/vfs`。默认挂载按 `AxmolFighter-Editor/Workspace.json` 顺序匹配，`Assets/mugen/box` 和 `Assets/mugen/motion` 可写，`AxmolFighter-Client/Content` 只读挂载到 `/`，地图 `.layer` 仍由运行时直接读取。本地可用同目录 `Workspace.local.json` 覆盖挂载列表。正式打包使用 `pack-avatar <ContentDir> --official` 忽略个人覆盖，输出目录独立于编辑器权限。更新 `config.bin` 的 `pack` 不会更新 `avatar.bin`。
 
 角色剧情元数据另由 `config_converter/script/ui/export_story_metadata.lua` 从源故事表生成严格校验的 int64-safe JSON；输出应先进入绝对临时目录。`/UI/story_metadata.json`、`/UI/scene_names.json`、`/UI/fight_tips.json` 当前仍受缺失引用限制，不能发布到运行时 Content。
 
