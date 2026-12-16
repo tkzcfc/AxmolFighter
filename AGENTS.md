@@ -20,6 +20,8 @@ The Axmol engine is not in the repo. It needs `AX_ROOT` and the `axmol` CLI from
 
 ## Global rules
 - The project is unreleased. **Do not add compatibility layers or shims**; you may change interfaces.
+- **不要以“最小改动”补丁为目标。** 功能和修复必须先理清相关权威数据、规则入口及调用链，完整修正本次需求涉及的逻辑；必要时一并消除相关重复和不一致，并验证关键状态转换。以完整性、清晰度和可维护性决定改动范围，避免无关扩展。
+- Delegate independent work to specialist agents with exclusive write scopes; use up to **15 concurrent subagents** when useful. Reconcile changes before final validation, and reuse verification only while its code and inputs remain unchanged.
 - Comments may be in Chinese. **Log and error strings must be in English.**
 - In comments under `Client/Source/**` and `Server/**`, never name the reference product (Chinese name, pinyin or English name). Also never cite `E:\...` paths or planning-doc paths. Describe what the code means instead.
 - Don't add defensive null checks. Results after ensureXxx are never null; `ECSManager::tryGet<T>()` (or `MG_GET_COMPONENT`) can return null.
