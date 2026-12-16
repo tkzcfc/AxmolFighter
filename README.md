@@ -380,6 +380,7 @@ Buff 的 `CoolingSlots` / `CoolingSlotTable` 按正在冷却的基础装配栏�
 - **外观/宠物**：远端玩家按 `TownAppearance`（`class_id → roleId`、`base_skins → baseFashion`、`fashions → equipFashion`、`armament_id → 武器挂件 spine`、`pet_id → 宠物`）在进入与 `ScenePlayerAppearancePush` 时应用；本地玩家宠物来自 `PetLocalState.activeId`（响应 `PetFollowChanged`）。表现层按实体维护宠物（`AvatarPresenter` 实体 → `PetFollower` 映射），离开时清理。
 - **同屏预算**：`TownCrowdSelection` 为远端玩家独立分配可见、正常动画和装饰名额，默认分别为 12 / 4 / 2；低档为 6 / 2 / 0，高档为 20 / 8 / 4。主角和场景实体不占名额。选中或交互对象优先，其次屏内近邻；正常动画名额优先给移动者。普通名单每 200 ms 重评，采用 2.5 s 驻留、距离改善门槛和视口边缘缓冲，重要对象可立即顶替但不突破上限。
 - **呈现分级**：名单内普通远端按 20 Hz 更新骨骼姿态，位置仍逐渲染帧插值；装饰名额控制宠物、光环和幻影。隐藏仅暂停呈现，保留木偶同步及完整最新外观；身体、挂件、宠物和独立层幻影均停止更新，恢复时直接定位到最新动画时间。隐藏节点最多暂存 12 个、2.5 s，超期释放；远端身体请求与实际创建每帧各最多一个，且不阻塞场景加载完成。
+- **换装调度**：远端角色初建和换装共用请求额度，按实体轮转。异步返回的身体另行轮转创建，同步创建同时占用两项额度。场景、特效和本地角色的骨架创建另计。同一角色换装时保留已显示的身体，身份变化时撤下旧外观。
 - **传送门可读性**：普通远端实际遮住有效传送门保护区时缓入淡化，离开后恢复；主角及当前重要交互对象保持不透明。淡化只影响表现，不改变移动、传送或模拟规则。
 
 - **NPC 显示与查询**：`TownNpcPresenter` 拥有静态 NPC 节点，`WorldPresenter` 转发 `pickTownNpc`、`queryTownNpc`、`townNpcTargets`、`queryTownNpcContact` 和按下反馈入口。句柄由弱 `occurrence` 与放置槽组成，不延长节点寿命。点击只命中可见主身体的实际边界，标题、附属层、阴影及作者半径不扩大点击区；接触另用编译 `.box` 投影相交与作者纵深门槛。NPC 109 的可见点击几何为空，但仍有编译接触框，不补造点击半径。NPC 不创建模拟实体，不增加同步协议或世界快照状态。
@@ -564,6 +565,7 @@ game 服装配及养成：启动时用 mlua 读取 Lua 源表 `hotbar_slot`/`pro
   - `kSyncShared`：同步 + `SpineSkeletonCache` 共享数据（战斗单位、特效、固定展示），不可换装/嫁接。
   - `kAsyncExclusive`：异步 + 实例私有数据（UI 角色），就绪后浮现；`Avatar::setAppearance` 整体下发外观，身体 atlas/皮肤异步换装（最新请求优先），武器/翅膀数据嫁接到身体插槽。
 - 换装原理：身体部位（发型/衣服/皮肤…）= 同一骨架换合并 atlas（attachment 按同名 region 重指）；武器/翅膀/光环 = 独立 spine 挂件，武器/翅膀的 attachment 同时嫁接到身体插槽用于动作表现。
+- `AppDelegate` 在启动和重启时初始化 `MgSpineLoadPipeline`。退出或引擎重置时，主线程等正在解析的任务结束投递，再撤销 `SpineSkeletonCache` 的待交付回调。重启后可重新请求同一骨架，旧请求不会向新会话交付。
 - 帧动画（纸娃娃）资源的接入方式：离线转换为 spine（每部位一个 slot，attachment 时间轴 + drawOrder；每个部位的区域名一致的 atlas），直接复用 atlas 换装；`AniData`/`MotionEntryType::kAni` 仅保留数据类型，运行时不使用。
 - Spine 数据归属在创建时确定（`MgSkeletonData::isExclusive`），不从 `use_count` 推断；共享缓存 key 为骨架 + 规范化 atlas 列表 + scale，切换 View 后 `purgeUnused`：删掉仅被缓存持有的骨架，并对 atlas 页在 `TextureCache` 只剩自身引用时 `removeTextureForKey`（不调用全量 `removeUnusedTextures`）。
 - 逻辑文件放 `mugen/avatar/` 根目录（禁止 include axmol/spine）；渲染文件放 `render/` 并整体 `#ifdef RUNTIME_IN_AXMOL`（battle CMake 自动排除）。
@@ -592,6 +594,7 @@ game 服装配及养成：启动时用 mlua 读取 Lua 源表 `hotbar_slot`/`pro
 ### Screen 加载与导航（Source/ui/core）
 
 - `ScreenManager` 先构造候选页并整批取得 `getPackages()` 声明的包。取包失败时旧页、控件和栈顶代次保持不变。成功后 `Switch` 清栈，`Push` 隐藏原页及所属控件，`Pop` 销毁栈顶并恢复下层。每次换顶都更新代次。
+- 需要收包的页面和控件各自持有 `NetAgent`，在 `onDeactivate()` 中解绑。页面退出前和候选页取包失败时都会停用。控件正常隐藏或被强制销毁时，在 `onHide()` 前停用一次。临时被上层页面遮挡时保留订阅。
 - `Screen::onPrepareLoad()` 后若没有加载器，直接创建内容并进入 `Active`。有加载器时先显示 `Common_Base/LoadingLayer`，在加载更新中按需启动加载器并平滑显示进度。`TownScreen` 和 `GameScreen` 用 `MapResource` 预热地图，战斗页还预热玩家和怪物特效。
 - 预加载失败时 `onResourceLoadFailed` 默认记录警告并允许继续。返回 `false` 时，有下层页面就请求退栈，栈底页则释放资源、进入 `Failed` 并提示确认退出。准备或加载中途离场也归还包和加载器引用，只有执行过 `onEnter()` 才调用 `onExit()`。
 - 加载进度收尾后，页面在遮盖下创建正式内容并调用 `onEnter()`。后续正常执行 `onUpdate()` 和控件更新后，栈顶页仍未离场且 `isReadyToReveal()` 为真才调用 `onLoadingRevealed()`，再次确认未离场后撤盖。`Switch` 后也要等新页正常更新且未离场才调度 `SpineSkeletonCache::purgeUnused()`。
@@ -599,6 +602,12 @@ game 服装配及养成：启动时用 mlua 读取 Lua 源表 `hotbar_slot`/`pro
 - `ScreenManager::update` 在页面、控件和揭盖回调结束后的尾部安全点统一提交。按 `SessionReset > Return > Entry > Page` 排序，同级保持登记顺序，权威请求各自校验有效性。每轮最多执行一次栈操作，结果为 `Committed` 或 `Rejected`，其余待处理票据转为 `Expired`。提交期间新增的请求留到下一轮。
 - `UIManager::requestBack()` 优先处理最上层正在显示的控件，只有 `Visible` 且所属页未离场时才调用 `onBack()`。开合动画和连接遮罩都阻止返回穿透。无控件遮挡时才交给可见栈顶页，加载遮盖期间须同时满足 `canPop()` 和 `allowsLoadingBack()` 才能退栈，否则由未遮盖的 `Active` 页处理 `onBack()`。
 - 离线副本 `LocalBattleMode`、联机 PvP `NetBattleMode` 与 `TownScreen` 都跑在 `mugen::sim` 上。
+
+### 角色编辑与保存（Source/ui/progress）
+
+`AppContext` 在选角确认后按角色装载进度。`ArtifactSave` 管理神器槽，`FashionSave` 管理时装，`SkillSave` 协调技能槽、升级和转职，武装与宠物各持有独立的 `InventorySave`。面板关闭时解除观察，已提交的请求由对应业务继续处理。入战读取当前角色的确认值，技能槽还要匹配职业。
+
+保存期间暂缓换角。发送后超时或断线时保留待核对的编辑，暂停同类写入。重选当前角色可取回服务端记录，主动返回登录会清除草稿。神器确认成功后即使本地写盘失败也可使用，重试只更新该角色的缓存文件。
 
 ## 编码规范
 
