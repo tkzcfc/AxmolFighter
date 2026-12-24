@@ -20,11 +20,12 @@ TASK = GAME.parents[3]  # Same ancestor as Fixture::new in account_pg_tests.rs.
 PORT = 55432
 IMAGE = 'postgres:16-alpine'
 TESTS = sorted([
-    'player::account_pg_tests::progress_postgres_replacement_mixed_invalid_refs_and_unowned',
-    'player::account_pg_tests::progress_postgres_armament_and_artifact_share_owned_character_lock',
+    'player::account_pg_tests::progress_postgres_replacement_mixed_invalid_and_unowned',
+    'player::account_pg_tests::progress_postgres_weapon_rechecks_locked_profession',
     'player::account_pg_tests::account_postgres_accepted_sql_commit_precedes_verified_replacement_and_read',
     'player::account_pg_tests::account_postgres_offline_accepted_sql_commits_and_cleans_original_state',
-    'player::artifact_slot::tests::artifact_slot_postgres_rejects_unowned_saves_idempotently_and_restores',
+    'player::profession::pg_tests::weapon_postgres_rejects_invalid_records_and_preserves_manual_slots',
+    'player::profession::pg_tests::hotbar_sixteen_slots_postgres_save_restore_and_profession_defaults',
     'player::profession::pg_tests::profession_postgres_rolls_back_both_slot_replacements',
     'player::profession::pg_tests::profession_postgres_retry_preserves_manual_slots_and_rejects_stale_save',
     'player::skill_upgrade::tests::skill_upgrade_postgres_persists_serializes_replays_and_restores_levels',
@@ -132,7 +133,7 @@ def main():
         require(len(records) == 4 and all(p.read_text() == f'schema={p.stem}\nstate=dropped\n' for p in records),
                 'Incomplete account schema cleanup records')
         require(tests.returncode == 0 and sorted(re.findall(r'^test (\S+) \.\.\. ok$', tests.stdout, re.M)) == TESTS,
-                'Expected all eight ignored Game tests to pass')
+                'Expected all nine ignored Game tests to pass')
 
 
 if __name__ == '__main__':
