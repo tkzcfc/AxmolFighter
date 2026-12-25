@@ -1,10 +1,12 @@
 # C4-PRAC-01｜练习入口、目录与测试保护闭包
 
-**只读候审稿。生产写入集合为空（∅），不构成 C4 授权或通过。** 本次仅新增根仓本文，不改子仓，不生成、不跑测试、不删除。下文的目标、负例和回退要求不是执行记录。验收文档路径相对 `Reference/黑月切割验收/`；Client、Config、Tools 分别指根下同名 `AxmolFighter-*` 子仓。
+**只读候审稿。生产写入集合为空（∅），不构成写入授权或 Gate 通过。** 本次仅修订根仓本文，不改子仓，不生成、不跑测试、不删除、不发布。下文的目标、负例和回退要求不是执行记录。验收文档路径相对 `Reference/黑月切割验收/`；Client、Config、Tools 分别指根下同名 `AxmolFighter-*` 子仓。
 
 ## 1. 提交后锚点与权限
 
-- root `0aba2a4`、Client `68e4886`、Client/Content `5aaeba5c7`、Server `f5fd683`、Tools `2f97234`。契约 `setup4/snapshot32/replay28`（根 `README.md:121`）。`Client/Content/mugen/config/config.bin` SHA256：`837d9702734c2e5ce9aebd2c15476a4bf353f65863b04cd0ca59ff9eae3ef2d0`。此指纹不证明两份 UI JSON 同步，也不刷新 C1 投影。
+- **历史基线**：root `0aba2a4`、Client `68e4886`、Client/Content `5aaeba5c7`、Server `f5fd683`、Tools `2f97234`。C1 静态投影仍是历史证据。
+- **当前锚点**：root `e2728af`、Client `ccdeeee`、Client/Content `5aaeba5c7`、Config `f0af626`、Server `f5fd683`、Tools `b69b54d`。契约 `setup4/snapshot32/replay28`（根 `README.md:121`）。`Client/Content/mugen/config/config.bin` SHA256：`837d9702734c2e5ce9aebd2c15476a4bf353f65863b04cd0ca59ff9eae3ef2d0`。此指纹只标识提交后产物，不代表重新验收，不证明两份 UI JSON 同步，也不刷新 C1 投影。
+- **完整继承** `C4/批次可实施性最终检查表.md:62` 全部保护项：D13/D15/D21/D25/K33000、历史 SQL 迁移、协议 reserved 号等，禁止实施，不删、不改、不扩大。本文练习闭包不是完整保护集。
 - **C3 Gate 1、C4 Gate 0 均未通过**。143028/K33000 暂缓、结果缺失、未验；不单独阻断非召唤链工程，仍阻断最终验收与发布。不得据延期或提交完成推定放行（`C3-C4缺口与下一步.md:9–16`）。
 - 独立议题，不并入、不解锁 **B-1/B-3/B-4/B-5/B-6/C/D16/D22/K33000**；也不借此改 B-2 旧双槽包或发布 UI（`C4/批次可实施性最终检查表.md:53–61`）。
 
@@ -16,16 +18,20 @@
 |D04 收起练习专属入口、目录/ID、独占闭包与资源|正式共用依赖优先保留，尤其 Duel 共用房 **30002**。保留正式防守入口、波次模板和 D17 Survive；不得因练习检查读取防守资源而退役防守。测试、工具或共享消费者未排清的对象继续冻结。|
 |D11 正式导出排除不可用专属玩法、手写练习绑定、测试行和 copy 106|目标是保留 **640 个正式 Copy 根**及其完整链。正式导出排除不等于删除源表、测试夹具或底层房间。|
 
+D11 反例：`map_activity_copy[2021]` 当前导出身份为 `Activity:0:map_activity_copy:2021:formal`，`kind=Unavailable`。不能凭 `:formal` 后缀将其纳入正式 Copy 根；该行已计入 §3 的 3725 差集，不另加。
+
 入口证据：`C1/README.md:21,29–31`、`C1/待裁定.md:37–38`；`Client/Source/ui/screens/DungeonSelectScreen.cpp:441–468,476–540` 分开计算练习与开始可用性，按 `practiceRequested` 分流，本地参数明确 `offlinePractice=false`。**D22 开发离线入口不属于 D02**：`--offline-room`、`--offline-pet`、`setReplayPath` 及工具脚本、参数和输出均不动（`C4/旧Lua与D22工具消费者证据表.md:28–38`）。
 
 ## 3. 目录、生成器和独立文本
 
-1. **按当前产物的互斥字段计数。** `Client/Content/UI/dungeon_entries.json` 的 `entries[].kind`：**4365 = 640 Copy + 1842 PracticeRoom + 1883 Unavailable**。历史按用途分为 640 正式、1934 练习、1791 专属占位；1934 中的 92 个不可用练习已经计入 1883（1791＋92）。两种口径不可叠加，`:practice` 也不是第五组。拟排除的唯一目录差集为 3725，不能再加 92、四个手写房或目录外的 106。依据 `C1/转换与重导边界.md:28–29`、`C1/依赖矩阵.md:167`。
+1. **按当前产物的互斥字段计数。** `Client/Content/UI/dungeon_entries.json` 的 `entries[].kind`：**4365 = 640 Copy + 1842 PracticeRoom + 1883 Unavailable**。历史按用途分为 640 正式、1934 练习、1791 专属占位；1934 中的 92 个不可用练习已经计入 1883（1791＋92）。两种口径不可叠加，`:practice` 也不是第五组。`map_activity_copy[2021]` → `Activity:0:map_activity_copy:2021:formal` → `Unavailable` 已在 1883 内。拟排除的唯一目录差集为 **3725＝1842＋1883**，不能再加该行、92、四个手写房或目录外的 106。依据 `C1/转换与重导边界.md:28–29`、`C1/依赖矩阵.md:167`。
 2. **源清单不是战斗表。** `Config/table/dungeon_entry.lua:1–31` 独立手写，不入 config.bin。17 个绑定中 12 个指定表、去重 11 张（237/239 共用 `other_dimension_copy`）；另 5 个无表，系统 84 仅占位，系统 52/82/83/170 分别手写 `practiceRoomId` **44001/45401/45301/42010**。系统 0 有两条不同绑定；`map_copy_partner` 禁练且可略过缺名行。不能按 systemId 去重、只找四个房号或把 17 个绑定当 17 条产物。
 3. **动态取表与判定。** `Tools/config_converter/script/ui/export_dungeon_entries.lua:5–49,160–264` 按 `source(binding.table)` 读取动态表和字段，区分 room、单 stage、stage 列表及索引，结合名称、开放条件和 `allowPractice`；正式链另由 `chapter.mainCopys → copy.stageId → stage.roomId` 建立。`:55–105,134–135,264–290` 的 `practiceIssue` 检查静态房间、地图、分波规则、防守模板及可走的房间传送链；动态与手写练习都要核对 `PracticeRoom` 或 `Unavailable` 分支。只过滤成功练习会留下占位和失败项；只改 JSON 会被重导覆盖。
 4. **106 的第二出口。** `Tools/config_converter/script/ui/export_skill_text.lua:449–467,497–500` 独立遍历 Copy；无可见章节仍可按 `chapterId=0` 输出。106 不在目录，但 `Client/Content/UI/dungeon_text.json` 的 641 个 copies 仍含 106（`1-6`）。另核 `Tools/config_converter/script/migrate/import/TableConvert.lua:43–52` 的再生路径。**106 → 40106 → 2010601** 与正式 **10106 → 50106 → 2010601**、**20106 → 60106 → 2010601** 共房，禁止级联删除 2010601 或其依赖（`C1/转换与重导边界.md:29`）。
 
 ## 4. 测试保护与资源冻结
+
+练习闭包不是完整保护集。即使下列投影未命中，也完整继承 `C4/批次可实施性最终检查表.md:62` 的 D13/D15/D21/D25/K33000、历史 SQL 迁移、协议 reserved 号等全部保护项，不删、不改、不扩大。
 
 以下为 **C1 静态投影，不是当前提交重新跑出的结果**。以 C1 原保护集 B 作比较基准，37 脚本 × 2 档与 C++ 显式根先取并集，再按问题分别投影（`C1/测试保护.md:3–14`、`C1/证据索引.md:130`）。
 
@@ -36,6 +42,7 @@
 
 **禁止相加**：157 与 167 是同一组根的不同展开；B 外差集与练习交集回答不同问题，不能合计 552 与 157/167、15 与 33，更不能从资源总数直接扣减。显式测试未命中不代表动态枚举无消费者。
 
+- 按 `C1/转换与重导边界.md:30` 联动保护 `test_export_dungeon_entries.py:30–94` 的重导字节、分类数及练习绑定断言，`test_export_skill_text.py:1291–1329` 的 641 个 copies、copy 106 文本及警告断言，以及 `Client/Tests/PartyTransitionTest.cpp` 与下列目录测试覆盖的练习/开始按钮状态、正式入口、组队校验和目录断言。
 - `Client/TestsHeadless/sim_tests/DungeonEntryTest.cpp:415–506,637–704,849–890` 涉及正式目录、Ready 枚举、指定练习房 44001 开战和非法输入。`C1/测试保护.md:72–74` 还记录全表断言、引擎表现及刻意缺目标用例。未来需区分实包契约与合成夹具，保留正式枚举、失败语义及开战覆盖，不能删断言、放宽为空集或补齐所有悬空目标来消除失败。
 - **先冻结整条边界**（`C1/缺口与线索.md:20–21`、`C1/依赖矩阵.md:160`）：v6 配置 **7279 节点＝7242＋37**；路径投影 **363 原件＝共享 72＋D13 净增声音 9＋余集 E282**；余集 94 套另有 **2013 派生件＝1927 box＋86 motion**。节点、原件、派生件是不同单位；E282 不是可删余量，历史派生测试交集 67 仅为下限。不得由目录减量推断物理文件减量。
 
@@ -45,7 +52,7 @@
 
 |阶段|只读核对项|负例与回退点|
 |---|---|---|
-|① 锚点|对齐五仓提交、契约、包指纹及两份 JSON 来源；区分 C1 历史证据与现状。|任一漂移或把旧投影当现测：回到 §1，重列差异。|
+|① 锚点|以 §1 历史基线作对照，逐项核对当前 root `e2728af`、Client `ccdeeee`、Content `5aaeba5c7`、Config `f0af626`、Server `f5fd683`、Tools `b69b54d`、契约及两份 JSON 来源。config 指纹仅标识提交后产物。|任一漂移、把指纹当重新验收或把 C1 历史投影当现测：回到 §1，重列差异。|
 |② 入口|逐项关联正式 Copy 身份、章节、关卡、房间、单人/队长分流、防守及共用房。|仅总数仍为 640 但换根、组队旁路、D22 被吞并：退回原正式根与调用链清单。|
 |③ 导出|按绑定→源行→entryId→kind 对照两种分类，独立对照文本和重导入口。|漏无表绑定、重算 92、文本残留 106 被误判已清、误伤共房：退回未过滤清单与两份原产物。|
 |④ 测试与资源|逐根标注实包/夹具、正负断言、共享消费者及原件→派生件；给每个受影响用例指定保留或迁移去向。|44001 用例无替代、缺失目标被填平、动态读取未排清：回到 C1 完整保护集，维持全冻。|
