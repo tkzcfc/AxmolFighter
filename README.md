@@ -76,6 +76,36 @@ P2 已交付（root `d92a43c8d458275bcbb524b27b16188a812b8008`，Client `015b1a5
 
 `TestsHeadless/data/golden_summaries/` 是回归金样；第 6 阶段重生后的摘要差异已由用户接受，第 8b 阶段按类型化条目名更新 `cast` 文本。用 `mugen_sim_cli compare-scenario --all` 比对（在 `TestsHeadless` 目录下执行；清单缺失或不可读、任一场景失败时返回非零；容差见 `DESIGN.md` 附录 A：帧 ±1、位置 ≤2 逻辑单位、伤害相等）。`run-summary` 只输出摘要；`compare-summary <golden> <actual> [--deviations known_deviations.txt]` 比较两份摘要。脚本输入格式见下；还可写 `frame buff <target> <buffId>`（DESIGN 附录 A.6，不进 `FrameInput`）和 `frame cmd <revive|return>`（写入本帧 `FrameInput.systemCommands`）；Boss 警告按反射 `RoomState.warning` 的帧状态自动推进，不再接受 `warndone` 确认命令。`scenarios.txt` 清单为 `name script room class level seed frames [copy [professionId]]`，可选第 8 列 `copy` 决定复活次数上限与怪物等级加成，第 9 列 `professionId` 选择职业树（如 `command_class1` 学会的指令叶子 11012）。Buff 金样覆盖表为 `buff_coverage.txt`。`conf/battle/` 的运行时派生表包含 `CommandDef`，见「配置流水线」。
 
+清单的位置参数之后可追加下列命名字段，每项最多一次，顺序不限：
+
+- `currentWeaponId=141007` 指定武器；省略或填 `0` 表示没有武器主动入口。
+- `hotbarLeafIds=90052,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0` 按顺序指定全部 16 个普通栏位，`0` 留空；省略整个字段才使用职业默认栏。
+- `pvp=1` 为离线双人对战，要求 `copy=0` 或省略副本。槽 0 和槽 1 阵营相反，装配相同，分别由脚本驱动。省略或填 `0` 为单人 PvE。
+
+含命名字段的场景在 `# scenario` 行记录实际装配与最终世界哈希。`compare-scenario` 严格检查该行，不应用事件容差。不带 `--manifest` 时仍只比对历史 37 个场景。
+
+非召唤 `WeaponSkill` 候选只收录输入。`compare-scenario` 从清单所在目录读取 `.summary`，所以先把清单和脚本复制到仓外，再导出两轮摘要。以下命令在 `TestsHeadless` 下执行，需将 `mugen_sim_cli` 加入 `PATH`，并把 `OUT` 设为仓外尚不存在的绝对目录。`cmp` 逐字节检查两轮输出，最后用首轮结果检查 CLI 比对流程；这只验证可重复性，不代表行为已验收或候选已成为正式金样。
+
+```sh
+(
+  set -eu
+  mkdir "${OUT:?}" && mkdir "$OUT/first" "$OUT/repeat" || exit 1
+  cp data/weapon_candidates/scenarios.txt data/weapon_candidates/*.script "$OUT/first/"
+  manifest="$OUT/first/scenarios.txt"
+  while read -r name rest; do
+    case "$name" in ''|'#'*) continue ;; esac
+    for crit in min max; do
+      file="$name.$crit.summary"
+      for round in first repeat; do
+        mugen_sim_cli run-summary --manifest "$manifest" --scenario "$name" --crit "$crit" --output "$OUT/$round/$file"
+      done
+      cmp "$OUT/first/$file" "$OUT/repeat/$file"
+    done
+  done < "$manifest"
+  mugen_sim_cli compare-scenario --all --manifest "$manifest"
+)
+```
+
 职业映射约定：可选职业为 `CharacterClass` 的 `kSwordman=1`、`kRanger=2`、`kMage=4`；编号 3、5、6、7 已废弃且永不复用。职业到默认角色 id 的映射由 `create_role.roleId` 提供（`mugen/conf/CharacterClassRules.h` 的 `mugen::character_class`），未知职业在客户端、战斗服与 game 服都直接拒绝，不回退。创角列表、基础介绍与创角时装选项由 `create_role` 表提供（`id` 即 `CharacterClass`）。挂件层级、嫁接槽和职业默认装扮来自 `avatar_class`（`id` 同样是 `CharacterClass`；默认部位为 0 时不补，身体和武器再回退 `role.resFashion`）。
 
 幻影装扮（`FashionPosition::kPhantom=10`）由 `FashionResolver` 独立解析：先找时装职业行、再找公共行，`fashion.phantomId` 引用 `fashion_phantom{id, intervalMs, foreground}` 行为表，`fashion.spineUiId` 引用 `res_spine` 资源。`avatar_class` 手工维护职业动画名 `phantomIdleAnimation` / `phantomMoveAnimation` / `phantomFadeAnimation`，不从编号或前缀推导。仅已装备幻影时才输出 `AvatarDesc.phantom`（`AvatarPhantomDesc`，携带已校验的资源 id、毫秒间隔、前后景与动画名）；资源不并入身体 atlas。行为引用、正间隔、资源或动画名无效时记录错误并拒绝解析。Import 从原表 `run_time` / `run_tier` 规范化行为，`speed_ui` 仅用于原预览，不进入运行时表。
