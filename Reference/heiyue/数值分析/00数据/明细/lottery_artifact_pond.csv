@@ -1,0 +1,4 @@
+原行键,default_times,end_times,end_times_must,end_times_rate,id,pond_area_id,pond_area_rate,pond_type,rate_add,rate_reset
+1,"[0,0,0,0,0,0]",0,0,0,1,"[1,2,3,101,102,103]","[1,10,24,20,20,25]",1,0,0
+2,[0],0,0,0,2,[2],[1],2,1,1
+3,[4],5,15,10,3,[400],[0],3,0,0

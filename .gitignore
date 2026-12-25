@@ -1,5 +1,11 @@
 heiyue
 
+# Keep the reference game private; only the standalone analysis belongs here.
+!/Reference/heiyue/
+/Reference/heiyue/*
+!/Reference/heiyue/README.md
+!/Reference/heiyue/数值分析/
+
 # Local debug screenshots
 axmol-*.png
 

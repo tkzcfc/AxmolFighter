@@ -1,0 +1,4 @@
+原行键,buff_id,desc_id,destory_id,destory_num,destory_type,icon,id,name_id,need_lev,overlay,quality
+16000,1,2,1,1,0,-1,16000,1,1,99,1
+16001,2,2,1,2,0,-1,16001,1,2,99,2
+16002,3,2,1,3,1,-1,16002,1,3,99,3

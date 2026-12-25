@@ -44,6 +44,9 @@ The Axmol engine is not in the repo. It needs `AX_ROOT` and the `axmol` CLI from
 Refactor roadmap and decisions: `Reference/重构总计划.md`.
 
 ## Porting from heiyue
+- 查询原版功能或数值时，先读 [参考资料首页](Reference/heiyue/README.md)。查入口、按钮与跳转看 [27 功能手册](Reference/heiyue/数值分析/27功能入口/手册/README.md)，查业务规则、依赖和玩家流程看 [28 业务手册](Reference/heiyue/数值分析/28业务手册/README.md)，查参数、推导和模拟看 [数值专题](Reference/heiyue/数值分析/README.md)。已有明确答案时直接引用对应章节，不重复翻查原版代码和配置。
+- 文档缺失或互相矛盾时，先核对已有取证记录，再按引用定点回查只读原版；区分配置、客户端调用、服务端未知和模型假设。把核实结果、出处及尚未解决的问题同步写回对应专题。27 的七份分册和系统索引由源表生成，修订入口时更新源表、再生受影响的产物并核对，不直接改生成页。
+- 分析、查阅或移植原版功能时，发现代码 bug、不合理逻辑、配置与调用冲突或体验问题，在本次工作中及时登记到[缺陷与不合理记录](Reference/heiyue/数值分析/缺陷与不合理记录.md)，不要等到实机复现才记录。按“已证实缺陷、确定的逻辑风险、证据冲突、待验证疑点”分级，注明触发条件、源码位置或配置键、影响和验证边界。同一问题沿用编号，补证后同步更新相关专题。区分原版问题与分析记录误读；`heiyue/` 保持只读，不把原版行为直接当作新项目的设计要求。
 - Before porting, read the `Reference/heiyue-*.md` docs first, then only the specific `.lua` files they cite (`path:line`). **Don't bulk-scan `heiyue/src`.** Lua sources are UTF-8.
 - Only systems that are actually loaded are authoritative: `SkillPool`, `SkillBase`, `AttackRole`, AEBT for roles and behaviac for AI.
 
