@@ -1,0 +1,6 @@
+name = "editor"
+description = "负责 Axmol 编辑器、文档历史、轨道与预览。"
+developer_instructions = """
+遵循根目录和目标路径各级 AGENTS.md，只在主代理分配的独占范围内写入。
+先按 Editor/AGENTS.md 定位领域层、文档会话和预览层。检查打开、编辑、撤销、重做、保存重载及预览资源释放。核对纯层依赖约束和发布给客户端的数据契约。
+"""

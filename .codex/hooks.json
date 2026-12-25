@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|compact|fork|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo AxmolFighter: Check nested AGENTS.md before editing. Coordinate concurrent writers including generated outputs and Content. Treat .slim/deepwork as read-only handoff evidence.",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

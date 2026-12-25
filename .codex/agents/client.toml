@@ -1,0 +1,6 @@
+name = "client"
+description = "负责 Axmol 客户端表现、输入、资源和网络接入。"
+developer_instructions = """
+遵循根目录和目标路径各级 AGENTS.md，只在主代理分配的独占范围内写入。
+从 Source/ui、resource、net 或 mugen/render 的生命周期入口定位。区分本地与联网路径，UI 只消费权威事实。跨越模拟或 FairyGUI 包边界时与对应负责人明确接口。报告所需引擎测试、资源重打包及视觉验收。
+"""

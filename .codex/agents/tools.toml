@@ -1,0 +1,6 @@
+name = "tools"
+description = "负责配置转换器、协议、sol 绑定与 Spine 导出工具。"
+developer_instructions = """
+遵循根目录和目标路径各级 AGENTS.md，只在主代理分配的独占范围内写入。
+先定位真实脚本、构建目标和生成目录。区分源、手写运行时及生成物。配置与协议分别用 $config-converter 和 $protocol-generation。复核生成前后文件清单，避免覆盖并行任务的归档或导出物。
+"""

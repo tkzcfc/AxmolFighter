@@ -8,6 +8,9 @@
 
 ```text
 AxmolFighter/
+├── .codex/                       # Codex 项目配置、专业子代理与会话启动提示
+├── .agents/skills/               # 项目技能及 FairyGUI 参考资料和动效模板
+├── reports/deepwork/             # Codex 本地任务检查点，进度文件不入库
 ├── AxmolFighter-Client/          # C++ 客户端（Axmol 引擎 + CMake）
 │   └── Source/
 │       ├── AppDelegate.cpp / MainScene.cpp   # 入口
@@ -42,6 +45,19 @@ AxmolFighter/
 ```
 
 > 「黑月」是战斗语义的参照工程。对照文档全部在 `Reference/` 下；实现代码（`AxmolFighter-Client/Source/**`、`AxmolFighter-Server/**`）中不得出现该产品名或盘符路径。
+
+## Codex 项目协作
+
+从本仓库根目录打开受信任的项目。先读根目录和目标路径各级 `AGENTS.md`，修改共享战斗核心时也要读 `AxmolFighter-Client/Source/mugen/AGENTS.md`。子模块单独打开时请核对根项目规则与技能是否已加载。专业角色定义在 `.codex/agents/`，沿用会话模型，按任务需要和可用并发分工。可选的 `SessionStart` 钩子只输出协作提醒，在 Codex CLI 通过 `/hooks` 审阅并信任后生效。
+
+| 任务 | 可直接输入的示例 |
+|---|---|
+| 交接与评审 | `$deepwork 只读核对指定任务的检查点，列出仍需验证的项` 或 `$council 评估这两种回滚方案` |
+| 界面 | `$fgui 检查红点动效和 Axmol 绑定，先不发布` |
+| 配置、协议和验证 | `$config-converter`、`$protocol-generation`、`$battle-validation` 分别处理打包、跨端生成与双端验证 |
+| 取证与仓库状态 | `$reference-analysis` 按文档引用追溯行为，`$multi-repo-git` 盘点主仓、子模块与嵌套 Content |
+
+OpenCode 的 `.slim/deepwork/` 只用于读取指定任务的历史记录。Codex 将新检查点保存在 `reports/deepwork/<任务名>/progress.md`。两个会话并行时分开写入范围，生成物、构建目录和子模块指针也要分配给唯一负责人。
 
 ## 战斗核心（mugen）
 
