@@ -10,7 +10,7 @@ The main architecture doc is `README.md`, written in Chinese UTF-8. In PowerShel
 | `AxmolFighter-Client` | Axmol C++ client and shared `mugen` battle core | `AxmolFighter-Client/AGENTS.md` |
 | `AxmolFighter-Server` | Rust gateway/game/town services and C++ battle server | `AxmolFighter-Server/AGENTS.md` |
 | `AxmolFighter-Config` | Source Lua config tables | `AxmolFighter-Config/AGENTS.md` |
-| `AxmolFighter-Tools` | Codegen: config.bin, protobuf, sol bindings, Spine export | `AxmolFighter-Tools/AGENTS.md` |
+| `AxmolFighter-Tools` | Codegen: config.bin, protobuf, UI text and Spine export | `AxmolFighter-Tools/AGENTS.md` |
 | `AxmolFighter-Editor` | Axmol-based animation/hitbox/scene editor | `AxmolFighter-Editor/AGENTS.md` |
 | `AxmolFighter-UI` | FairyGUI editor project (edited in the FairyGUI editor; no build) | — |
 
