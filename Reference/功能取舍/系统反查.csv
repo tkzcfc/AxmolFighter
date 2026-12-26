@@ -1,0 +1,289 @@
+系统ID,系统名,分发,快捷目标,路径数,路径编号,功能ID,业务功能,建议,并入,首版
+1,装备,ToViewArr,UiEquipMainNew2 → requestNavigate(1)（EnumMenuViewTag.Equip）,4,M089|Y001|G006|G062,Y01,装备获取、比较与穿卸,简化,,是
+2,时装,函数,"CacheFashion:getResloveReq(""Open"")",2,M090|Y339,Y16,时装衣柜与收藏,延期,,否
+3,模组,ToViewArr,UiEquipMainNew2 → requestNavigate(3)（EnumMenuViewTag.Crest）,1,G064,Y06,旧模组、宝石与精炼,删除,,否
+4,异能石,ToViewArr,UiEquipMainNew2 → requestNavigate(4)（EnumMenuViewTag.Gem）,1,Y034,Y06,旧模组、宝石与精炼,删除,,否
+5,称号,ToViewArr,UiEquipMainNew2 → requestNavigate(5)（EnumMenuViewTag.Title）,1,Y067,Y18,称号与头衔,删除,,否
+6,杂项背包,ToViewArr,UiMainCityPacksackNew1,1,M053,E01,背包、物品使用与出售,简化,,是
+7,宠物,ToViewArr,UiPetMainNew1 → requestNavigate(1)（EnumMenuViewTag.Cultivate）,4,M048|G007|G066|G085,Y21,宠物培养、复生与进化,删除,,否
+8,图鉴(已废弃),函数,空函数（无调用）,0,,X01,证据不足的孤立配置,延期,,否
+9,签到,ToViewArr,UiFourteenSignInMain,4,M005|A002|A073|A074,A02,签到与在线奖励,删除,,否
+10,商城,ToViewArr,UiShopMain → requestNavigate(1)（EnumMenuViewTag.Recommend）,3,M001|M038|N006,E08,商店、商品与限购,延期,,否
+11,日常,函数,CacheDailyActivity:getDailyActivityStatusRequest(true),1,M068,D07,日常玩法目录,合并,B03,否
+12,装备,ToViewArr,UiEquipMainNew2 → requestNavigate(1)（EnumMenuViewTag.Equip）,1,M046,Y01,装备获取、比较与穿卸,简化,,是
+13,制作,ToViewArr,UiMakeMainNew → requestNavigate(1)（EnumMenuViewTag.Suit）,3,M050|G035|G063,Y04,装备制作与分解,延期,,否
+14,副本,函数,未找到UiStageMainNew：CacheStageMainNew:reqCopyOpenInfo(),9,D027|N003|N015|N016|N017|N019|G027|G055|G088,D01,主线选关与推进,简化,,是
+15,试练塔,函数,"CacheTower:GetTowerInfoRequest(false,15)",4,D061|D062|G038|G075,D11,试炼塔,延期,,否
+16,领主试炼,函数,CacheBossRush:getBossRushInfo(),7,M818|D016|D095|G021|G022|G037|G074,D14,材料与轮换副本,延期,,否
+17,次元远征,未匹配,未匹配,1,D098,D17,旧远征、团队攻坚与停用副本,删除,,否
+18,精英副本,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+19,狩猎行动,ToViewArr,UiOddsWorldMain → requestNavigate(2)（EnumMenuViewTag.NestTeam）,5,D008|D037|N018|G036|G077,D09,狩猎与巢穴,延期,,否
+20,组队,函数,自身有队伍：CacheTeam:reqGetMyTeamInfo(),2,D050|G143,S13,组队、招募与匹配,延期,,否
+21,技能,ToViewArr,UiSkillUpgrade,1,M039,Y07,技能学习与升级,合并,Y08,否
+22,宠物详情,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+23,宠物强化,ToViewArr,UiPetMainNew1 → requestNavigate(1)（EnumMenuViewTag.Cultivate）,1,Y284,Y21,宠物培养、复生与进化,删除,,否
+24,宠物上阵,未匹配,未匹配,1,Y285,Y20,宠物跟随、上阵与羁绊,删除,,否
+25,觉醒之路,ToViewArr,UiPetMainNew1 → requestNavigate(3)（EnumMenuViewTag.Lottery）,1,A011,E17,旧抽取池与装备补给,删除,,否
+26,宠物分解,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+27,训练室,函数,"SceneManager:changeScene(""TrainingScene"", ConstUI.TRAINING_CONFIG.TRAINING_ROOM_ID)",4,M079|M081|D169|D170,B17,练功房与训练,保留,,是
+28,排行榜,函数,"CacheRankList:init() → XPushViewIfNoFind(""UiRankingListMainNew1"")",3,M008|M057|N007,S08,排行榜、全明星与珍稀值,合并,D03,否
+29,PVP,函数,CachePVPSystem:reqGetPVPInfo(29),2,M080|M817,B03,主城、菜单与快捷导航,简化,,是
+30,好友,函数,CacheFriend:openFriendInterface(),2,M056|M802,S09,好友、黑名单与他人资料,延期,,否
+31,鲜花,未匹配,未匹配,1,G119,S10,鲜花、魅力与友情点,删除,,否
+32,技能主界面,ToViewArr,UiSkillUpgrade,0,,Y07,技能学习与升级,合并,Y08,否
+33,技能升级,ToViewArr,UiSkillUpgrade,0,,Y07,技能学习与升级,合并,Y08,否
+34,技能芯片,ToViewArr,UiSkillRemouldNew3,1,Y187,Y09,芯片与技能改造,合并,Y08,否
+35,装备分解,函数,"CacheResolve:setPackageType(PackageType.PACKAGE_EQUIP) → XPushView(""UiResolveMainNew1"")",3,Y040|Y041|Y366,Y04,装备制作与分解,延期,,否
+36,狙击之战,函数,CacheWorldBoss:reqGetInfo(),7,M801|P214|D011|D082|D083|D247|D248,D15,世界首领与强敌入侵,合并,D02,否
+37,邮件,函数,CacheMail:openMailInterface(),2,M060|M803,S12,邮件与附件,合并,D03,否
+38,设置,ToViewArr,UiSetUp,2,M059|G165,B10,操作、音画与辅助设置,简化,,是
+39,成就,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+40,公会,函数,CacheUnion:enterUnion(),3,M054|M055|P217,S14,公会加入与管理,延期,,否
+41,活动,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+42,交易,函数,CacheAuction:setAuctionPage(AuctionType.AT_UNION) → CacheBourse:getBourseInfoRequest(3),0,,E11,拍卖与分红,删除,,否
+43,活动入口,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+44,交易购买,函数,CacheBourse:getBourseInfoRequest(1),2,P201|P202,E10,寄售交易,删除,,否
+45,交易出售,函数,CacheBourse:getBourseInfoRequest(2),3,P203|P204|P205,E10,寄售交易,删除,,否
+46,全明星,ToViewArr,UiAllstarMain,2,M058|N004,S08,排行榜、全明星与珍稀值,合并,D03,否
+47,明星时刻（全明星子系统）,函数,CacheAllStarMoment:reqHonorTimeInfo(),1,M804,S08,排行榜、全明星与珍稀值,合并,D03,否
+48,7日任务,ToViewArr,UiSevenDaysAwardMain,7,M004|A001|A053|A079|A080|A081|A082,A03,七日目标、开服冲级与比拼,合并,A04,否
+49,日常,函数,CacheDailyActivity:getDailyActivityStatusRequest(true),1,D002,D07,日常玩法目录,合并,B03,否
+50,活跃度,函数,"XPushViewIfNoFind(""UiDailyLivenessMain"", nil)",5,M012|Y266|G019|G020|G078,A04,每日任务、活跃度与成就,延期,,否
+51,深渊之境,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+52,十三号矿区,函数,对应特殊活动为DA_OPEN：CacheLimitless:GetLimitlessInstanceInfoRequest(),6,D014|D090|D091|G025|G026|G039,D14,材料与轮换副本,延期,,否
+53,魅力排行,函数,"CacheRankList:init() → XPushViewIfNoFind(""UiRankingListMainNew1"")",0,,S08,排行榜、全明星与珍稀值,合并,D03,否
+54,宠物排行,未匹配,未匹配,0,,S08,排行榜、全明星与珍稀值,合并,D03,否
+55,公会排行,未匹配,未匹配,0,,S08,排行榜、全明星与珍稀值,合并,D03,否
+56,爬塔排行,未匹配,未匹配,0,,S08,排行榜、全明星与珍稀值,合并,D03,否
+57,好友列表,函数,CacheFriend:openFriendInterface(),1,G093,S09,好友、黑名单与他人资料,延期,,否
+58,好友申请,未匹配,未匹配,1,G095,S09,好友、黑名单与他人资料,延期,,否
+59,黑名单,未匹配,未匹配,1,G096,S09,好友、黑名单与他人资料,延期,,否
+60,好友推荐,未匹配,未匹配,1,G094,S09,好友、黑名单与他人资料,延期,,否
+61,装备,未匹配,未匹配,1,G111,S09,好友、黑名单与他人资料,延期,,否
+62,技能,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+63,时装,未匹配,未匹配,1,G114,S09,好友、黑名单与他人资料,延期,,否
+64,模组,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+65,宠物,未匹配,未匹配,1,G112,S09,好友、黑名单与他人资料,延期,,否
+66,查看其他玩家,未匹配,未匹配,1,G106,S09,好友、黑名单与他人资料,延期,,否
+67,公会拍卖,函数,CacheAuction:setAuctionPage(AuctionType.AT_UNION) → CacheBourse:getBourseInfoRequest(3),4,M052|M814|M825|G030,E11,拍卖与分红,删除,,否
+68,黑月卡商城,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+69,次元商城,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+70,商店,函数,CacheShop:getShoppingMallInfoReqBody(...),7,P127|N001|N008|N011|N013|G032|G103,E08,商店、商品与限购,延期,,否
+71,充值,函数,"XPushViewIfNoFind(""UiShopMain"") → view:requestNavigate(EnumShopMainMenuToTag[EnumShopMainMenu.Exchange])",4,P073|P087|P156|P222,E18,充值、支付与代金券,延期,,否
+72,头衔,ToViewArr,UiRoleMain → requestNavigate(72)（EnumMenuViewTag.RankTitle）,4,Y072|Y337|G008|G068,Y18,称号与头衔,删除,,否
+73,公会大厅,未匹配,未匹配,1,D220,S14,公会加入与管理,延期,,否
+74,公会技能,未匹配,未匹配,1,D240,S16,公会工资、技能与商店,删除,,否
+75,公会商店,未匹配,未匹配,0,,S16,公会工资、技能与商店,删除,,否
+76,公会活动,未匹配,未匹配,1,D221,S14,公会加入与管理,延期,,否
+77,公会成员,未匹配,未匹配,1,D222,S14,公会加入与管理,延期,,否
+78,领取体力,函数,CacheFreeStrenth:getReceiveStrengthInfoRequest(),5,M061|M813|P133|P134|P135,E05,体力、补给与购次,删除,,否
+79,装备（制作）,ToViewArr,UiMakeMainNew → requestNavigate(1)（EnumMenuViewTag.Suit）,1,Y035,Y04,装备制作与分解,延期,,否
+80,装备分解,ToViewArr,UiMakeMainNew → requestNavigate(2)（EnumMenuViewTag.Paper）,0,,Y04,装备制作与分解,延期,,否
+81,宠物碎片,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+82,进击的巨魔,函数,CacheResourceStage:reqGetResourceCopyInfo(82),1,D099,D17,旧远征、团队攻坚与停用副本,删除,,否
+83,佣兵大作战,函数,CacheResourceStage:reqGetResourceCopyInfo(83),1,D100,D17,旧远征、团队攻坚与停用副本,删除,,否
+84,黄金扭蛋机,函数,CacheResourceStage:reqGetResourceCopyInfo(84),1,D101,D17,旧远征、团队攻坚与停用副本,删除,,否
+85,技能觉醒,ToViewArr,UiChangeProfessionMainNew,0,,B15,职业觉醒与转职,延期,,否
+86,公会战役,函数,CacheUnionActivity:enterUnionActivity(1),6,M807|P215|D013|D242|D243|D249,S17,公会战役,合并,D02,否
+87,水晶收集,函数,CacheUnionActivity:enterUnionActivity(2),2,M808|D265,S18,基地争霸与旧公会战,删除,,否
+88,进攻防御墙,函数,CacheUnionActivity:enterUnionActivity(3),2,M809|D266,S18,基地争霸与旧公会战,删除,,否
+89,据点决战,函数,CacheUnionActivity:enterUnionActivity(4),2,M810|D267,S18,基地争霸与旧公会战,删除,,否
+90,星空魔盒,函数,限时活动开放：CacheFashionLottery:getFashionLotteryInfoRequest(),6,M015|M812|A012|P125|P157|P161,E15,魔盒、扭蛋与翻牌,删除,,否
+91,装备补给,未匹配,未匹配,2,N005|N010,E17,旧抽取池与装备补给,删除,,否
+92,公会战役排行,未匹配,未匹配,0,,S08,排行榜、全明星与珍稀值,合并,D03,否
+93,体力补给,ToViewArr,UiCommonBuyPowerTips,2,M065|P131,E05,体力、补给与购次,删除,,否
+94,福利,函数,CacheOperatingActivity:entryOperatingActivityMenu(),2,M025|A051,A01,活动中心、推荐与预告,合并,B03,否
+95,开服冲级,ToViewArr,UiActiveMain → requestNavigate(6)（EnumMenuViewTag.UpgradeWelfare）,2,A003|A072,A03,七日目标、开服冲级与比拼,合并,A04,否
+96,次日登录,函数,CacheNextDayLogin:openNextDayLoginMain(),2,M009|A069,A02,签到与在线奖励,删除,,否
+97,开服在线,函数,CacheOpenServerOnlineWelfare:openMainView(),3,M083|A004|A070,A02,签到与在线奖励,删除,,否
+98,每日在线,ToViewArr,UiActiveMain → requestNavigate(1)（EnumMenuViewTag.EveryDayOnlineWelfare）,2,A061|A071,A02,签到与在线奖励,删除,,否
+99,合成,未匹配,未匹配,0,,E02,材料合成与碎片转换,延期,,否
+100,材料合成,未匹配,未匹配,0,,E02,材料合成与碎片转换,延期,,否
+101,门票合成,未匹配,未匹配,0,,E02,材料合成与碎片转换,延期,,否
+102,档案室,未匹配,未匹配,1,D183,S07,战报、回放与观战,延期,,否
+103,我的战绩,未匹配,未匹配,1,D187,S07,战报、回放与观战,延期,,否
+104,对战记录,未匹配,未匹配,1,D188,S07,战报、回放与观战,延期,,否
+105,我的收藏,未匹配,未匹配,1,D189,S07,战报、回放与观战,延期,,否
+106,扫荡,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+107,限量补给,函数,CacheCurrencyExchange:pushManualTips(...),0,,E04,金币、货币与余额,延期,,否
+108,变强,ToViewArr,UiGetStrongerNavigationMain → requestNavigate(1)（EnumMenuViewTag.GetStronger）,2,M007|G001,B09,变强指南与获取途径,合并,D03,否
+109,我要变强,ToViewArr,UiGetStrongerNavigationMain → requestNavigate(1)（EnumMenuViewTag.GetStronger）,4,M074|G004|G005|G177,B09,变强指南与获取途径,合并,D03,否
+110,变强攻略,ToViewArr,UiGetStrongerNavigationMain → requestNavigate(2)（EnumMenuViewTag.Strategy）,1,G014,B09,变强指南与获取途径,合并,D03,否
+111,NPC徽章,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+112,主线任务,函数,CacheTask:taskPathFindIng(CacheTask:getThreadTask()),1,G046,B07,任务接取、跟踪与交付,合并,D01,否
+113,支线任务,函数,跟踪任务非0：CacheTask:taskPathFindIng(CacheTask:getTrackTask()),1,G047,B07,任务接取、跟踪与交付,合并,D01,否
+114,等级基金,未匹配,未匹配,1,A015,E21,付费礼包、基金与限时促销,删除,,否
+115,付费活动,函数,CacheChargeActivity:entryChargeActivityMenu(115),2,M024|A050,A01,活动中心、推荐与预告,合并,B03,否
+116,单笔充值,ToViewArr,UiChargeActivityMain → requestNavigate(4)（EnumMenuViewTag.SingleCharge）,2,A008|A188,E20,首充、累充与消费返利,删除,,否
+117,累计充值,ToViewArr,UiChargeActivityMain → requestNavigate(7)（EnumMenuViewTag.TotalCharge）,1,A007,E20,首充、累充与消费返利,删除,,否
+118,连续充值,ToViewArr,UiChargeActivityMain → requestNavigate(6)（EnumMenuViewTag.ContinueCharge）,1,A009,E20,首充、累充与消费返利,删除,,否
+119,首充,函数,"CacheFirstCharge:getIsOpen()：XPushView(""UiFirstChargeMainNew"")",4,M010|P021|P072|P074,E20,首充、累充与消费返利,删除,,否
+120,每日礼包,函数,"CacheDailyGift:getEverydayGiftInfoReq() → XPushViewIfNoFind(""UiOperatingActivityMain""):requestNavigate(EnumOperatingActivityMenuTag.DailyGift)",1,A017,E21,付费礼包、基金与限时促销,删除,,否
+121,月历签到,ToViewArr,UiActiveMain → requestNavigate(2)（EnumMenuViewTag.MonthSign）,4,A062|A075|A076|A077,A02,签到与在线奖励,删除,,否
+122,特权月卡,ToViewArr,UiOperatingActivityMain → requestNavigate(5)（EnumMenuViewTag.MonthCard）,7,A016|A055|A181|P089|P090|P091|P092,E19,VIP、月卡与终身权益,删除,,否
+123,猪猪存钱罐,ToViewArr,UiOperatingActivityMain → requestNavigate(8)（EnumMenuViewTag.CoinTree）,5,M064|A060|A179|G043|G084,E12,金币树与次元馈赠,删除,,否
+124,星座传说,ToViewArr,UiConstellationMain,5,D015|D092|D093|G023|G024,D14,材料与轮换副本,延期,,否
+125,星空魔盒,ToViewArr,UiOperatingActivityMain（EnumMenuViewTag.FashionSuitActivity未定义，不调用requestNavigate）,0,,A01,活动中心、推荐与预告,合并,B03,否
+126,体力找回,ToViewArr,UiActiveMain → requestNavigate(4)（EnumMenuViewTag.PowerFindActivity）,3,A064|A084|A085,E06,资源找回与补偿,删除,,否
+127,每日扭蛋,ToViewArr,UiLuckEggMain,1,M030,E15,魔盒、扭蛋与翻牌,删除,,否
+128,武装,函数,UiGodWeaponUtil.pushView（首个附加参数为真：EnumArmUpMenuTag.UpGrade，否则：EnumArmUpMenuTag.UpDetail）,6,M043|P150|Y348|G009|G057|G058,Y10,武装装配、排序与羁绊,合并,Y08,否
+129,武装之路,ToViewArr,UiGodWeaponPlayMenu → requestNavigate(129)（EnumMenuViewTag.GodWeaponRoad）,1,Y343,Y14,武装之路,删除,,否
+130,武装补给,函数,CacheArtifactLottery:getArtifactRaffleInfoRequest(130),6,A013|A190|P146|Y342|G029|G059,E13,常规武装抽取,删除,,否
+131,新功能开启,ToViewArr,UiUnlockSystem,1,M084,A05,解锁奖励与升级提示,合并,B06,否
+132,觉醒,ToViewArr,UiAwakeRoadMain → requestNavigate(1)（EnumMenuViewTag.Support）,2,M040|Y338,B15,职业觉醒与转职,延期,,否
+133,限时活动,未匹配,未匹配,1,D003,D07,日常玩法目录,合并,B03,否
+134,武装（查看其它玩家）,未匹配,未匹配,1,G108,S09,好友、黑名单与他人资料,延期,,否
+135,每日任务,未匹配,未匹配,2,G017|G018,A04,每日任务、活跃度与成就,延期,,否
+136,装扮,函数,"CacheFashion:getResloveReq(""Open"")",1,M042,Y16,时装衣柜与收藏,延期,,否
+137,限时活动,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+138,觉醒之路,ToViewArr,UiAwakeRoadMain → requestNavigate(1)（EnumMenuViewTag.Support）,2,Y235|G069,A14,武装收集与应援,合并,A04,否
+139,限时活动,ToViewArr,UiAwakeRoadMain → requestNavigate(4)（EnumMenuViewTag.GetFashion）,1,Y238,B15,职业觉醒与转职,延期,,否
+140,限时活动,ToViewArr,UiAwakeRoadMain → requestNavigate(5)（EnumMenuViewTag.GetPet）,0,,B15,职业觉醒与转职,延期,,否
+141,限时活动,ToViewArr,UiAwakeRoadMain → requestNavigate(6)（EnumMenuViewTag.GetWeapon）,0,,B15,职业觉醒与转职,延期,,否
+142,限时活动,ToViewArr,UiAwakeRoadMain → requestNavigate(3)（EnumMenuViewTag.FreeAwake）,1,Y237,B15,职业觉醒与转职,延期,,否
+143,限时活动,函数,CachePVPSystem:reqGetPVPInfo(143),1,D175,S06,自由对战与房间,延期,,否
+144,天梯活动,函数,CachePVPSystem:reqGetPVPInfo(144),6,M831|D158|D159|D174|Y265|G071,S03,天梯与排位,延期,,否
+145,限时活动,未匹配,未匹配,1,A059,E21,付费礼包、基金与限时促销,删除,,否
+146,限时活动,ToViewArr,UiOperatingActivityMain → requestNavigate(2)（EnumMenuViewTag.GrowUpGift）,4,M011|A005|A054|P022,E21,付费礼包、基金与限时促销,删除,,否
+147,限时活动,ToViewArr,UiChargeActivityMain → requestNavigate(5)（EnumMenuViewTag.GrowUpGift2）,1,A006,E21,付费礼包、基金与限时促销,删除,,否
+148,武装,未匹配,未匹配,1,A191,X01,证据不足的孤立配置,延期,,否
+149,武装补给,ToViewArr,UiGodWeaponPlayMenu → requestNavigate(129)（EnumMenuViewTag.GodWeaponRoad）,1,P025,Y14,武装之路,删除,,否
+150,限时活动,ToViewArr,UiAwakeRoadMain → requestNavigate(2)（EnumMenuViewTag.FirstAwake）,1,Y236,B15,职业觉醒与转职,延期,,否
+151,副本,函数,未找到UiStageMainNew：CacheStageMainNew:reqCopyOpenInfo(),6,M824|D028|D029|D031|D032|G028,D01,主线选关与推进,简化,,是
+152,探索副本,ToViewArr,UiOddsWorldMain → requestNavigate(1)（EnumMenuViewTag.ExploreCopy）,7,D021|D036|D040|D041|D042|G033|G089,D08,异界探索与营地,延期,,否
+153,活动,函数,"XPushView(""UiActivityCenterMain""):onEnter(...)",1,M002,A01,活动中心、推荐与预告,合并,B03,否
+154,活动,函数,"XPushView(""UiActivityCenterMain""):onEnter(...)",3,A047|A048|P020,A01,活动中心、推荐与预告,合并,B03,否
+155,热门推荐,ToViewArr,UiShopMain → requestNavigate(1)（EnumMenuViewTag.Recommend）,2,P160|P165,E08,商店、商品与限购,延期,,否
+156,特惠,ToViewArr,UiShopMain → requestNavigate(2)（EnumMenuViewTag.SpecialOffer）,0,,E08,商店、商品与限购,延期,,否
+157,军需,未匹配,未匹配,1,A010,E17,旧抽取池与装备补给,删除,,否
+158,变强,ToViewArr,UiShopMain → requestNavigate(1)（EnumMenuViewTag.Stronger）,0,,E08,商店、商品与限购,延期,,否
+159,兑换,函数,"XPushView(""UiShopMain"") → view:requestNavigate(EnumShopMainMenuToTag[EnumShopMainMenu.Exchange])",1,P104,E18,充值、支付与代金券,延期,,否
+160,补给商店,函数,"其他商店列表有首项：XPushView(""UiShopMainOtherMall"") → CacheShop:getShoppingMallInfoReqBody(tInfo[1].id)",1,G041,E08,商店、商品与限购,延期,,否
+161,累计充值,ToViewArr,UiChargeActivityMain → requestNavigate(3)（EnumMenuViewTag.TotalChargeCommon）,1,A014,E20,首充、累充与消费返利,删除,,否
+162,累计充值,未匹配,未匹配,4,A020|A185|A186|A187,E20,首充、累充与消费返利,删除,,否
+163,累计充值,未匹配,未匹配,2,A018|A189,A14,武装收集与应援,合并,A04,否
+164,累计充值,ToViewArr,UiChargeActivityMain → requestNavigate(2)（EnumMenuViewTag.OpenRankReward）,3,A019|A183|A184,A03,七日目标、开服冲级与比拼,合并,A04,否
+165,武装,函数,UiGodWeaponUtil.pushView(EnumArmUpMenuTag.UpDetail),0,,Y10,武装装配、排序与羁绊,合并,Y08,否
+166,武装详情,函数,UiGodWeaponUtil.pushView(EnumArmUpMenuTag.UpDetail),1,Y131,Y10,武装装配、排序与羁绊,合并,Y08,否
+167,武装升级,函数,UiGodWeaponUtil.pushView(EnumArmUpMenuTag.UpLv),1,Y132,Y11,武装槽升级与进阶,删除,,否
+168,武装升星,函数,UiGodWeaponUtil.pushView(EnumArmUpMenuTag.UpStar),2,Y134|Y150,Y12,武装升星、图鉴与碎片,删除,,否
+169,武装姬,ToViewArr,UiGodWeaponSkinMain,2,Y152|Y153,Y13,武装姬与外观,删除,,否
+170,试炼之地,ToViewArr,UiProvingGroundMain,1,D097,D17,旧远征、团队攻坚与停用副本,删除,,否
+171,竞技场,函数,CacheArena:reqArenaInfo(),4,D009|D146|D193|G070,S01,本服竞技场,合并,B17,否
+172,培训计划,函数,"CachePassCard:reqData(""Open"")",9,M006|A093|A094|A095|A096|A097|A098|P035|G042,A06,培训计划与玩法通行证,删除,,否
+173,培训计划,ToViewArr,UiRoleMain → requestNavigate(174)（EnumMenuViewTag.RoleInfo）,3,M041|M062|Y341,B12,资料展示与改名,合并,B02,否
+174,培训计划,ToViewArr,UiRoleMain → requestNavigate(174)（EnumMenuViewTag.RoleInfo）,1,Y064,B12,资料展示与改名,合并,B02,否
+175,异界,函数,CacheOddsWorld:enterSystem(...),2,M069|G056,D08,异界探索与营地,延期,,否
+176,次元之门,ToViewArr,UiOddsWorldMain → requestNavigate(3)（EnumMenuViewTag.DimensionDoor）,1,D038,D10,次元之门及分区挑战,合并,D08,否
+177,团队攻坚,未匹配,未匹配,1,D039,D17,旧远征、团队攻坚与停用副本,删除,,否
+178,开服在线,ToViewArr,UiCollegeTaskMain,3,M071|A203|G079,A09,学院挑战、建设与采购,合并,A04,否
+179,界限助力礼包,未匹配,未匹配,3,A057|A100|A101,A06,培训计划与玩法通行证,删除,,否
+180,爬塔助力礼包,未匹配,未匹配,1,A067,A06,培训计划与玩法通行证,删除,,否
+181,矿区助力礼包,ToViewArr,UiOperatingActivityMain → requestNavigate(6)（EnumMenuViewTag.PassCardKQ）,2,A058|A102,A06,培训计划与玩法通行证,删除,,否
+182,界限挑战,函数,CacheLimitFight:reqForGetLimitInfo(true),7,A086|D010|D073|D074|D075|G034|G073,D12,界限挑战与疾速挑战,合并,D02,否
+183,绝版时装,函数,"CacheGodChoose:reqData(""Open"")",6,M003|A104|A105|A106|A178|P034,A07,全民神选,合并,A04,否
+184,强敌入侵,ToViewArr,UiEnemyAttackMain,8,M823|A045|D012|D086|D087|D088|D089|G072,D15,世界首领与强敌入侵,合并,D02,否
+185,学院特权,ToViewArr,UiVipMain,6,M063|A180|P102|P103|P132|P137,E19,VIP、月卡与终身权益,删除,,否
+186,订单工厂,函数,CacheFactory:reqGetFactoryInfoReqBody(186),2,M051|G031,E07,订单工厂与材料兑换,合并,E08,否
+187,订单工厂,ToViewArr,UiFactoryMain → requestNavigate(187)（EnumMenuViewTag.FactoryOrder）,0,,E07,订单工厂与材料兑换,合并,E08,否
+188,订单工厂,ToViewArr,UiFactoryMain → requestNavigate(188)（EnumMenuViewTag.FactoryQueue）,0,,E07,订单工厂与材料兑换,合并,E08,否
+189,特惠礼包,函数,"XPushView(""UiShopMain"") → view:requestNavigate(EnumShopMainMenuToTag[EnumShopMainMenu.SpecialGiftBag], nil, {pass = ...})",3,A099|P168|P196,E21,付费礼包、基金与限时促销,删除,,否
+190,炫酷外观,ToViewArr,UiShopMain → requestNavigate(1)（EnumMenuViewTag.FashionBuy）,0,,E08,商店、商品与限购,延期,,否
+191,狩猎行动,ToViewArr,UiNestMainNew,1,D046,D09,狩猎与巢穴,延期,,否
+192,绝版时装,ToViewArr,UiCommonMainCopyDialog,2,P069|P070,D05,星级、首通与章节奖励,合并,D03,否
+193,绝版时装,ToViewArr,UiGodChooseDialog,2,P023|P039,A07,全民神选,合并,A04,否
+194,绝版时装,ToViewArr,UiPassCardDialog,1,P024,A06,培训计划与玩法通行证,删除,,否
+195,异能石,ToViewArr,UiPowerStoneMain,3,M049|G010|G067,Y05,异能石与异核,删除,,否
+196,模组,函数,"有装备：XPushView(""UiEquipMainNew2"") → view:requestNavigate(EnumRoleMenuTag.Equip_Intensify)",4,M095|Y013|Y014|G060,Y02,强化与突破,删除,,否
+197,异能石,ToViewArr,UiEquipMainNew2 → requestNavigate(197)（EnumMenuViewTag.Equip_Reset）,3,Y019|Y020|G061,Y03,重塑与洗练,合并,Y01,否
+198,限时活动,未匹配,未匹配,1,D004,D07,日常玩法目录,合并,B03,否
+199,月卡福利,函数,"CacheTower:GetTowerInfoRequest(false,199)",4,D063|D064|G040|G076,D11,试炼塔,延期,,否
+200,试炼塔,未匹配,未匹配,1,G109,S09,好友、黑名单与他人资料,延期,,否
+201,试炼塔,ToViewArr,UiSuperSkillMain,5,M045|M096|Y062|Y340|G065,Y15,奥义装配与培养,合并,Y08,否
+202,月卡福利,ToViewArr,UiChargeActivityMain → requestNavigate(1)（EnumMenuViewTag.DoubleMonthCard）,3,A021|A056|A182,E19,VIP、月卡与终身权益,删除,,否
+203,试炼塔,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+204,限量补给,函数,CacheArtifactLottery:getArtifactRaffleInfoRequest(204),1,P151,E14,限量与限时武装,删除,,否
+205,洗练,未匹配,未匹配,1,Y023,Y03,重塑与洗练,合并,Y01,否
+206,试炼塔,函数,CacheTower:GetTowerInfoRequest(false),1,D007,D11,试炼塔,延期,,否
+207,试炼塔,ToViewArr,UiNotice,1,M082,B11,公告、反馈与兑换码,删除,,否
+208,时装商店,函数,"XPushView(""UiShopMainOtherMall"") → CacheShop:getShoppingMallInfoReqBody(ShopType.FashionShop)",0,,E08,商店、商品与限购,延期,,否
+209,次元试炼,ToViewArr,UiTrialChallengeMain,4,M085|A022|A083|D104,D16,次元试炼与七日试炼,合并,D14,否
+210,疾速挑战,ToViewArr,UiActiveMain → requestNavigate(5)（EnumMenuViewTag.FastChallenge）,3,A065|A087|D080,D12,界限挑战与疾速挑战,合并,D02,否
+211,缺名（text_name[2342]无行）,未匹配,未匹配,1,G107,S09,好友、黑名单与他人资料,延期,,否
+212,缺名（text_name[2343]无行）,未匹配,未匹配,1,G110,S09,好友、黑名单与他人资料,延期,,否
+213,缺名（text_name[2344]无行）,未匹配,未匹配,1,G113,S09,好友、黑名单与他人资料,延期,,否
+214,内测充值返利,未匹配,未匹配,2,A023|A192,E20,首充、累充与消费返利,删除,,否
+215,基地争霸赛,函数,"达到竞赛开放等级：CacheUnionCompettion:reqGetBaseTournamentEntryReady() → XPushView(""UiUnionCompetitionMain"")",7,M811|M828|P216|D017|D244|D245|D257,S18,基地争霸与旧公会战,删除,,否
+216,世界拍卖,函数,CacheAuction:setAuctionPage(AuctionType.AT_WORLD) → CacheBourse:getBourseInfoRequest(3),1,M826,E11,拍卖与分红,删除,,否
+217,伙伴决斗,函数,CacheSchoolFight:getSchoolFightInfoReq(true),4,M827|D019|D160|D161,S05,伙伴决斗,删除,,否
+218,档案室,未匹配,未匹配,1,D184,S07,战报、回放与观战,延期,,否
+219,对战,ToViewArr,UiPVPRoomMain,4,D005|D178|D179|D182,S06,自由对战与房间,延期,,否
+220,学院测试,函数,"XPushView(""UiAnswerMatchMain"")",4,M829|D018|D168|D246,A10,学院测试与答题,删除,,否
+221,学院试炼,函数,"getNoticeOpen()：XPushViewIfNoFind(""UiSchoolBuildMain"",...) → view:requestNavigate(CacheSchoolBuild.EnumMenuTag.Show)",2,M014|A024,A09,学院挑战、建设与采购,合并,A04,否
+222,学院试炼,函数,"getNoticeOpen()：XPushViewIfNoFind(""UiSchoolBuildMain"",...) → view:requestNavigate(CacheSchoolBuild.EnumMenuTag.Show)",1,A123,A09,学院挑战、建设与采购,合并,A04,否
+223,学院任务,未匹配,未匹配,5,A124|A128|A129|A130|A131,A09,学院挑战、建设与采购,合并,A04,否
+224,学院建设,未匹配,未匹配,4,A125|A132|A133|A134,A09,学院挑战、建设与采购,合并,A04,否
+225,学院采购,未匹配,未匹配,1,A126,A09,学院挑战、建设与采购,合并,A04,否
+226,学院宝库,未匹配,未匹配,1,A127,A13,限时兑换与活动商店,合并,E08,否
+227,跨服竞技场,函数,CacheCrossArena:reqAcrossServerArenaInfo(false),4,M016|D020|D151|D194,S02,跨服竞技场,删除,,否
+228,次元试炼,函数,"未到closeTime：XPushView(""UiDimensionChallengeMain"")",15,M013|A025|A135|A136|A137|A138|A139|A140|A141|A142|A143|A144|A145|A146|A147,D16,次元试炼与七日试炼,合并,D14,否
+229,缺名（text_name[8096]无行）,函数,"CacheOtherSmallFunctions:reqQuestionData(""Open"")",1,M086,A15,调查问卷与运营通知,删除,,否
+230,终身武装卡,未匹配,未匹配,2,A028|P093,E19,VIP、月卡与终身权益,删除,,否
+231,限时补给,函数,"getSuppliesOpen()：CacheOtherSmallFunctions:reqSuppliesData(""Open"")",3,M017|A027|P169,E16,限时补给与抽取排行,删除,,否
+232,次元馈赠,ToViewArr,UiActiveMain → requestNavigate(3)（EnumMenuViewTag.DimensionGifts）,5,A063|A088|A089|A090|A091,E12,金币树与次元馈赠,删除,,否
+233,天梯活动,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+234,限时补给,ToViewArr,UiBattleStarCopyMain,2,A026|D116,A11,联动剧情、活动副本与伙伴塔,延期,,否
+235,限时武装,函数,CacheArtifactLottery:getArtifactRaffleInfoRequest(130),1,M070,E13,常规武装抽取,删除,,否
+236,限时武装,函数,CacheArtifactLottery:getArtifactRaffleInfoRequest(236),2,A043|P153,E14,限量与限时武装,删除,,否
+237,异界之门,函数,"XPushViewIfNoFind(""UiOddsWorldMain"",...) → view:requestNavigate(EnumOddsTag.DimensionDoor) → CacheDimensionDoor:setDimensionType(EnumDimensionType.Door) → CacheDimensionDoor:reqGetDimensionInstanceInfo(false, isReEnter)",2,D057|D058,D10,次元之门及分区挑战,合并,D08,否
+238,活跃度,函数,"XPushViewIfNoFind(""UiDailyLivenessMain"", EnumDailyLivenessIndex.DimesionDoor)",0,,A04,每日任务、活跃度与成就,延期,,否
+239,不稳定次元,函数,"XPushViewIfNoFind(""UiOddsWorldMain"",...) → view:requestNavigate(EnumOddsTag.DimensionDoor) → CacheDimensionDoor:setDimensionType(EnumDimensionType.Dimension) → CacheDimensionDoor:reqGetDimensionInstanceInfo(false, isReEnter)",2,D059|D060,D10,次元之门及分区挑战,合并,D08,否
+240,金币试炼,函数,"CacheTower:GetTowerInfoRequest(false,240)",2,D065|D066,D11,试炼塔,延期,,否
+241,碎片转化,函数,"XPushView(""UiGodWeaponUpPieceTransform"", CacheArtifact:getCommonCoreInfo(), CacheArtifact:getCommonCoreArmId())",1,Y173,E02,材料合成与碎片转换,延期,,否
+242,限时签到,函数,"isOpen()：XPushView(""UiLimitSignMain"")",4,M018|A029|A078|P026,A02,签到与在线奖励,删除,,否
+243,伙伴,ToViewArr,UiPartnerMain,2,M044|D162,Y19,伙伴上阵、培养与故事,延期,,否
+244,奇遇福袋,函数,"isOpen()：XPushView(""UiLimitTimeShopMain"")",3,M020|A030|P188,A13,限时兑换与活动商店,合并,E08,否
+245,玩偶魔盒,函数,限时活动开放：CacheJokeBox:getGetJokeBoxInfoReqBody(),4,M019|A031|P162|P166,E15,魔盒、扭蛋与翻牌,删除,,否
+246,武装（查看其它玩家）,未匹配,未匹配,1,G115,S09,好友、黑名单与他人资料,延期,,否
+247,限时兑换,函数,"isOpen()：XPushView(""UiLimitTimeExchangeShopMain"")",3,M021|A032|P190,A13,限时兑换与活动商店,合并,E08,否
+248,幸运翻牌,函数,"isOpen()：XPushView(""UiTurnCardsMain"")",4,M022|A033|P175|P177,E15,魔盒、扭蛋与翻牌,删除,,否
+249,回归活动,ToViewArr,UiBackFlowMain → requestNavigate(1)（EnumMenuViewTag.BackFlowHome）,2,M023|A035,A08,回归任务与福利,合并,B02,否
+250,艾琳降临,函数,已解锁且任务10059为TS_NOT_ACCEPT：UiBattleStarNPCTip；否则须已解锁且在活动期，首个附加参数为真：UiBattleStarActivity，否则：UiBattleStarCopyMain,8,M072|M073|A034|A042|A151|A152|A153|P027,A11,联动剧情、活动副本与伙伴塔,延期,,否
+251,回归活动,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+252,回归福利,ToViewArr,UiBackFlowMain → requestNavigate(1)（EnumMenuViewTag.BackFlowHome）,1,A107,A08,回归任务与福利,合并,B02,否
+253,版本介绍,ToViewArr,UiBackFlowMain → requestNavigate(2)（EnumMenuViewTag.BackFlowVersion）,2,A108|A109,A08,回归任务与福利,合并,B02,否
+254,签到福利,ToViewArr,UiBackFlowMain → requestNavigate(3)（EnumMenuViewTag.BackFlowSignIn）,3,A110|A111|A118,A08,回归任务与福利,合并,B02,否
+255,回归礼包,ToViewArr,UiBackFlowMain → requestNavigate(4)（EnumMenuViewTag.BackFlowGiftBag）,3,A112|A113|A119,E21,付费礼包、基金与限时促销,删除,,否
+256,回归好礼,ToViewArr,UiBackFlowMain → requestNavigate(5)（EnumMenuViewTag.BackFlowGoodGift）,3,A114|A115|A120,E20,首充、累充与消费返利,删除,,否
+257,活跃任务,ToViewArr,UiBackFlowMain → requestNavigate(6)（EnumMenuViewTag.BackFlowTask）,4,A116|A117|A121|A122,A08,回归任务与福利,合并,B02,否
+258,活跃,函数,CacheActive:entryActiveMenu(),2,M026|A052,A01,活动中心、推荐与预告,合并,B03,否
+259,特惠礼包,函数,"已解锁且在活动期：XPushView(""UiBattleStarCollectGiftMain"") → view:setType(2)",1,A171,E21,付费礼包、基金与限时促销,删除,,否
+260,异界之门,ToViewArr,UiOddsWorldMain → requestNavigate(3)（EnumMenuViewTag.DimensionDoor）,1,D022,D10,次元之门及分区挑战,合并,D08,否
+261,幸运扭蛋,函数,"已解锁且在活动期并达到配置527首项天数：XPushView(""UiBattleStarLuckyEggMain"")",1,A159,E15,魔盒、扭蛋与翻牌,删除,,否
+262,资源找回,未匹配,未匹配,1,A066,E06,资源找回与补偿,删除,,否
+263,回归福利,函数,"已解锁且在活动期：XPushView(""UiBattleStarCollectGiftMain"") → view:setType(1)",1,A172,E21,付费礼包、基金与限时促销,删除,,否
+264,回归福利,函数,"已解锁且在活动期：XPushView(""UiBattleStarSupportShop"") → view:setType(ShopType.BlackRockEgg)",2,A170|A174,A13,限时兑换与活动商店,合并,E08,否
+265,特供礼包,未匹配,未匹配,1,A037,E21,付费礼包、基金与限时促销,删除,,否
+266,开服比拼,ToViewArr,UiOpenServerRankMain,10,M027|A036|A193|A194|A195|A196|A197|A198|A199|A200,A03,七日目标、开服冲级与比拼,合并,A04,否
+267,开服比拼,ToViewArr,UiRoleMain（EnumMenuViewTag.FashionWarehouse未定义，不调用requestNavigate）,1,Y076,Y17,时装强化、潜能与立绘,删除,,否
+268,潜能,函数,"XPushView(""UiPotentialMain"")",1,M047,Y17,时装强化、潜能与立绘,删除,,否
+269,巅峰联赛,函数,CachePVPSummit:enterSystem(),7,M832|A039|A150|D023|D163|D164|D165,S04,巅峰联赛,删除,,否
+270,虚无之塔,函数,已解锁且任务10059为TS_NOT_ACCEPT：UiBattleStarNPCTip；否则须已解锁且在活动期，首个附加参数为真：UiBattleStarActivity，否则：UiBattleStarCopyMain,4,A160|D122|D123|D124,A11,联动剧情、活动副本与伙伴塔,延期,,否
+271,周年庆,函数,"限时活动开放：XPushView(""UiYearCelebrateMain"")",5,M028|A038|A041|A148|A149,A12,周年庆与年兽,合并,D02,否
+272,年兽,函数,"isOpen()：XPushView(""UiNianDungeonMain"")",5,M029|A040|A044|A176|A177,A12,周年庆与年兽,合并,D02,否
+280,缺名（text_name[470000]无行）,ToViewArr,UiBTGMMain → requestNavigate(1)（CacheBTGM.FirstTimeRecharge）,1,M075,E20,首充、累充与消费返利,删除,,否
+281,缺名（text_name[470001]无行）,ToViewArr,UiBTGMMain → requestNavigate(1)（CacheBTGM.FirstTimeRecharge）,0,,E20,首充、累充与消费返利,删除,,否
+282,缺名（text_name[470002]无行）,函数,ShowMessage(TEXTUI(2882)),1,M076,E18,充值、支付与代金券,延期,,否
+283,缺名（text_name[470003]无行）,ToViewArr,UiBTGMBenefitsMain → requestNavigate(13)（CacheBTGM.TopupPage）,1,M077,E18,充值、支付与代金券,延期,,否
+284,缺名（text_name[470004]无行）,ToViewArr,UiBTGMBenefitsMain → requestNavigate(14)（CacheBTGM.RealTopupPage）,0,,A02,签到与在线奖励,删除,,否
+285,缺名（text_name[470005]无行）,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+286,缺名（text_name[470006]无行）,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+287,缺名（text_name[470007]无行）,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+288,缺名（text_name[470008]无行）,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+289,珍稀值排行,函数,"XPushViewIfNoFind(""UiRarityRankingListMain"")",1,M031,S08,排行榜、全明星与珍稀值,合并,D03,否
+290,豪华首充,ToViewArr,UiBTFirstCharge,2,M032|P080,E20,首充、累充与消费返利,删除,,否
+291,天天648,ToViewArr,UiBtFree648,2,M033|P081,E18,充值、支付与代金券,延期,,否
+292,神选特权,ToViewArr,UiBTGodChoosePrivilege,3,M034|P083|P084,E19,VIP、月卡与终身权益,删除,,否
+302,神石工厂,未匹配,未匹配,0,,E07,订单工厂与材料兑换,合并,E08,否
+1023,时装商店,未匹配,未匹配,0,,X01,证据不足的孤立配置,延期,,否
+1250,神秘商店,商城请求,"CacheShop:getShoppingMallInfoReqBody(250, shopLevel)（shopLevel取首个附加参数或0）",0,,E09,营地商人,合并,D08,否
