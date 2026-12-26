@@ -447,11 +447,11 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 | 1422 | game→C | `PartyJoinRequestPush` | 队长收到入队申请 |
 | 1423/1424 | game→C | `PartyDungeonStartPush/PartyDungeonReturnPush` | 副本开始与结果后返回城镇通知 |
 | 1425 | game→C | `PartyActionResultPush` | 经有效邀请/入队申请编号关联的接受或拒绝结果 |
-| 30000 | C→town | `TownMoveReport` | 本地预测移动上报（≤10 Hz，起停/朝向变化即时） |
+| 30000 | C→town | `TownMoveReport` | 本地预测移动样本（含 30 Hz 本地逻辑帧 `sample_frame=6`，移动逐步采样；停止与纠正确认也采样） |
 | 30001 | town→C | `ScenePlayerEnterPush` | AOI 内玩家进入（外观 + 运动状态） |
 | 30002 | town→C | `ScenePlayerLeavePush` | AOI 内玩家离开 |
 | 30003 | town→C | `ScenePlayerAppearancePush` | 玩家外观变化（换装/切宠物） |
-| 30004 | town→C | `ScenePlayerStatesPush` | 固定 tick 批量状态广播（send-on-change，不含自己） |
+| 30004 | town→C | `ScenePlayerStatesPush` | 固定 tick 批量广播有序运动样本（不含自己；`tick_ms` 为广播周期） |
 | 30005 | town→C | `TownPositionCorrectionPush` | 仅发给发送者：权威位置校正 + 序号 |
 | 1302/1303 | C↔game | `EnterSceneReq/Resp` | 进入城镇；Resp 携带场景内玩家快照（外观+运动） |
 | 1308/1309 | C↔game | `LeaveSceneReq/Resp` | 离开城镇（进入本地副本等离线战斗时调用，town 据此刻推送 `ScenePlayerLeavePush`） |
@@ -479,21 +479,23 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 
 客户端入口位于 `Source/ui/party/TeamPanel`，由城镇主菜单的组队按钮打开；`PartyClient` 处理实际协议，`PartySession` 按登录和选角身份隔离消息，`PartyStore` 按队伍维护 revision 和墓碑。创建、浏览详情、申请与审批、同场景邀请、转让和离队均读取服务端事实。FGUI 源组件在 `AxmolFighter-UI/assets/Screen_Town`，发布到客户端 `Content/UI/Screen_Town`；`Screen_Battle` 的 `PartyHud` 最多显示三位队友的姓名、血量与队长标记，位于左侧摇杆上方。联网副本复用 `NetBattleMode`，每位成员使用 `BattleStartPush.local_slot` 控制自己的英雄。
 
+组队副本中，`PartyMotionPlayback` 只对远端队友的人类角色播放已确认的移动历史，并限于 Idle 与自由 walk/run 动作；追赶速度最多为实时的 3 倍。实时交互、房间切换/重入和战斗结束会使播放历史失效。本地角色、Duel、模拟状态及事件权威结果不延迟。
+
 `PartyMemberInfo` 位于 `client_game.proto`（PB.Game）：`player_id=1`、`name=2`、`class_id=3`、`level=4`、稳定 `slot=5`、`captain=6`、`profession_id=7`、`online=8`。离线 party 展示读取这些保留资料，不依赖已从地图销毁的英雄。
 
 ### 关键类型（`game_types.proto`，PB.Types）
 
 - `TownVec3`：定点坐标（字段值 / 1000 = 像素），服务端整数运算避免浮点漂移。
-- `TownVel`：速度（像素/秒，浮点），仅用于远端斜向外推，不参与权威校验。
+- `TownVel`：协议保留的速度字段（像素/秒，浮点）；不参与服务端位移预算，也不是时间线尾端外推来源。
 - `TownMovement`：`pos`（定点）+ `facing`（0=左/1=右）+ `moving` + `vel` + `state`（motion 名）。
 - `TownAppearance`：`class_id` + `name` + `level` + `fashions[]`（`position`/`config_id`）+ `pet_id` + `base_skins[]`（`position`/`res_fashion_id`）+ optional `current_weapon_id=8`（显式 0 为默认，缺失无效）；历史 `armament_id=7` 已 reserved。
-- `TownPlayerInfo`：`player_id` + `appearance` + `movement`（进入快照用）。
+- `TownPlayerInfo`：`player_id` + `appearance` + `movement` + `motion_seq=4`（进入快照用；同一玩家在场期间递增，重入沿用序列）。
 
 ### 流程
 
 1. **进入**：客户端 `EnterSceneReq`（目标 + 出生运动状态 + 非零 `enter_id`）→ game 用选中角色构造 `TownAppearance`，转发 `TownEnterSceneReq` 给 town → town 返回 `TownEnterSceneResp`（场景内玩家快照 `TownPlayerInfo[]`）→ game 绑定 town 后回 `EnterSceneResp`，请求编号原样回传。同一会话的入场编号必须递增，town 拒绝旧尝试，包括显式离开后迟到的请求。
-2. **移动**：客户端本地预测并发送 `TownMoveReport`（`client_seq` + `client_time_ms` + `movement` + `ack_correction_seq`）；town 用「位移预算（token bucket）」校验位移：预算按服务端接收时间以 `max_speed × tolerance` 恢复、上限为 `max_speed × tolerance × burst_seconds`，位移（欧氏距离）超出预算则沿方向 clamp 并只回 `TownPositionCorrectionPush`；校正回包携带该上报的 `client_seq`，客户端确认（吸附）后经后续 `TownMoveReport.ack_correction_seq` 回传，town 在收到确认前丢弃在途上报（既不校验也不推进预算时间）。
-3. **广播**：town 按固定 tick（默认 10 Hz）把「发生变化」的玩家批量 `ScenePlayerStatesPush`（条目含 `server_time_ms` 供插值），排除接收者自身。
+2. **移动**：客户端本地预测并发送 `TownMoveReport`（`client_seq` + `client_time_ms` + `movement` + `ack_correction_seq` + `sample_frame=6`）；采样帧是本地成功推进的 30 Hz 逻辑帧号，仅用帧差表示样本间隔。town 要求入场编号匹配且客户端序号、采样帧严格递增，按服务端接收时间维护位移预算；超预算位移沿方向 clamp 并回 `TownPositionCorrectionPush`。校正回包关联原 `client_seq`，客户端吸附后在后续上报确认；确认前丢弃在途上报，不校验也不推进预算时间。有效运动、停止及强制校正都生成权威样本。
+3. **广播**：town 按固定 tick（默认 10 Hz）批量发送变化玩家样本，排除接收者自身。同一玩家一批可含多条按 `motion_seq` 递增排列的样本。`server_time_ms` 是整批共用的广播时间戳，`tick_ms` 是共同广播周期，两者都不是样本间隔；样本间隔由 30 Hz 逻辑帧差表示。`StateEntry.motion_seq=4`、`elapsed_frames=5`、`reset_motion=6`；重置样本的帧差为 0，普通样本为 1–30。服务端保留有界有序待发历史；采样缺口或历史溢出时清空旧段，以新样本重置基线。
 4. **外观变化**：game 服换装/切宠物后发 `TownUpdateAppearanceReq` → town 广播 `ScenePlayerAppearancePush`。
 5. **AOI**：开启时按地面 XZ 距离维护双向订阅：进入 `aoi_radius` 收到双方完整快照，超过更大的 `aoi_leave_radius` 才退出；进入响应、状态和外观推送共用同一订阅集合。移动只检查九宫格候选及已有邻居，空格随迁移回收。两个半径同时为 0 时全场同步，且不建立全连接邻居集合；默认保持关闭，启用前须确认进入半径覆盖最大视口并留出移动预取距离。
 6. **离开**：客户端进入本地副本/决斗时发 `LeaveSceneReq`（1308）→ game 转发 `TownLeaveSceneReq`（61002）→ town 把玩家移出场景并向当前订阅邻居广播 `ScenePlayerLeavePush`（AOI 关闭时为同场景其他玩家）；返回城镇时重新 `EnterSceneReq`。
@@ -502,13 +504,13 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 ### 客户端模型（`Source/ui/town/TownSync` + `TownScreen`）
 
 - **入场消息隔离**：每次请求分配跨界面生命周期递增的 `enter_id`，只接收当前编号的响应和推送；响应前的四类远端增量按到达顺序暂存，成功时先应用全量快照再重放，失败、超时或退出时清空。首次真实服务端状态替换无时间戳的入场估计样本。`EnterSceneReq/Resp.enter_id=5`、`TownEnterSceneReq.enter_id=8`、`TownEnterSceneResp.enter_id=6`；客户端移动上报字段为 5，进入/离开/批量状态推送字段为 2，外观/校正推送字段为 3。推送编号属于接收者，由 town 在生成批次时固定；移动上报和校正也必须匹配当前编号。
-- **本地预测上报**：本地玩家发送 `TownMoveReport`（`client_seq` 递增 + `client_time_ms` + `movement` + `ack_correction_seq`），坐标按定点 `round(px × 1000)` 编码；移动中最多 10 Hz 周期上报，起停/朝向/状态变化即时上报，静止且无变化时不上报；`ack_correction_seq` 回填最近一次已应用校正的序号（新场景进入时重置为 0）。
+- **副本返城增量缓存**：返城等待窗口内暂存的城镇增量随条目保存 steady-clock 实际收包时刻；套用全量返城快照后按原收包时间重放，维持同一运动时间线。
+- **本地预测上报**：每个 `TownMoveReport.sample_frame=6` 是本地成功推进的 30 Hz 逻辑帧号；移动逐步采样，停止和强制校正确认也生成样本。坐标按定点 `round(px × 1000)` 编码；`client_seq` 递增，`ack_correction_seq` 回填最近应用的校正序号。
 - **权威校正**：收到 `TownPositionCorrectionPush` 且 `seq ≥ 最近已应用校正序号` 时，把本地玩家吸附到权威位置（直接写 `Transform`，表现层大位移走既有 teleport snap），否则丢弃过期校正；吸附后把 `ack_correction_seq` 置为该序号并强制下一帧立即上报，使服务端尽快收到确认。
-- **远端插值**：`TownSync` 为每个远端玩家维护快照缓冲（以 `server_time_ms` 为键，上限 32）；用平滑（EMA）的单调时钟偏移估计「服务端现在 = 本地单调时钟 + 偏移」；渲染时刻取「估计服务端现在 − 插值延迟」，在相邻快照间线性插值；缓冲不足时沿最近 `vel` 外推（≤ 1 tick），快照间隔超过阈值直接吸附。插值结果每逻辑帧喂入既有木偶更新路径。
-- **插值常量**：`kInterpDelayMs = 2.5 × tick`（默认 250 ms）、`kExtrapolationMs = 1 tick`（100 ms）、`kSnapGapMs = 3 × tick`、`kMaxSnapshots = 32`、`kClockSmoothing = 0.1`。
+- **远端时间线**：`TownSync` 按玩家维护有序运动样本；`motion_seq` 校验顺序，`elapsed_frames`（30 Hz 逻辑帧）还原相邻采样时长，`reset_motion`、序号缺口、采样间隔过长或缓冲超限时清理旧连续段并以新样本建立基线。批次 `server_time_ms` 与 `tick_ms` 用于估计共同播放时刻，不充当样本间隔。暂存的推送保留 steady-clock 实际收包时刻；每个渲染时刻统一采样 pose/action。到达时间线尾端后保持尾端状态，不外推，也不叠加第二层插值。
 - **外观/宠物**：远端玩家按 `TownAppearance`（`class_id → roleId`、`base_skins → baseFashion`、`fashions → equipFashion`、`current_weapon_id` 与基础职业解析武器挂件、`pet_id → 宠物`）在进入与 `ScenePlayerAppearancePush` 时应用；旧 `armament_id` 投影为历史。本地玩家宠物来自 `PetLocalState.activeId`（响应 `PetFollowChanged`）。表现层按实体维护宠物（`AvatarPresenter` 实体 → `PetFollower` 映射），离开时清理。
 - **同屏预算**：`TownCrowdSelection` 为远端玩家独立分配可见、正常动画和装饰名额，默认分别为 12 / 4 / 2；低档为 6 / 2 / 0，高档为 20 / 8 / 4。主角和场景实体不占名额。选中或交互对象优先，其次屏内近邻；正常动画名额优先给移动者。普通名单每 200 ms 重评，采用 2.5 s 驻留、距离改善门槛和视口边缘缓冲，重要对象可立即顶替但不突破上限。
-- **呈现分级**：名单内普通远端按 20 Hz 更新骨骼姿态，位置仍逐渲染帧插值；装饰名额控制宠物、光环和幻影。隐藏仅暂停呈现，保留木偶同步及完整最新外观；身体、挂件、宠物和独立层幻影均停止更新，恢复时直接定位到最新动画时间。隐藏节点最多暂存 12 个、2.5 s，超期释放；远端身体请求与实际创建每帧各最多一个，且不阻塞场景加载完成。
+- **呈现分级**：名单内普通远端按 20 Hz 更新骨骼姿态，位置仍逐渲染帧插值；装饰名额控制宠物、光环和幻影。Reduced 档的起步、停止、转向及取消隐藏边界在采样根节点立即更新，不叠加第二层 alpha，也不沿用旧纠偏；普通姿态更新仍受动画预算调度。隐藏仅暂停呈现，保留木偶同步及完整最新外观；身体、挂件、宠物和独立层幻影均停止更新，恢复时直接定位到最新动画时间。隐藏节点最多暂存 12 个、2.5 s，超期释放；远端身体请求与实际创建每帧各最多一个，且不阻塞场景加载完成。
 - **换装调度**：远端角色初建和换装共用请求额度，按实体轮转。异步返回的身体另行轮转创建，同步创建同时占用两项额度。场景、特效和本地角色的骨架创建另计。同一角色换装时保留已显示的身体，身份变化时撤下旧外观。
 - **传送门可读性**：普通远端实际遮住有效传送门保护区时缓入淡化，离开后恢复；主角及当前重要交互对象保持不透明。淡化只影响表现，不改变移动、传送或模拟规则。
 
