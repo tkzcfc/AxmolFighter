@@ -495,7 +495,7 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 
 1. **进入**：客户端 `EnterSceneReq`（目标 + 出生运动状态 + 非零 `enter_id`）→ game 用选中角色构造 `TownAppearance`，转发 `TownEnterSceneReq` 给 town → town 返回 `TownEnterSceneResp`（场景内玩家快照 `TownPlayerInfo[]`）→ game 绑定 town 后回 `EnterSceneResp`，请求编号原样回传。同一会话的入场编号必须递增，town 拒绝旧尝试，包括显式离开后迟到的请求。
 2. **移动**：客户端本地预测并发送 `TownMoveReport`（`client_seq` + `client_time_ms` + `movement` + `ack_correction_seq` + `sample_frame=6`）；采样帧是本地成功推进的 30 Hz 逻辑帧号，仅用帧差表示样本间隔。town 要求入场编号匹配且客户端序号、采样帧严格递增，按服务端接收时间维护位移预算；超预算位移沿方向 clamp 并回 `TownPositionCorrectionPush`。校正回包关联原 `client_seq`，客户端吸附后在后续上报确认；确认前丢弃在途上报，不校验也不推进预算时间。有效运动、停止及强制校正都生成权威样本。
-3. **广播**：town 按固定 tick（默认 10 Hz）批量发送变化玩家样本，排除接收者自身。同一玩家一批可含多条按 `motion_seq` 递增排列的样本。`server_time_ms` 是整批共用的广播时间戳，`tick_ms` 是共同广播周期，两者都不是样本间隔；样本间隔由 30 Hz 逻辑帧差表示。`StateEntry.motion_seq=4`、`elapsed_frames=5`、`reset_motion=6`；重置样本的帧差为 0，普通样本为 1–30。服务端保留有界有序待发历史；采样缺口或历史溢出时清空旧段，以新样本重置基线。
+3. **广播**：town 按固定 tick（默认 10 Hz）批量发送变化玩家样本，排除接收者自身。同一玩家一批可含多条按 `motion_seq` 递增排列的样本。`server_time_ms` 是整批共用的广播时间戳，`tick_ms` 是共同广播周期，两者都不是样本间隔；样本间隔由 30 Hz 逻辑帧差表示。`TownStateEntry.motion_seq=4`、`elapsed_frames=5`、`reset_motion=6`；重置样本的帧差为 0，普通样本为 1–30。服务端保留有界有序待发历史；采样缺口或历史溢出时清空旧段，以新样本重置基线。
 4. **外观变化**：game 服换装/切宠物后发 `TownUpdateAppearanceReq` → town 广播 `ScenePlayerAppearancePush`。
 5. **AOI**：开启时按地面 XZ 距离维护双向订阅：进入 `aoi_radius` 收到双方完整快照，超过更大的 `aoi_leave_radius` 才退出；进入响应、状态和外观推送共用同一订阅集合。移动只检查九宫格候选及已有邻居，空格随迁移回收。两个半径同时为 0 时全场同步，且不建立全连接邻居集合；默认保持关闭，启用前须确认进入半径覆盖最大视口并留出移动预取距离。
 6. **离开**：客户端进入本地副本/决斗时发 `LeaveSceneReq`（1308）→ game 转发 `TownLeaveSceneReq`（61002）→ town 把玩家移出场景并向当前订阅邻居广播 `ScenePlayerLeavePush`（AOI 关闭时为同场景其他玩家）；返回城镇时重新 `EnterSceneReq`。
@@ -503,7 +503,7 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 
 ### 客户端模型（`Source/ui/town/TownSync` + `TownScreen`）
 
-- **入场消息隔离**：每次请求分配跨界面生命周期递增的 `enter_id`，只接收当前编号的响应和推送；响应前的四类远端增量按到达顺序暂存，成功时先应用全量快照再重放，失败、超时或退出时清空。首次真实服务端状态替换无时间戳的入场估计样本。`EnterSceneReq/Resp.enter_id=5`、`TownEnterSceneReq.enter_id=8`、`TownEnterSceneResp.enter_id=6`；客户端移动上报字段为 5，进入/离开/批量状态推送字段为 2，外观/校正推送字段为 3。推送编号属于接收者，由 town 在生成批次时固定；移动上报和校正也必须匹配当前编号。
+- **入场消息隔离**：每次请求分配跨界面生命周期递增的 `enter_id`，只接收当前编号的响应和推送；响应前的四类远端增量按到达顺序暂存，成功时先应用全量快照再重放，失败、超时或退出时清空。`TownPlayerInfo.motion_seq` 是全量快照的运动序号水位；应用快照建立时间线基线后，FIFO 重放只接受序号大于该水位的样本，已包含在快照中的样本会跳过，避免重放重复历史。`EnterSceneReq/Resp.enter_id=5`、`TownEnterSceneReq.enter_id=8`、`TownEnterSceneResp.enter_id=6`；客户端移动上报字段为 5，进入/离开/批量状态推送字段为 2，外观/校正推送字段为 3。推送编号属于接收者，由 town 在生成批次时固定；移动上报和校正也必须匹配当前编号。
 - **副本返城增量缓存**：返城等待窗口内暂存的城镇增量随条目保存 steady-clock 实际收包时刻；套用全量返城快照后按原收包时间重放，维持同一运动时间线。
 - **本地预测上报**：每个 `TownMoveReport.sample_frame=6` 是本地成功推进的 30 Hz 逻辑帧号；移动逐步采样，停止和强制校正确认也生成样本。坐标按定点 `round(px × 1000)` 编码；`client_seq` 递增，`ack_correction_seq` 回填最近应用的校正序号。
 - **权威校正**：收到 `TownPositionCorrectionPush` 且 `seq ≥ 最近已应用校正序号` 时，把本地玩家吸附到权威位置（直接写 `Transform`，表现层大位移走既有 teleport snap），否则丢弃过期校正；吸附后把 `ack_correction_seq` 置为该序号并强制下一帧立即上报，使服务端尽快收到确认。
