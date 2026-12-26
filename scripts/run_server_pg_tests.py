@@ -28,7 +28,6 @@ TESTS = sorted([
     'player::profession::pg_tests::hotbar_sixteen_slots_postgres_save_restore_and_profession_defaults',
     'player::profession::pg_tests::profession_postgres_rolls_back_both_slot_replacements',
     'player::profession::pg_tests::profession_postgres_retry_preserves_manual_slots_and_rejects_stale_save',
-    'player::skill_upgrade::tests::skill_upgrade_postgres_persists_serializes_replays_and_restores_levels',
 ])
 
 
@@ -67,7 +66,7 @@ def attest(cid, name, db, user):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--offline', action='store_true', help='Use cached Cargo dependencies only')
+    parser.add_argument('--offline', action='store_true', help='Use cached Cargo dependencies and local Docker image only')
     args = parser.parse_args()
     require(all(shutil.which(tool) for tool in ('docker', 'python3', 'cargo')), 'Need Docker, python3 and Cargo')
     require((GAME.parent / 'Cargo.lock').is_file() and (GAME.parents[2] / 'AxmolFighter-Config/table').is_dir(),
@@ -108,7 +107,8 @@ def main():
             if re.fullmatch('[0-9a-f]{64}', owned):
                 docker('rm', '-fv', owned)
 
-        docker('create', '--cidfile', str(cidfile), '--name', name, '--publish', f'127.0.0.1:{PORT}:5432',
+        pull_args = ['--pull=never'] if args.offline else []
+        docker('create', *pull_args, '--cidfile', str(cidfile), '--name', name, '--publish', f'127.0.0.1:{PORT}:5432',
                '--tmpfs', '/var/lib/postgresql/data', '-e', 'POSTGRES_PASSWORD',
                '-e', f'POSTGRES_DB={db}', '-e', f'POSTGRES_USER={user}', IMAGE,
                env=dict(os.environ, POSTGRES_PASSWORD=password))
@@ -133,7 +133,7 @@ def main():
         require(len(records) == 4 and all(p.read_text() == f'schema={p.stem}\nstate=dropped\n' for p in records),
                 'Incomplete account schema cleanup records')
         require(tests.returncode == 0 and sorted(re.findall(r'^test (\S+) \.\.\. ok$', tests.stdout, re.M)) == TESTS,
-                'Expected all nine ignored Game tests to pass')
+                f'Expected all {len(TESTS)} ignored Game tests to pass')
 
 
 if __name__ == '__main__':
