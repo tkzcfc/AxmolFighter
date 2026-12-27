@@ -17,9 +17,17 @@ AxmolFighter/
 │       ├── 3rd/     # protobuf-lite、spine 3.4、vfs（vendored 运行时，编进客户端/战斗服/TestsHeadless）
 │       ├── net/     # protobuf-lite 生成代码和客户端网络层（yasio）
 │       ├── mugen/   # 自研战斗/动作逻辑，battle 复用（见下）
+│       ├── app/     # 应用启动、会话导航和功能入口
+│       ├── screen/  # 逻辑场景栈、加载和页面身份
+│       ├── session/ # 账号、列表、选角、重连和身份校验
+│       ├── character/ # 已确认角色档、物品实例和各业务草稿
+│       ├── party/   # 队伍状态、命令、组队副本及返城交付
+│       ├── town/    # 入城尝试、快照与增量、城镇移动
+│       ├── battle/  # 开战资格、冻结装配、重入和离场
+│       ├── core/    # 事件、音频和用户偏好
 │       ├── ui/      # FairyGUI UI
 │       ├── resource/ # 通用异步资源加载器（gameres 命名空间），见下
-│       └── utils/   # 通用工具
+│       └── io/      # VFS 与平台文件系统接入
 ├── AxmolFighter-Config/          # 自有源：table/ 配置表、ui/ 文本与开放规则、story/ 剧情、map_source/ 地图重建
 ├── AxmolFighter-Server/
 │   ├── game/        # Rust workspace：gateway / game / town / protocol / backend-framework
@@ -126,7 +134,7 @@ P2 已交付（root `d92a43c8d458275bcbb524b27b16188a812b8008`，Client `015b1a5
 
 幻影装扮（`FashionPosition::kPhantom=10`）由 `FashionResolver` 独立解析：先找时装职业行、再找公共行，`fashion.phantomId` 引用 `fashion_phantom{id, intervalMs, foreground}` 行为表，`fashion.spineUiId` 引用 `res_spine` 资源。`avatar_class` 手工维护职业动画名 `phantomIdleAnimation` / `phantomMoveAnimation` / `phantomFadeAnimation`，不从编号或前缀推导。仅已装备幻影时才输出 `AvatarDesc.phantom`（`AvatarPhantomDesc`，携带已校验的资源 id、毫秒间隔、前后景与动画名）；资源不并入身体 atlas。行为引用、正间隔、资源或动画名无效时记录错误并拒绝解析。直接在 `fashion_phantom.lua` 维护毫秒间隔和前后景。
 
-角色的创角职业 `class_id` 与当前战斗职业 `profession_id` 分开保存。城镇主菜单的「转职」入口按 `profession.baseClassId` / `parentProfessionId` 展示本职业的两个进阶分支，可反复互换；名称和说明来自 `profession.name` / `description`。切换时 game 服在同一事务内保存目标职业及其 `default_loadout`，同职业重试保留已有装配。六个进阶分支的默认栏包含各自的主动技能。正式单人副本使用当前职业及已确认的技能栏与武器；技能保存中、结果未知或存在冲突时拒绝开局。联网预热只有创角职业，没有角色身份，不能借用本机会话装配。
+角色的创角职业 `class_id` 与当前战斗职业 `profession_id` 分开保存。城镇主菜单的「转职」入口按 `profession.baseClassId` / `parentProfessionId` 展示本职业的两个进阶分支，可反复互换；名称和说明来自 `profession.name` / `description`。切换时 game 服在同一事务内保存目标职业及其 `default_loadout`，同职业重试保留已有装配。六个进阶分支的默认栏包含各自的主动技能。正式单人副本使用当前职业及已确认的技能栏与武器；技能保存中、结果未知或存在冲突时拒绝开局。普通联网预热按基础职业加载，不借用本机装配。决斗重入时，本方按原局席位冻结的职业、技能和武器预热。
 
 `profession.lua` 的 `defaultClothes` / `defaultHair` / `defaultSkin` 显式引用 `res_fashion`，0 保留对应创角选择；基础职业三项均为 0。创角选择始终保存在原字段，不因转职改写。共享纯查询 `profession::resolveBaseFashion` 从原始创角选择重建当前职业覆盖，再由已穿戴时装覆盖最终显示；兄弟职业互换和转回基础职业不继承上次外观。会话与角色预览共用 `buildCharacterFashionAppearance`，game 服为 Town 和战斗生成相同的 `base_skins` 与已穿戴时装。客户端仅在转职确认后以 `ProfessionAppearanceChanged` 刷新，服务端提交后通知 Town。新增职业字段参与配置 schema，须重打包并重启读取 Lua 的 game 服。
 
@@ -192,7 +200,7 @@ M06 指令编译器归 `AxmolFighter-Tools/config_converter/command/CommandCompi
 
 指令只在结尾键按下边沿从历史向前匹配，跳过 Neutral 和未要求的斜向，要求的斜向必须出现，其他不匹配方向中断；`↓↓` 需要中间松开产生两次方向变化。朝向锁定为首步记录的 facing。候选为已学主动指令叶子，无需装配；排序为优先级降序 > 步数降序 > 技能 id 升序，取第一个匹配且可释放者，全部不可释放时回到键本义。成功后推进 `commandHistoryFloor`，历史不再被重复利用。栏外候选以 `SkillEntryKind::Command` 和 leaf id 标识，已装配的指令条目复用其 `Hotbar` 条目；叶子 11012 已加入树 11，指令为 `←↓→<Skill>`。
 
-本地战斗、联网战斗与城镇共用 `sim/input/InputSampler`，仅采样状态及边沿；同轴对向方向键后按者优先，`hasChange` 检查变化。`ui/input/KeyBindings` 默认：方向键移动；X=Attack，C=Jump（当前基础动作 Sprint），空格=Skill，Z=Dodge，V=Crazy，B=Awaken；A/S/D/F/G/H=Hotbar1..6，Q/W/E/R/T/Y=Hotbar7..12，U/I/O/P=Hotbar13..16，N（`KEY_N`）=WeaponSkill。HUD/虚拟摇杆也只回调对应键的按下/松开。`KeyBindings::save/load/resetToDefault` 已通过 Axmol `UserDefault` 的 `input.keyBindings` 持久化整套 `KEY_NAME=InputName` 文本，`GameScreen` / `TownScreen` 启动时加载；空数据、重复物理键、未知物理键或逻辑输入（含旧 Artifact1/2）会整套拒绝、记录英文错误并把存储重置为默认，不部分合并。默认值、序列化与校验在无引擎依赖的 `KeyBindingsData`，改键界面留待设置界面。`ClickRunModeData` 按正 int64 `characterID` 生成 `input.clickRunMode.<十进制ID>`，存储文本只接受规范 `0`/`1`/`2`（`2` 在枚举校验前归一为 Run），非法文本拒绝且不改写；`ClickRunModeStore` 只用 Axmol `UserDefault` 读写，缺键不创建并视为 Run，保存只写 `0`/`1`。本机会话与城镇启动经 `resolveSessionClickRunMode` 填入 `PlayerSetup.clickRunMode`；显式离线角色、职业预热与联网仍为 Run。设置界面由设计师后续提供。
+本地战斗、联网战斗与城镇共用 `sim/input/InputSampler`，仅采样状态及边沿；同轴对向方向键后按者优先，`hasChange` 检查变化。`ui/input/KeyBindings` 默认：方向键移动；X=Attack，C=Jump（当前基础动作 Sprint），空格=Skill，Z=Dodge，V=Crazy，B=Awaken；A/S/D/F/G/H=Hotbar1..6，Q/W/E/R/T/Y=Hotbar7..12，U/I/O/P=Hotbar13..16，N（`KEY_N`）=WeaponSkill。HUD/虚拟摇杆也只回调对应键的按下/松开。`KeyBindings::save()` 通过 Axmol `UserDefault` 的 `input.keyBindings` 保存整套 `KEY_NAME=InputName` 文本。`load()` 只读，缺键使用默认值。空串、重复物理键、未知物理键或逻辑输入（含旧 Artifact1/2）会整套拒绝，记录英文错误，内存采用默认值并返回 false。`BattleScreen` 和 `TownScreen` 启动输入时调用 `loadAndRepair()`，才会修复损坏记录。默认值、序列化与校验在无引擎依赖的 `KeyBindingsData`，改键界面留待设置界面。`ClickRunModeData` 按正 int64 `characterID` 生成 `input.clickRunMode.<十进制ID>`，存储文本只接受规范 `0`/`1`/`2`（`2` 在枚举校验前归一为 Run），非法文本拒绝且不改写；`ClickRunModeStore` 只用 Axmol `UserDefault` 读写，缺键不创建并视为 Run，保存只写 `0`/`1`。本机会话与城镇启动经 `resolveSessionClickRunMode` 填入 `PlayerSetup.clickRunMode`；显式离线角色、职业预热与联网仍为 Run。`SettingsPanel` 保存前核对选角身份，写后复读。损坏值在进城前提示修复或返回登录。
 
 手机 HUD：`BattleHudPanel` / FairyGUI `Screen_Battle/SkillPad` 在右下固定普攻、跳跃、闪避，普通技能为 16 个；旧双神器按钮为历史布局。独立根节点 `weaponSkill` 绑定 `InputKey::WeaponSkill`（默认 `KEY_N`），通过 `HudView::readWeaponSkill(hudWorld(), player)` 读取入口、叶子、图标、可用性及共享 CD/充能，默认武器或无有效绑定时无武器槽，不占普通栏也不重算规则。爆气使用 `InputKey::Crazy`，觉醒仍为隐藏占位。`HotbarPager` 按 `HudView::hotbarRows` 的 `hotbar_slot.page` 分页，动态发现 `skill0`..`skill15`，按全局 `hotbarKey(index)` 绑定并隐藏空余节点；默认 16 栏均在第 1 页，第 13–16 栏的默认装配为 0。切页先松开仍按住的栏位键，页码不进入 sim；冷却读取 `HudView`。不据此宣称视觉验收完成。
 
@@ -219,7 +227,7 @@ M06 指令编译器归 `AxmolFighter-Tools/config_converter/command/CommandCompi
 
 战斗文本由 `WorldPresenter` 在既有事件接受过滤之后，按原序复制 `FightTip`、`SceneTitle`、`PortalDenied` 到专用待交付批次；`takeTextBatch()` 一次转交并清空，`textEpoch()` 标识文本入口。换房、同地图新入口或帧号倒退触发的候选在提交时先重置旧文本入口，再消费本次确认批次；`Preparing` / `Failed` 不把供给事件送入文本队列。成功的网络快照重同步和退出仍经既有显式重置清理文本；这些客户端状态不进入模拟、快照或 hash。
 
-`IBattleMode` 转发文本入口与批次；实际 `GameScreen::onLoadingRevealed()` 回调之前禁止排空，保留 HUD 创建前产生的引导文本。`BattleHudPanel` 在玩家 HUD 数据有效性判断之前处理入口清理及文本交付，揭盖后以真实秒数推进 `ui/battle/BattleTextPresentation`；该对象借用 `Screen_Battle/BattleTextPresentation` 节点，并在节点和资源包释放前销毁。传送门拒绝提示只匹配当前本地角色的完整世代句柄。
+`IBattleMode` 转发文本入口与批次；实际 `BattleScreen::onLoadingRevealed()` 回调之前禁止排空，保留 HUD 创建前产生的引导文本。`BattleHudPanel` 在玩家 HUD 数据有效性判断之前处理入口清理及文本交付，揭盖后以真实秒数推进 `ui/battle/BattleTextPresentation`；该对象借用 `Screen_Battle/BattleTextPresentation` 节点，并在节点和资源包释放前销毁。传送门拒绝提示只匹配当前本地角色的完整世代句柄。
 
 三个文本域独立读取 `/UI/fight_tips.json`、`/UI/scene_names.json`、`/UI/content_text.json`，排队记录持有查询结果副本；缺失、无效或不可显示的记录给出包含域、资源路径及具体 ID 的英文诊断。UI 文本导出器默认严格校验；经项目确认，正式发布可显式添加 `--allow-missing-battle-text`，仅对这三个域缺失的引用行或显式 `zhcn` 告警并跳过，畸形数据仍拒绝。当前已发布 186 条提示、2373 条场景名和 1 条传送门文本，其中场景 300000 为 `1-1`；仍缺 54 个实际场景标题引用及动作 `4022101` / `4022201` 引用的 FightTip `16301`，不补造文案，运行时遇到缺项报告对应 ID 的 `entry is missing`。提示记录保留原始 `nextTips`，后继缺项不使整个文本域失效。三份资源经两次真实导出逐字节一致及实际 C++ store 加载验证；新增 macOS 资源后需重新 configure/build。V5 组件已隔离发布并合入，客户端验证与整体验证门尚未完成。
 
@@ -416,10 +424,15 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
   - 纯类型统一放 `game_types.proto`（PB.Types）
 - 生成：`AxmolFighter-Tools/protoc/run_proto_gen.ps1`。客户端协议输出到 `AxmolFighter-Client/Source/net/`，服务器内部协议输出到 `AxmolFighter-Server/battle/src/protocol/`（当前 `game_town.proto` 在忽略列表）。
 - 组队协议使用 game 1320–1343 与 push 1420–1425：支持命名队伍、revision/inDungeon、稳定有序 slot、opaque invitation_id/request_id、浏览/查看/同城无队伍玩家、邀请接受/拒绝、主动申请与队长审批/拒绝、队长转让、主动离队及队长副本入口。game 维护最多 4 人的易失权威队伍状态与 30 秒请求。主动退队移除成员；异常掉线保留离线成员的稳定槽位、姓名、基础职业与转职资料并更新 online 状态，全部成员离线才解散队伍。普通离城与 town 实例丢失的在场复核规则独立保留，协调的副本往返不等同于退队。
-- 角色剧情已加入独立的已看记录协议：`CharacterInfo.story_seen=18` 使用 `int64` 故事 id；`StoryCompleteReq/Resp` 使用 1512/1513。game 服迁移 `20261209000020_character_story_seen.sql` 以角色外键级联保存正数故事 id，完成请求在事务提交后更新缓存；客户端生成代码必须由同一脚本刷新。
-- 转职使用 `ProfessionChangeReq/Resp`（1508/1509），响应返回实际职业和完整技能栏。`CharacterInfo.profession_id` 随角色列表、选角和重新登录恢复；`SkillSlotsSyncReq.profession_id` 声明保存请求所属的职业，服务端拒绝旧职业面板的迟到保存。转职与技能栏保存均受角色迁移锁和战斗状态约束。
+- 登录 1000/1001 只认 `LoginResp.account_info=6`、`server_config=5` 和 `result=7`。旧字段 3、4 及名称已保留禁用。注册 1002/1003 与创角 1200/1201 明示 `CommitStatus`。创角成功使用 `summary=4` 和 `player_id=5`，角色列表 1202/1203 使用 `roster=4`，包含玩家 ID 和摘要。两个响应均禁用原字段 3 及名称。始终区分缺失列表和已确认的空列表。
+- 选角 1204/1205 使用 `result=8` 区分普通进入、决斗重入、明确拒绝和需要重新同步。`snapshot=7` 一次返回玩家归属、角色和背包。`CharacterInfo` 禁用旧字段 9、10，装备和时装只在 `InventoryInfo` 中出现。`active_pet_id=15` 必须显式存在，0 表示不跟随。重读 1206/1207 只允许当前绑定角色，取回完整快照，客户端只更新仍待核对的域。
+- 换装 1500/1501 声明目标角色，每个部位选择已持有实例或首次穿戴的配置。空方案表示全脱。确认后整批回传衣橱，包含未穿实例。旧实例不会因换装重新编号。已发请求结果未知时先核对，禁止依靠重发判断是否成功。
+- 角色写入按目标角色和 `commit_status` 核对结果。明确拒绝不携带确认数据。结果未知或提交后需刷新时均可能返回 409，保留目标角色并用 1206 读回。回执身份、版本或内容矛盾也要核对，禁止按错误码自动重发。
+- 宠物 1506/1507 使用 `PetTarget`。每只只提交有变化的等级、星级，跟随字段可省略，显式 0 取消跟随。确认时返回涉及的完整行和实际跟随，保留未编辑行和缺配置的历史行。旧的全量覆盖字段已禁用。
+- 剧情 1512/1513 核对角色和 64 位剧情 ID。`CharacterInfo.story_seen=18` 与 `20261209000020_character_story_seen.sql` 使用同一标识。Game 按配置核验后幂等写入，控制器停止等待不会撤销已提交的记录。
+- 技能 1504/1505 传角色、职业和完整 16 槽，显式全空有效。转职 1508/1509 同时指定角色、预期原职业和目标职业，回传实际职业、完整槽位与武器。技能、转职、武器共用角色行锁。确认转职后按当前队伍和会话复核成员，实际职业变化才推进队伍版本。
 - D08 移除技能升级与等级存档，原 `SkillUpgradeReq/Resp` 消息号 1510/1511 及 `CharacterInfo` 的字段号 17 和名称 `skill_levels` 永久保留，不再复用。装配仍通过 `SkillSlotsSyncReq/Resp`（1504/1505）保存，`CharacterInfo.skill_slots=13` 与 `BattlePlayerSpec.hotbar=11` 保留，不传技能等级。历史迁移 `20261219000011_character_skill_levels.sql` 不改；`20261226000023_drop_character_skill_levels.sql` 在事务内对 `character_skill_levels` 取 `ACCESS EXCLUSIVE` 锁，设置 `row_security=off` 并要求 `READ COMMITTED`。非空即中止，须获批离线处理；仅空表才执行 `DROP TABLE … RESTRICT`，不清除技能槽位。
-- C3 武器选择使用 `WeaponSelectReq/Resp`（1516/1517）。请求为 `character_id:int64=1 / profession_id=2 / optional current_weapon_id=3`，响应为 `code=1 / message=2（英文）/ character_id:int64=3 / profession_id=4 / optional current_weapon_id=5`。仅成功且身份、职业、确认值匹配时更新选择。`CharacterInfo.current_weapon_id=20`、`TownAppearance.current_weapon_id=8`、`BattlePlayerSpec.current_weapon_id=13` 均为 OPTIONAL：显式 0 表示默认武器，缺失无效，入战冻结值须与外观一致。`CharacterInfo` 保留 11/12/19 及旧名字为 reserved，`TownAppearance` 保留 7 / `armament_id` 为 reserved；旧 1514/1515 双槽保存路径已退休，外层 11/15 字节帧头不变。
+- C3 武器选择使用 `WeaponSelectReq/Resp`（1516/1517）。请求为 `character_id:int64=1 / profession_id=2 / optional current_weapon_id=3`，响应为 `code=1 / message=2（英文）/ character_id:int64=3 / profession_id=4 / optional current_weapon_id=5 / commit_status=6`。仅成功且身份、职业、确认值匹配时更新选择。`CharacterInfo.current_weapon_id=20`、`TownAppearance.current_weapon_id=8`、`BattlePlayerSpec.current_weapon_id=13` 均为 OPTIONAL：显式 0 表示默认武器，缺失无效，入战冻结值须与外观一致。`CharacterInfo` 保留 11/12/19 及旧名字为 reserved，`TownAppearance` 保留 7 / `armament_id` 为 reserved；旧 1514/1515 双槽保存路径已退休，外层 11/15 字节帧头不变。
 - 当前存档迁移 `20261223000022_character_current_weapon.sql` 在事务内对 `characters`、`character_artifact_slots`、`character_armaments` 取 ACCESS EXCLUSIVE 锁，关闭 row-security 过滤并要求 READ COMMITTED。旧 `armament_appearance_id` 非零或 NULL、任一旧槽记录或武装库存非空都会阻断，须获批离线处理，不静默转换或丢弃。检查通过后才删除两张旧表及旧外观列，新增非负、NOT NULL、DEFAULT 0 的 `characters.current_weapon_id`。
 - **历史双槽存档/协议（非现行 C3）**：神器槽位保存曾使用 `ArtifactSlotSyncReq/Resp`（1514/1515）。请求字段 `slots=1`，每项为 `PB.Types.ArtifactSlotInfo{slot=1, armament_id=2, occupation=3, star=4}`，slot 是显式 1 基位置（1 或 2，各出现一次），空槽为全零并清除该位置；线上不携带 SkillDef/buff/cd/delay。响应字段 `code=1 / message=2（英文）/ confirmed_slots=3（服务端确认的已占用槽位，按 slot 升序，全清空时为空）/ character_id:int64=4`。当时错误码：0 成功（同一集合幂等重存）、2 未选角色/无所有权、3 槽位形状无效（超过两项、slot 越界或重复、空槽字段不全零、占用槽 armament_id<=0 或 occupation 不在 1..4 或 star 不在 1..25）、4 角色当前职业无效或槽位 occupation 与角色基础职业不匹配、5 武装不属于该角色、401 登录会话无效、405 战斗中、409 切换中、-1 内部错误。存档由迁移 `20261220000021_character_artifact_slots.sql` 新增 `character_artifact_slots(character_id, slot, armament_id, occupation, star)`（角色外键级联、slot CHECK IN (1,2)、(character_id, slot) 主键），只存已占用槽位；缺失行即空槽，不并入整表重写的 `ArmamentSync`/`character_armaments`。当时占用槽须符合角色基础职业，armament_id 校验 `character_armaments` 中存在该行（所有权），允许两个槽重复使用同一已拥有武装；服务端不加载 armament.lua，也不按 `character_armaments.star` 封顶 star。事务锁角色行后整表替换并 bump `updated_at`，提交后才更新会话缓存。`CharacterInfo.artifact_slots=19` 随创角、角色列表和选角恢复，只含已占用槽位，不补全零条目。此路径已退休，仅保留历史证据。
 
@@ -463,7 +476,7 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 
 ### 组队流程
 
-重连选回保留角色时，Game 在选角确认路径恢复该成员的在线状态，并通过 `SelectCharacterResp.party`（字段 6）返回权威队伍快照；客户端先初始化新的角色会话身份再采用该快照，不依赖可能先于选角响应到达的推送。个性化返城的 TownScreen 在构造时即按已接受的入场编号订阅增量，加载期间排队，先落地 1424 全量快照再按 FIFO 重放；零编号及其他入场代的消息不采用。离队墓碑仍保留 revision 水位，但空成员关系不阻止后续单人入本；进行中的副本状态仍禁止重复入本。
+重连选回保留角色时，Game 在选角确认路径恢复该成员的在线状态，并通过 `SelectCharacterResp.party`（字段 6）返回权威队伍快照；客户端先初始化新的角色会话身份再采用该快照，不依赖可能先于选角响应到达的推送。选角会话的 TownInbox 统一订阅 30001–30004。返城窗口内可按连接代次和入场号暂存早到消息。PartyDungeonFlow 通过场次和水位校验后才接收 1424，城镇加载完成后按快照、增量的顺序交付。缺口或溢出会阻止交付并触发恢复。离队墓碑仍保留 revision 水位，但空成员关系不阻止后续单人入本；进行中的副本状态仍禁止重复入本。
 
 1. game 会话必须已登录、选角并在 town；队长创建队伍后可邀请同一场景的在线玩家。
 2. game 在发送邀请和接受邀请前，通过 `TownSameScenePlayersReq` 复核场景归属，并再次检查 session、战斗和 town 实例，避免邀请期间离开城镇或换号。
@@ -477,7 +490,7 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 
 普通城镇切换以 town 实际接受的场景为准：同场景重入保留队伍，切换场景或确认已离开则立即退队；入场、离场响应丢失时查询权威在场快照，并校验原登录会话、绑定代次和服务生命周期，迟到响应不能修改替换会话。战斗期间拒绝普通 `LeaveSceneReq`，不能借缺少 town 绑定绕过副本迁移。组队期间拒绝切换到其他角色，同角色选择仍可进行；选角的数据库加载和缓存确认都受原会话约束。
 
-客户端入口位于 `Source/ui/party/TeamPanel`，由城镇主菜单的组队按钮打开；`PartyClient` 处理实际协议，`PartySession` 按登录和选角身份隔离消息，`PartyStore` 按队伍维护 revision 和墓碑。创建、浏览详情、申请与审批、同场景邀请、转让和离队均读取服务端事实。FGUI 源组件在 `AxmolFighter-UI/assets/Screen_Town`，发布到客户端 `Content/UI/Screen_Town`；`Screen_Battle` 的 `PartyHud` 最多显示三位队友的姓名、血量与队长标记，位于左侧摇杆上方。联网副本复用 `NetBattleMode`，每位成员使用 `BattleStartPush.local_slot` 控制自己的英雄。
+客户端入口位于 `Source/ui/party/TeamPanel`，由城镇主菜单的组队按钮打开；`PartyCommands` 接收页面命令，`net/party/PartyGateway` 负责网络请求和推送，`PartyNavigation` 管理权威入战及返城票据，`PartySession` 按登录和选角身份隔离消息，`PartyStore` 按队伍维护 revision 和墓碑。创建、浏览详情、申请与审批、同场景邀请、转让和离队均读取服务端事实。FGUI 源组件在 `AxmolFighter-UI/assets/Screen_Town`，发布到客户端 `Content/UI/Screen_Town`；`Screen_Battle` 的 `PartyHud` 最多显示三位队友的姓名、血量与队长标记，位于左侧摇杆上方。联网副本复用 `NetBattleMode`，每位成员使用 `BattleStartPush.local_slot` 控制自己的英雄。
 
 组队副本中，`PartyMotionPlayback` 只对远端队友的人类角色播放已确认的移动历史，并限于 Idle 与自由 walk/run 动作；追赶速度最多为实时的 3 倍。实时交互、房间切换/重入和战斗结束会使播放历史失效。本地角色、Duel、模拟状态及事件权威结果不延迟。
 
@@ -501,14 +514,14 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 6. **离开**：客户端进入本地副本/决斗时发 `LeaveSceneReq`（1308）→ game 转发 `TownLeaveSceneReq`（61002）→ town 把玩家移出场景并向当前订阅邻居广播 `ScenePlayerLeavePush`（AOI 关闭时为同场景其他玩家）；返回城镇时重新 `EnterSceneReq`。
 7. **game 下线**：town 记录成功进入场景的来源 game 实例。该实例 `ServerOfflinePush` 时仅移除它所管理的玩家，向 AOI 邻居广播离开并回收空场景，其他 game 实例的玩家继续留在 town。同场景重新进入成功也会更新所属 game 实例。town 自身与 gateway 断连时清空场景，再重连注册，玩家需重新进入。
 
-### 客户端模型（`Source/ui/town/TownSync` + `TownScreen`）
+### 客户端模型（`Source/town/TownSync` + `TownScreen`）
 
 - **入场消息隔离**：每次请求分配跨界面生命周期递增的 `enter_id`，只接收当前编号的响应和推送；响应前的四类远端增量按到达顺序暂存，成功时先应用全量快照再重放，失败、超时或退出时清空。`TownPlayerInfo.motion_seq` 是全量快照的运动序号水位；应用快照建立时间线基线后，FIFO 重放只接受序号大于该水位的样本，已包含在快照中的样本会跳过，避免重放重复历史。`EnterSceneReq/Resp.enter_id=5`、`TownEnterSceneReq.enter_id=8`、`TownEnterSceneResp.enter_id=6`；客户端移动上报字段为 5，进入/离开/批量状态推送字段为 2，外观/校正推送字段为 3。推送编号属于接收者，由 town 在生成批次时固定；移动上报和校正也必须匹配当前编号。
 - **副本返城增量缓存**：返城等待窗口内暂存的城镇增量随条目保存 steady-clock 实际收包时刻；套用全量返城快照后按原收包时间重放，维持同一运动时间线。
 - **本地预测上报**：每个 `TownMoveReport.sample_frame=6` 是本地成功推进的 30 Hz 逻辑帧号；移动逐步采样，停止和强制校正确认也生成样本。坐标按定点 `round(px × 1000)` 编码；`client_seq` 递增，`ack_correction_seq` 回填最近应用的校正序号。
 - **权威校正**：收到 `TownPositionCorrectionPush` 且 `seq ≥ 最近已应用校正序号` 时，把本地玩家吸附到权威位置（直接写 `Transform`，表现层大位移走既有 teleport snap），否则丢弃过期校正；吸附后把 `ack_correction_seq` 置为该序号并强制下一帧立即上报，使服务端尽快收到确认。
 - **远端时间线**：`TownSync` 按玩家维护有序运动样本；`motion_seq` 校验顺序，`elapsed_frames`（30 Hz 逻辑帧）还原相邻采样时长，`reset_motion`、序号缺口、采样间隔过长或缓冲超限时清理旧连续段并以新样本建立基线。批次 `server_time_ms` 与 `tick_ms` 用于估计共同播放时刻，不充当样本间隔。暂存的推送保留 steady-clock 实际收包时刻；每个渲染时刻统一采样 pose/action。到达时间线尾端后保持尾端状态，不外推，也不叠加第二层插值。
-- **外观/宠物**：远端玩家按 `TownAppearance`（`class_id → roleId`、`base_skins → baseFashion`、`fashions → equipFashion`、`current_weapon_id` 与基础职业解析武器挂件、`pet_id → 宠物`）在进入与 `ScenePlayerAppearancePush` 时应用；旧 `armament_id` 投影为历史。本地玩家宠物来自 `PetLocalState.activeId`（响应 `PetFollowChanged`）。表现层按实体维护宠物（`AvatarPresenter` 实体 → `PetFollower` 映射），离开时清理。
+- **外观/宠物**：远端玩家按 `TownAppearance`（`class_id → roleId`、`base_skins → baseFashion`、`fashions → equipFashion`、`current_weapon_id` 与基础职业解析武器挂件、`pet_id → 宠物`）在进入与 `ScenePlayerAppearancePush` 时应用；旧 `armament_id` 投影为历史。本地玩家宠物来自 角色确认值 `CharacterProfile::activePetId`（响应 `PetFollowChanged`）。表现层按实体维护宠物（`AvatarPresenter` 实体 → `PetFollower` 映射），离开时清理。
 - **同屏预算**：`TownCrowdSelection` 为远端玩家独立分配可见、正常动画和装饰名额，默认分别为 12 / 4 / 2；低档为 6 / 2 / 0，高档为 20 / 8 / 4。主角和场景实体不占名额。选中或交互对象优先，其次屏内近邻；正常动画名额优先给移动者。普通名单每 200 ms 重评，采用 2.5 s 驻留、距离改善门槛和视口边缘缓冲，重要对象可立即顶替但不突破上限。
 - **呈现分级**：名单内普通远端按 20 Hz 更新骨骼姿态，位置仍逐渲染帧插值；装饰名额控制宠物、光环和幻影。Reduced 档的起步、停止、转向及取消隐藏边界在采样根节点立即更新，不叠加第二层 alpha，也不沿用旧纠偏；普通姿态更新仍受动画预算调度。隐藏仅暂停呈现，保留木偶同步及完整最新外观；身体、挂件、宠物和独立层幻影均停止更新，恢复时直接定位到最新动画时间。隐藏节点最多暂存 12 个、2.5 s，超期释放；远端身体请求与实际创建每帧各最多一个，且不阻塞场景加载完成。
 - **换装调度**：远端角色初建和换装共用请求额度，按实体轮转。异步返回的身体另行轮转创建，同步创建同时占用两项额度。场景、特效和本地角色的骨架创建另计。同一角色换装时保留已显示的身体，身份变化时撤下旧外观。
@@ -519,7 +532,7 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 - **NPC 非任务对话**：类型 1/3 从一次有效身体点击开始接近；类型 2 只走真实接触进入沿分发功能，不接受点击，阻挡期间的接触不延后触发。`makeTownNpcDialogue` 从已解析的 `chatText` 候选中只选一条，不拼成多页；`NpcDialogue` 按完整 UTF-8 码点逐字显示，首次继续补全、再次继续结束，取消不计完成。对话后的功能分发只在对话已到 `Hidden`、原发生身份仍有效且无其他弹层时进行。任务接取、进度、提交与奖励仍留待后续实现。
 - **NPC 功能策略与当前配置**：`systemId.front()` 是源功能码，和 `FeatureId` 枚举序号分开；附加参数不受支持。显式映射为 `2 → Dress`、`23 → Pet`、`32 → Skill`、`85 → Profession`、`128 → Weapon`；33 不支持，不转到技能或转职。组码 7/21 沿导出配置的首个正 `subsystems` 子项解析，以最终叶子的 `openLevel` 判定开放（0 为未开放、等级不足为锁定），不猜测屏幕或 NPC 专属绑定。`closeSystemPx.front()>0` 时先检查对话前的等级门槛。只有 Ready 才经 `FeatureEntry` 打开已有面板；锁定、未开放及未知/不支持/参数无效均显示反馈，`Equip` 不在 NPC 支持映射内。当前城镇 41/42 的八个 NPC 均保持 `systemId={0}`，没有功能入口；成功完成对话只关闭，不会打开任何屏幕。
 
-- **副本入口（FGUI）**：本地角色进入传送门触发圈（`ui/town/TownPortalTrigger`，圈半径 = 门的作者半径 + 角色半径；存在 NPC 弹层、当前顶层不是本屏或输入焦点不在本屏时门控，出生在圈内或权威校正都不会制造触发，离圈再入才能重开）时，`TownScreen` 推入独立 `DungeonSelectScreen`（`Screen_Dungeon` 包）。主菜单「副本」按钮以 Stage 默认目录打开同一页面。列表点击只选择；「开始」保留所选 `copyId` 和初始 `roomId`，无队时使用会话角色与装配进入正式本地 PvE（`offlineLaunch=false`），有队时由队长发起 `PartyEnterDungeonReq`。返回点由仅客户端的 `TownReturnSource`（随战斗参数携带，绝不进入模拟快照或协议）在战后回填既有 `TownBootParams`；战斗结束不自动重开副本页。
+- **副本入口（FGUI）**：本地角色进入传送门触发圈（`town/TownPortalTrigger`，圈半径 = 门的作者半径 + 角色半径；存在 NPC 弹层、当前顶层不是本屏或输入焦点不在本屏时门控，出生在圈内或权威校正都不会制造触发，离圈再入才能重开）时，`TownScreen` 推入独立 `DungeonSelectScreen`（`Screen_Dungeon` 包）。主菜单「副本」按钮以 Stage 默认目录打开同一页面。列表点击只选择；「开始」保留所选 `copyId` 和初始 `roomId`，无队时使用会话角色与装配进入正式本地 PvE（`offlineLaunch=false`），有队时由队长发起 `PartyEnterDungeonReq`。返回点由仅客户端的 `TownReturnSource`（随战斗参数携带，绝不进入模拟快照或协议）在战后回填既有 `TownBootParams`；战斗结束不自动重开副本页。
 - **目录与启动复核**：`Source/ui/dungeon/DungeonEntry` 的 `resolveDungeonCatalog` 查询目录，`findRunnableEntry` 按类别、字符串 `entryId` 与当前等级复核开放状态、可见章节归属及 Copy → Stage → 初始 Room 链路。`groupName` 为本地化分组名，`source` 仅供诊断。正式目录仅含上述 640 条主线副本；副本页不提供「离线练习」或特殊房间练习。开发者 `--offline-room` 直进房间与无头测试 `practiceFixture()` 独立保留；其他分类及 `PracticeRoom/Unavailable` 的解析能力不代表正式发布。旧目录计数、验证结果和[特殊副本本地练习审计](Reference/特殊副本本地练习审计.md)仅为历史记录。
 
 ### 配置（`game/town/town.toml`，`[sync]`）
@@ -612,7 +625,7 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 | 60003/60004 | game↔battle | `BattleRejoinReq/Resp` | 仅 Duel 重连改绑；PartyDungeon 含 WaitingReady 均拒绝（RPC；code 0 成功 / 1 不存在 / 2 已结束 / 3 无可重返席位 / 4 非 game） |
 | 60005/60006 | game↔battle | `BattleCancelReq/Resp` | 创建后的编排失败时撤销等待就绪的房间（RPC；code 0 成功 / 1 房间不存在 / 2 已运行或结束 / 3 请求解析失败 / 4 来源不是 game） |
 | 60007/60008 | game↔battle | `BattleRemovePartyMemberReq/Resp` | 仅 Game 可调用的 PvE 单成员移除；精确关联 battle_id/party_dungeon_id/player_id/原 session_id，重复匹配幂等 |
-| 1205 | game→C | `SelectCharacterResp.rejoin`（`BattleRejoinInfo{battle_id, room_id, class_ids}`） | 仅账号有可重返的 Duel 时下发；PartyDungeon 重连走普通登录/城镇 |
+| 1205 | game→C | `SelectCharacterResp.rejoin`（`BattleRejoinInfo{battle_id, room_id, class_ids, seat}`） | 决斗重入时必须携带原局席位和冻结装配，组队副本重连走普通登录和城镇 |
 
 关键类型在 `game_types.proto`（PB.Types）：`BattlePlayerSpec`（`session_id`/`player_id`/`character_id`/`name`/`class_id`/`slot`/`camp`/`level`/`appearance`/`profession_id`(10)/`hotbar`(11)/`click_run_mode`(12，0=Run、1=WalkThenRun)；`appearance` 由 game 服用 `town_appearance_from_character` 从角色构造，与城镇外观同一份）、`SkillSlotInfo`（`slot` 是 `HotbarSlotId`，即 `hotbar_slot` 表 id；`leaf_id` 是 `skill_leaf` id，0 为空）、`BattlePlayerResult`（`player_id`/`slot`/`camp`/`win`）。
 
@@ -623,6 +636,8 @@ PartyDungeon 的既有 `reason` 仅作粗粒度结束通知：权威 FinalBoss �
 多人 PvE 的房间出生位置由共享规则确定：单个作者锚点按槽位顺序展开为确定性队形，完整多锚点配置保留各槽位作者位置；入口校验目标地图的移动范围与角色脚印，拒绝缺失或无法容纳队伍的落点。经传送门换房时，以传送门实际目的地计算队形，在拆除旧房间和扣钥匙前完成校验，失败则取消本次传送、保留旧房间与余额。单人保留作者首位置及传送落点，PvP 保留既有阵营出生与精确传送位置；不增加快照字段或修改配置格式。
 
 团灭等待时任一队员可发送 `BattleReviveReq`（20018）。Battle 校验运行中的 PartyDungeon、当前 battle id、在线且就绪的调用者及权威 `reviving/canRevive` 事实后，在下一确认帧提交既有 `ReviveCommand`；同帧多人的请求只扣一次共享复活次数。客户端通过确认帧与快照同步全员复活，不直接改写本地生命值。主动离队使用 Game `PartyLeaveReq`，经 Game-only `BattleRemovePartyMemberReq` 移除本人；直接 PvE `BattleLeaveReq` 忽略。个人返城和正常副本结束都由 game 代办并向各原会话发送个性化 1424，客户端采用其中的入场编号与玩家快照。
+
+Game 从 `create_role.hairLooks` 和 `clothLooks.skinId` 校验创角选择与默认皮肤，并用 `res_fashion` 校验资源。角色列表只批量读取已穿时装，按 `fashion.lua` 的 `id`、`occupation` 和 `position` 复核预览。Game 另读 `fashion_suit.lua` 校验可穿套装，并从 `pet.lua` 取得首次宠物目录及等级、星级上限。启动时还需要 `[tables].dir` 同级的 `story/other_story.lua` 来验证剧情 ID。
 
 game 服装配：启动时用 mlua 读取 `hotbar_slot`/`profession`/`default_loadout`/`res_fashion`，并把 `skill_leaf` 传给 `tables/selection.rs`，结合 `skill`/`weapon`/`create_role`/`avatar_class`/`res_spine` 校验选择，不加载 `skill_tree`（目录由 `game.toml` 的 `[tables] dir` 配置，相对该文件；入口 `game/src/tables.rs`）。`SkillSlotsSyncReq` 在保存前共用普通栏授权校验（错误码 3 未知栏位、4 栏位重复、5 条目无效或未授权、6 同一条目装在多个栏位）；普通栏不要求已学或持有当前武器，武器映射技能须有开放职业来源，闭源技能的全部叶别名一并拒绝。启动默认栏、读存档、转职与建房描述同样复核，battle 服建房仍用共享 `loadout::validate` 作最终边界。PvP 禁用属于施放门控，不在装配时预拒。构造 `BattlePlayerSpec` 时 `profession_id` 取角色已保存的当前职业；`hotbar` 有保存记录则下发保存的非空栏位，从未保存过则用当前职业的默认装配。历史迁移 `20261215000006_reset_character_skill_slots.sql` 清空的是旧枚举槽位，非上述 D08 等级表迁移。离线描述校验不代表数据库持久化或 C++ 服务建房验收。
 
@@ -668,11 +683,11 @@ game 服装配：启动时用 mlua 读取 `hotbar_slot`/`profession`/`default_lo
 
 1. gateway `BindServiceReq` 把新 session 绑到该 Duel battle 实例；
 2. RPC `BattleRejoinReq{battle_id, player_id, session_id}`（60003）通知 battle 改绑槽位；失败则回滚绑定。code≠0（战斗不存在 / 已结束 / 玩家不在其中）视为记录过期，丢弃后按普通选角进城镇；gateway/battle 暂不可用则本次进城镇、记录保留；
-3. `bind_battle_session` 记录新 session，`SelectCharacterResp.rejoin = BattleRejoinInfo{battle_id, room_id, class_ids}`（`class_ids` 取自开局时存入 `ActivePlayerBattle` 的参战者职业）。
+3. `bind_battle_session` 记录新 session，`SelectCharacterResp.rejoin = BattleRejoinInfo{battle_id, room_id, class_ids, seat}`（`class_ids` 取自开局时存入 `ActivePlayerBattle` 的参战者职业）。
 
-**battle 服（Duel）**：`BattleRoomManager::rejoin` → `BattleRoom::rejoin(player_id, new_session)` 改绑槽位、清断线计时、标记 `startSent=false`，并更新 session→房间路由（旧 session 之后迟到的离线通知不再影响该槽位）。此刻**不推送**：客户端还停在选角界面，没有注册监听，推送会丢。客户端进入战斗界面发 `BattleReadyReq` 后，房间在 `Running` 状态下对 `startSent=false` 的槽位补发 `BattleStartPush{resume=true}`（同一份 setup、`local_slot`、玩家列表与外观），紧接着发 `BattleSnapshotPush{frame=当前帧, world, server_time_ms}`。同一机制也让 Duel 开局超时后才入座的迟到槽位同步进当前帧。未同步的槽位不接收 `BattleFramesPush`。PartyDungeon 始终拒绝 BattleRejoin，包括 WaitingReady；不提供中途重新加入。
+**battle 服（Duel）**：`BattleRoomManager::rejoin` → `BattleRoom::rejoin(player_id, new_session)` 改绑槽位、清断线计时、标记 `startDelivery = StartDelivery::Resume`，并更新 session→房间路由（旧 session 之后迟到的离线通知不再影响该槽位）。此刻**不推送**：客户端还停在选角界面，没有注册监听，推送会丢。客户端进入战斗界面发 `BattleReadyReq` 后，房间在 `Running` 状态下对等待 `Resume` 的槽位补发 `BattleStartPush{resume=true}`（同一份 setup、`local_slot`、玩家列表与外观），紧接着发 `BattleSnapshotPush{frame=当前帧, world, server_time_ms}`。同一机制也让 Duel 开局超时后才入座的迟到槽位同步进当前帧。未同步的槽位不接收 `BattleFramesPush`。PartyDungeon 始终拒绝 BattleRejoin，包括 WaitingReady；不提供中途重新加入。
 
-**客户端（Duel）**：`AppContext` 校验 Duel `rejoin` 和当前选角身份后进入 `GameScreen`。重连与 `DuelStartPush` 均按槽位顺序将 `class_ids` 转成基础默认装配，供 `GameScreen::onPrepareLoad` 调 `gameres::addPlayerEffects` 预加载技能特效。实际装配取自战斗开始推送，不使用预热值。`NetBattleMode` 收到 `resume=true` 的开始参数后只引导帧 0 的世界并置 `m_awaitSnapshot`：此期间不推进、不对账、不开 HUD；快照到达后 `NetBattleSync::resync(frame, snapshot, sampler)` 复位到当前帧，丢弃全部待发本地输入，以快照中本地槽位的 direction/held 调用 `InputSampler::resetBaseline`（只改上次发送基线，不改变物理按键状态）。服务端已全松开而物理键仍按住时，下一次采样会补发合法按下边沿。随后用快照的 `server_time_ms` 调 `resetClock` 直接对齐时钟（估计服务器帧立即落在快照帧附近，目标帧 = 服务器帧 + 输入领先量），继续预测/对账，绝不从帧 0 重新模拟。PartyDungeon 登录不走 `rejoin`，进入 Town 后如需再次组队须等待离线槽位返回或 captain 踢出。
+**客户端（Duel）**：`SelectionRuntime` 校验 Duel `rejoin` 和当前选角身份后进入 `BattleScreen`。`DuelStartPush` 按槽位顺序将 `class_ids` 转成基础默认装配，决斗重入时本方另用 `FrozenDuelSeat` 的原局职业、技能和武器，供 `BattleScreen::onPrepareLoad` 调 `gameres::addPlayerEffects` 预加载技能特效。实际装配取自战斗开始推送，不使用预热值。`NetBattleMode` 收到 `resume=true` 的开始参数后只引导帧 0 的世界并进入 `NetBattleRecovery` 的等待快照阶段：此期间不推进、不对账、不开 HUD；快照到达后 `NetBattleSync::resync(frame, snapshot, sampler)` 复位到当前帧，丢弃全部待发本地输入，以快照中本地槽位的 direction/held 调用 `InputSampler::resetBaseline`（只改上次发送基线，不改变物理按键状态）。服务端已全松开而物理键仍按住时，下一次采样会补发合法按下边沿。随后用快照的 `server_time_ms` 调 `resetClock` 直接对齐时钟（估计服务器帧立即落在快照帧附近，目标帧 = 服务器帧 + 输入领先量），继续预测/对账，绝不从帧 0 重新模拟。PartyDungeon 登录不走 `rejoin`，进入 Town 后如需再次组队须等待离线槽位返回或 captain 踢出。
 
 ### 结束原因（reason）
 
@@ -705,41 +720,88 @@ game 服装配：启动时用 mlua 读取 `hotbar_slot`/`profession`/`default_lo
 
 ## 资源加载器（Source/resource, 命名空间 gameres）
 
-- `ResourceLoader` 异步预加载一批资源并报告进度。启动批次用它预热常驻图标，`Screen` 子类在 `onPrepareLoad()` 中声明页面资源。
-- `Resource`：资源描述基类，负责“加载什么”和持有加载结果；内置 `TextureResource` / `SpriteFramesResource` / `SpineResource` / `FguiPackageResource` / `AudioResource` / `ConfigResource` / `MapResource`，开发者可以继承它接入自定义类型。`ConfigResource` 在主线程解析全路径、工作线程反序列化；`MapResource` 只解析 `.layer` 的 JSON（`mugen::LayerRuntimeLoader::collectResources`，不建节点）再派生出 Spine/纹理/SpriteFrames/背景音乐子资源。`SpineResource` 按 ResSpine id 构造时，id 必须 `> 0` 才会走"按 id 查表"的路径（0 是"未配置"的常见哨兵值）。
+- `ResourceLoader` 通过 `state()` 区分准备、运行、成功、失败和取消。启动后根项封闭，派生子项拒绝循环依赖。进度只表示已处理工作量。启动批次用它预热常驻图标，`Screen` 子类在 `onPrepareLoad()` 中声明页面资源。
+- `Resource`：资源描述基类，负责“加载什么”和持有加载结果；内置 `TextureResource` / `SpriteFramesResource` / `SpineResource` / `FguiPackageResource` / `AudioResource` / `MapResource`，开发者可以继承它接入自定义类型。`MapResource` 只解析 `.layer` 的 JSON（`mugen::LayerRuntimeLoader::collectResources`，不建节点）再派生出 Spine/纹理/SpriteFrames/背景音乐子资源。`SpineResource` 按 ResSpine id 构造时，id 必须 `> 0` 才会走"按 id 查表"的路径（0 是"未配置"的常见哨兵值）。
 - `ResourceLoaderRegistry`：按 `ResourceType` 注册加载函数（签名 `void(std::shared_ptr<T>, const LoadTaskPtr&)`）和进度权重；`ResourceLoader::add<T>(...)` 按“类型 + key”去重，只能在 `start()` 之前调用；`LoadTask::spawn<T>(...)` 可以从一个资源内部派生子资源（受同一并发上限调度，均分计入父资源进度，不计入总权重），用于组合型资源（`FguiPackageResource` 派生图集纹理、`MapResource` 派生地图引用的各类资源）。
-- 进度：`Σ(weight_i * progress_i) / Σ(weight_i)`，权重只由注册表按类型配置（默认 FGUI 包 10、Map 10、Spine 3、Config 2、其余 1）；复杂类型可以调大权重避免进度卡在接近 100% 不动。有任务结束时才触发 `onProgress`；失败的任务也算结束，失败列表可以通过 `getFailedResources()` 轮询。
+- 进度：`Σ(weight_i * progress_i) / Σ(weight_i)`，权重只由注册表按类型配置（默认 FGUI 包 10、Map 10、Spine 3、其余 1）；复杂类型可以调大权重避免进度卡在接近 100% 不动。有任务结束时才触发 `onProgress`；失败的任务也算结束，失败列表可以通过 `getFailedResources()` 轮询。
 - 帧预算：主线程上的加载工作（启动任务、`onChildrenDone` 收尾、`runOnWorker` 的 `then`）统一排队，每帧在 `setFrameBudget`（默认 8ms）内执行，超出部分顺延到下一帧，每帧至少执行一项。
-- `ResourceLoader` 析构时先取消加载，再对已调用加载函数的资源（含失败项）调用 `releaseHold()`。`Screen` 用 `getResourceLoader()` 按需创建加载器，也可用 `setResourceLoader()` 共享外部加载器。离场时页面只释放自己的引用，其他持有者仍可继续加载。
+- `ResourceLoader` 析构时先取消加载，再对已调用加载函数的资源（含失败项）调用 `releaseHold()`。`Screen` 在 `onPrepareLoad()` 中用 `createResourceLoader()` 创建自有批次，或用 `borrowResourceLoader()` 借用已启动的外部批次。离场会取消尚未结束的自有批次，借用者只解除观察。
 - `FGUIPackageManager::load` 按路径计数，逐项取得包，失败时逆序归还本次已取得的引用。首次注册前检查 `.fui` 文件标记、压缩标志、包头长度和声明的包名，并拒绝与现有包名、ID 或路径索引冲突的包，避免覆盖常驻包。包头检查不验证完整载荷，无法保证从任意损坏的二进制文件中恢复。
-- FGUI 包始终加载描述文件。`FguiPackageResource(path, preloadTextures=true, preloadSpine=true)` 控制是否预热 ATLAS 纹理（随后 `UIPackage::getItemAsset` 接管）和 SPINE 图集页贴图；骨架只在 `fairygui::UIConfig::useSkeletonCache` 为 true 时写入 `GCache`。`preloadSpine==false` 时不预热 Spine 页贴图也不预热骨架。同一 loader 内按路径去重，第一次 add 的开关生效。`FGUIPackageManager::unload` 引用计数归零时按包内 ATLAS/SPINE 清单从 `TextureCache` / `GCache` 精确释放，不调用全量 `removeUnusedTextures` / `clearSkeletonData`。SOUND 等其他项不处理。
+- FGUI 包始终加载描述文件。`FguiPackageResource(path, preloadTextures=true, preloadSpine=true)` 控制是否预热 ATLAS 纹理（随后 `UIPackage::getItemAsset` 接管）和 SPINE 图集页贴图；骨架只在 `fairygui::UIConfig::useSkeletonCache` 为 true 时写入 `GCache`。`preloadSpine==false` 时不预热 Spine 页贴图也不预热骨架。同一路径只有预热纹理与骨架选项也一致才会去重。`FGUIPackageManager::unload` 引用计数归零时按包内 ATLAS/SPINE 清单从 `TextureCache` / `GCache` 精确释放，不调用全量 `removeUnusedTextures` / `clearSkeletonData`。SOUND 等其他项不处理。
 - `gameres::addRoleSpine(loader, roleId)`：按角色 id 预热身体 Spine。路径和缩放只来自 `mugen::AvatarPaths::resolveRoleSpine`（`battle::RoleDef::resSpineId` → `res_spine`），不再猜测城镇 `_city` 骨架，也不再给 `/hero/` 强制 0.25 缩放。
 - `gameres::addRoleEffects(loader, roleId, aiDifficulty=0)`：预热怪物 AI 技能会创建的特效 Spine，收集逻辑在 `mugen::sim::view::collectRoleEffectSpineIds`（角色配置与 AI，不含职业装配技能）。职业角色走 `gameres::addPlayerEffects(loader, setup)` / `collectPlayerEffectSpineIds(const PlayerSetup&)`，按玩家实际装配收集（经 `loadoutEntries` 换算的技能 + 已学会被动条目的 buff）。再沿 `nextSkill` / 特效 cue / 命中特效 / 子特效 / 召唤角色展开；每个 `resSpineId` 以 `SpineResource(id)` 加入 loader，和运行时 `MgSkeletonAnimation::createFromCache(id)` 共用缓存 key。
 
-### 启动与常驻资源（Source/StartupController.cpp、AppContext.cpp）
+### 启动与常驻资源（Source/app、AppContext、MainScene）
 
-1. `MainScene` 驱动 `StartupController`。每次尝试先由 `ResidentResources::acquire()` 依次同步取得 `UI/Res_Backgrounds`、`UI/Res_GeneralIcons`、`UI/Common_Base`，注册字体，再由控制器检查基础界面文件和关键控件。
-2. 启动批次异步读取 `config.bin`（已加载则跳过）和 `avatar.bin` 到批次私有对象，同时用常驻加载器预热图标包的图集。三项全部成功后才发布配置和动作归档，将 `ResidentResources` 移交给 `AppContext` 并初始化界面。销毁上下文时先拆界面树，再释放常驻加载器，最后逆序卸载常驻包。
-3. 在线启动先取得并探测 `UI/Screen_Login`，保留探测引用到 `LoginScreen` 接管。离线战斗直接请求 `GameScreen`。控制器驱动 `AppContext::update` 等待首屏导航票据，提交后在线分支才发起默认服务器连接。**启动成功（`Result::Running`）只表示首屏已挂接**，页面加载和揭盖仍可能尚未完成。
-4. 配置、动作归档或预热任务失败可重试，基础界面、登录界面或首屏提交失败进入致命错误状态。失败或退出时撤销待处理的首屏票据，释放本次持有的包、批次和仍归控制器所有的上下文。销毁批次会等待独立配置任务结束。退出优先于同帧完成，重试后忽略旧批次的按钮请求。
+1. `MainScene` 创建 `app/StartupController`。每次尝试先由 `app/ResidentResources` 同步取得 `UI/Res_Backgrounds`、`UI/Res_GeneralIcons`、`UI/Common_Base`，注册字体并检验公共组件。原生启动视图可独立显示失败和退出按钮。
+2. 启动批次将 `config.bin`（进程已有有效配置时借用）和 `avatar.bin` 读取到私有对象，同时预热图标。三项成功后，`app/LaunchOptions` 按候选配置区分在线、开发离线和参数错误。指定离线时房间和角色必须完整有效，错误只在启动层显示，无登录请求。在线还需先取得并验证 `UI/Screen_Login`，保留探测引用到首屏接管。
+3. 校验成功才在主线程发布配置及动作归档，移交常驻资源并装配 `AppContext`。启动控制器在首屏票据提交后才允许在线连接，`MainScene` 经 `takeRunningApp()` 一次性接管同一实例。`Result::Running` 表示页面已挂接，资源和揭盖可能仍在进行。
+4. 配置、动作归档或预热失败可重试。界面、参数或首屏提交失败时提供退出。失败或退出撤销首屏票据，释放本次持有的候选应用、包和批次，等待独立读取完成。退出优先于同帧完成，重试后忽略旧批次按钮。
+5. `requestStop()` 立即关闭业务事件和选角外观查询。最外层持有者执行 `shutdown()`，先停网络交付，撤窗口和页面，再释放业务对象、网络和音频，最后归还常驻包及骨架缓存。引擎重置负责回收音频后端。
 
-### Screen 加载与导航（Source/ui/core）
+平台焦点由当前 `MainScene` 投递给启动候选或已运行的实例。页面和窗口构造时显式接收会话、事件或对应编辑器。城镇、选关和战斗页通过 `GameplayServices` 传递相互跳转需要的应用期依赖。子组件按功能接收参数，不能跨角色缓存选角对象。窗口消息由所属 `UIManager` 打开，页面导航只保存原始 `ScreenOrigin` 和操作所需的身份条件。普通页面与决斗使用 `SessionController` 签发的 `SelectionKey`，队伍场次另核队伍和场次身份。
 
-- `ScreenManager` 先构造候选页并整批取得 `getPackages()` 声明的包。取包失败时旧页、控件和栈顶代次保持不变。成功后 `Switch` 清栈，`Push` 隐藏原页及所属控件，`Pop` 销毁栈顶并恢复下层。每次换顶都更新代次。
-- 需要收包的页面和控件各自持有 `NetAgent`，在 `onDeactivate()` 中解绑。页面退出前和候选页取包失败时都会停用。控件正常隐藏或被强制销毁时，在 `onHide()` 前停用一次。临时被上层页面遮挡时保留订阅。
-- `Screen::onPrepareLoad()` 后若没有加载器，直接创建内容并进入 `Active`。有加载器时先显示 `Common_Base/LoadingLayer`，在加载更新中按需启动加载器并平滑显示进度。`TownScreen` 和 `GameScreen` 用 `MapResource` 预热地图，战斗页还预热玩家和怪物特效。
-- 预加载失败时 `onResourceLoadFailed` 默认记录警告并允许继续。返回 `false` 时，有下层页面就请求退栈，栈底页则释放资源、进入 `Failed` 并提示确认退出。准备或加载中途离场也归还包和加载器引用，只有执行过 `onEnter()` 才调用 `onExit()`。
-- 加载进度收尾后，页面在遮盖下创建正式内容并调用 `onEnter()`。后续正常执行 `onUpdate()` 和控件更新后，栈顶页仍未离场且 `isReadyToReveal()` 为真才调用 `onLoadingRevealed()`，再次确认未离场后撤盖。`Switch` 后也要等新页正常更新且未离场才调度 `SpineSkeletonCache::purgeUnused()`。
-- `AppContext` 先更新 `PartyClient`，再更新 `ScreenManager`。导航请求返回 `NavigationTicket`，在 `Pending` 且尚未开始提交时可取消。普通页面请求校验栈顶代次和会话身份，同轮同动作同目标的重复请求共用首份参数和票据，冲突请求被拒绝。`Loading` 期间普通导航只允许退栈。
+### 角色数据的读取与发布
+
+`AccountSession` 只持有账号及大厅摘要。`SessionGateway` 解码后由 `SelectionBuilder` 核对归属、职业、16 个槽位、背包实例、队伍和决斗授权。`SessionController` 在主线程安装 `SelectedSession`，一次发出 `SelectionReady`。业务按 `SelectionKey` 重读，旧窗口和旧请求不能借同名或同 ID 的新身份继续执行。服务器明确授权的决斗可覆盖冷登录的选角目标，断线恢复还需与原角色及场次一致。
+
+`CharacterSession` 维护确认档与 `CharacterInventory`。`OutfitEditor` 持有试穿草稿和在途目标。提交后关窗不撤请求，成功才更新衣橱和已加载的大厅摘要。切号销毁恢复材料，断线仅保留已确认目标与必要的核对资料。首次技能、宠物和装备在 Game 创角事务中建立。客户端选角不补写。16 个显式空栏保持为空，历史缺行档案需另行核实。
+
+换装提交回执丢失后只允许核对结果。核对期间禁用重复操作，核对失败可再次读取或确认返回登录。离开当前选角时，旧确认框立即失去操作权限。服务端明确拒绝且未写入时，临时场景占用允许手动重试，角色类型变化则需重新登录。组队返城先发布地图，再交付同次入场的快照与缓存增量，完成揭盖后才能进入排队的下一场。
+
+### 事件和偏好
+
+- `core/event/Subscription.h` 的移动式订阅随持有者析构或 `reset()` 撤销。事件派发固定本轮成员，每次执行前复核存活，嵌套派发独立取样。
+- `core/preferences/AccountHintStore` 只保存已确认的登录名。设备键位读取和显式修复分开。`session/SelectionKey.h` 组合账号代次、玩家 ID、角色实例 ID 与选角代次，确认移动设置前核对完整身份。同一角色重新选中后，旧页面也失去写入资格。
+- `core/audio/AudioManager` 区分逻辑句柄和后端播放 ID。应用每帧末尾核对无完成通知的失效播放，后台暂停与剧情暂停分别维护。
+
+### 网络收发与连接恢复（Source/net）
+
+- 每帧 `AppContext` 先调用 `NetClient::poll()`，再更新 `GatewayConnection`、队伍、场景和窗口。`YasioClient` 将原始分块交给各自通道的 `FrameCodec::Stream`，按网络字节序验证长度并提取完整帧。即使末尾紧跟断开事件，同批完整帧也按接收顺序派发。超时扫描在收包之后执行。
+- `GatewayConnection` 独占服务表及连接验证。全量快照按对应请求键替换，增量仅影响指定服务与实例。Game 在线后开放业务请求。连接、重试等待、恢复登录和选角共用 15 秒预算，重试间隔 3 秒，使用每个实例的单调时钟。
+- `RpcTraits` 显式登记请求应答配对，单向消息另列。`RpcClient::call` 同步拒绝时返回 `RpcFailure`，没有回调。已受理请求由业务持有 `RequestHandle`，按连接代次和正流水号撤销。`RequestTracker` 使同批失败在交付前仍可取消。是否可能已经发送和服务端是否提交分别判断。
+- `PushRouter` 按推送类型订阅，接收者只借用解码值。业务通过 `game::Subscription` 撤销。城镇返场暂存消息保留原始接收时间，队伍监听在确认选角后按该角色身份绑定。
+
+### 账号与角色大厅（Source/session、Source/app）
+
+- `SessionController` 受理登录、注册和选角。一次点击只保留一次尝试，握手完成后重新核对原窗口和输入。发送后超时、回包不可信或取消且无法排除服务端已绑定时，废弃物理连接。注册成功后仍需登录。账号提示只在成功登录后更新。
+- `AccountSession` 持有服务端确认的玩家、账号名、昵称、角色上限和 `CharacterRoster`。大厅按账号代次、列表版本和角色实例 ID 绑定预览，重排后仍按 ID 高亮。列表没有装备、技能、宠物或剧情副本。创角回执无法确认时先通知观察者，再按原账号补读一次列表。关窗不取消已受理的创角。
+- 每次成功登录都签发新的 `AccountEpoch`。断线撤销旧身份，`RecoveryContext` 仅保留重验所需的登录资料和最后确认的角色。退出、被顶替、维护和停机销毁恢复资料。网关连接就绪时先监听 1400，再发送登录请求。当前选角返回 401 并明确要求重新同步，或当前列表、创角返回会话失效，都会清除恢复资格。旧回包、其他队员的状态码不能让新账号退出。`SessionNavigation` 持有提示和导航票据。大厅资源加载失败只重试切页。
+
+### Screen 加载与导航（Source/screen）
+
+- `Screen` 是应用的逻辑场景。引擎的 `MainScene` 持有应用。`ScreenManager` 先取包并预检候选根和加载层，提交前复核来源与守卫。失败时保留旧页。`Switch` 清栈，`Push` 隐藏原页及所属窗口，`Pop` 还原下层。每次换顶都更新 `ScreenGeneration`，同一页面复顶也不会重新接受旧操作。
+- 普通导航用发起时的 `ScreenOrigin` 调用 `switchFrom`、`pushFrom` 或 `popFrom`。`ScreenId` 在页面存续期间稳定，窗口按它归组。`onPrepareLoad()` 在预检通过并提交后才绑定业务。自有加载批次随离场取消，借用批次只解除观察。
+- 资源失败默认阻止进入。只有能保证降级展示的具体页面才可覆盖 `onResourceLoadFailed` 继续。失败时按栈状态退回或提示退出。只有执行过 `onEnter()` 才调用 `onExit()`。
+- 加载进度收尾后，页面在遮盖下挂载已预检的正式内容并调用 `onEnter()`。后续正常执行 `onUpdate()` 和控件更新后，栈顶页仍未离场且 `isReadyToReveal()` 为真才调用 `onLoadingRevealed()`，再次确认未离场后撤盖。`Switch` 后也要等新页正常更新且未离场才调度 `SpineSkeletonCache::purgeUnused()`。
+- `AppContext` 先更新 `PartyNavigation`，再更新 `ScreenManager`。导航请求返回 `NavigationTicket`，在 `Pending` 且尚未开始提交时可取消。普通页面请求校验栈顶代次和会话身份，同轮同动作同目标的重复请求共用首份参数和票据，冲突请求被拒绝。`Loading` 期间普通导航只允许退栈。
 - `ScreenManager::update` 在页面、控件和揭盖回调结束后的尾部安全点统一提交。按 `SessionReset > Return > Entry > Page` 排序，同级保持登记顺序，权威请求各自校验有效性。每轮最多执行一次栈操作，结果为 `Committed` 或 `Rejected`，其余待处理票据转为 `Expired`。提交期间新增的请求留到下一轮。
 - `UIManager::requestBack()` 优先处理最上层正在显示的控件，只有 `Visible` 且所属页未离场时才调用 `onBack()`。开合动画和连接遮罩都阻止返回穿透。无控件遮挡时才交给可见栈顶页，加载遮盖期间须同时满足 `canPop()` 和 `allowsLoadingBack()` 才能退栈，否则由未遮盖的 `Active` 页处理 `onBack()`。
+- `ui/core/UIWindow` 通过 `UIManager::openFor` 指定页面或全局流程归属。`WindowStack` 计算显示与交互顺序，`ComponentBinding` 在挂载前验证关键导出、子控件和控制器。`app/FeatureEntry` 路由功能入口，`SettingsPanel` 继续使用原有 `ClickRunModePanel` 导出名。
+- `ui/input/InputFocus` 由应用持有，页面以 `InputLease` 接收输入。旧租约无法释放新页面按键。平台失焦、转后台和会话失效会释放按住状态。
 - 离线副本 `LocalBattleMode`、联机 PvP `NetBattleMode` 与 `TownScreen` 都跑在 `mugen::sim` 上。
 
-### 角色编辑与保存（Source/ui/progress）
+### 城镇、队伍和战斗入口
 
-`AppContext` 在选角确认后按角色装载进度。C3 由 `WeaponSave` 管理单个武器选择，`FashionSave` 管理时装，`SkillSave` 协调技能槽和转职，宠物持有独立的 `InventorySave`；`ArtifactSave` 与武装库存保存属于历史路径。面板关闭时解除观察，已提交请求由对应业务继续处理。入战只读取当前角色、职业匹配的确认值；武器需通过资格复核并取得战斗 lease，冻结该次选择。
+- `Source/town/TownEntry` 记录普通入城尝试和错误，城镇被选关页盖住时保留失败。`TownInbox` 负责订阅和排队，`TownSync` 负责快照、远端运动和外观。位置校正单独校验本人已上报的序号。
+- `Source/party/PartySession` 复用选角身份。`PartyStore` 管理当前队伍与版本，`PartyActions` 管理邀请和申请，`PartyDungeonLedger` 按场次核对参与和返城。`Source/ui/dungeon/DungeonStart` 对绘制与点击使用同一判定，队伍变化会让旧触点失效。
+- `Source/battle/BattleLaunch` 在单人入口冻结已确认的装配、跟随和外观，联网入口接收已授权的场次。页面预检拒绝时，服务器已接受的场次仍保留占用。决斗重入授权在排入导航时一次性消费，原局持有的对手资料须与实际开局匹配。`BattleScreen` 在切页后向对应模式移交一次租约。开发离线使用显式角色，不依赖在线会话。
+- `Source/battle/BattleExit` 区分加载期间的离场意图、投降、组队等待返城和本地退出。组队只能由匹配的 1424 返城。单人副本仅在返城时取整来源坐标，重开被拒后可用原结算再次选择。离线结束回到 `OfflineEntry`。
+- `NetBattleStart` 复核冻结的席位，`NetBattleRecovery` 控制等待快照和追帧，`BattleEndingFlow` 等待实际终局画面。`BattleHudPanel` 将操作区和队友显示分别交给 `BattleControls`、`PartyHud`。
 
-保存期间暂缓换角。武器发送后若超时、断线或确认身份/值无效，`WeaponSave` 进入 Unknown，阻断后续写入与新的入战；未发出或明确拒绝不视为成功。重新取得当前角色的新会话确认后才恢复，成功响应只更新确认模型并按变化发 `WeaponChanged`。历史神器保存曾允许服务端确认后独立重试角色缓存文件；该本地写盘重试流程不属于当前 `WeaponSave`。
+### 角色编辑与保存
+
+`Source/session/SessionController` 管理一次登录中的选角和恢复。每次选角发布新的 `SelectionKey`，包含登录代次、玩家、角色和选角代次。角色列表保存摘要，当前角色的 `CharacterSession` 持有详情和唯一的实例背包。窗口读取确认值并向所属业务提交命令，关窗只结束观察。
+
+| 目录 | 职责 |
+|---|---|
+| `Source/character/inventory`、`outfit` | 管理物品实例、试穿草稿和确认衣橱。外观渲染共用 `ui/progress/SessionFashionAppearance` |
+| `Source/character/loadout` | `LoadoutEditor` 串行处理技能、转职和武器，原子确认整组数据 |
+| `Source/character/pet` | `PetEditor` 按字段合并后续目标。只在跟随确认值变化时刷新城镇 |
+| `Source/character/story` | `StoryProgress` 按剧情 ID 处理提交和读回。播放与恢复由战斗页控制 |
+| `Source/battle` | `BattleAdmission` 分配独占的 `BattleLease`。`DuelRecovery` 依据选角授权和原局证据核对重入 |
+
+提交后校验身份、操作序号和响应内容，再通过 `CharacterSession::applyConfirmed` 发布。可能已写入时只回查待核对的域。一个域的旧读回不能覆盖其他域的新确认值。重新登录后按服务端实际内容核对，过期窗口无法继续写入。
 
 ## 编码规范
 
