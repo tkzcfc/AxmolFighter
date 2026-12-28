@@ -4,4 +4,4 @@ project_doc_max_bytes = 131072
 [agents]
 enabled = true
 # Upper bound only. The host may expose fewer slots.
-max_concurrent_threads_per_session = 15
+max_concurrent_threads_per_session = 8

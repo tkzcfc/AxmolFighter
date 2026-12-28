@@ -13,6 +13,7 @@ AxmolFighter/
 ├── .codex/                       # Codex 项目配置、专业子代理与会话启动提示
 ├── .agents/skills/               # 项目技能及 FairyGUI 参考资料和动效模板
 ├── reports/deepwork/             # Codex 本地任务检查点，进度文件不入库
+├── AxmolFighter-Godot/           # 独立的 Godot 新客户端 Demo，非相关会话默认跳过
 ├── AxmolFighter-Client/          # C++ 客户端（Axmol 引擎 + CMake）
 │   └── Source/
 │       ├── AppDelegate.cpp / MainScene.cpp   # 入口
@@ -58,6 +59,8 @@ AxmolFighter/
 
 ## Codex 项目协作
 
+**新客户端 Demo 的阅读范围：** 只有用户明确要求参与 Godot 新客户端 Demo 的会话，才按 `AxmolFighter-Godot/AGENTS.md` 读取相关文档。其他会话及其子代理在启动、恢复、搜索和索引时均跳过该子仓库及其交接记录，不读取其中任何文档。普通客户端任务仍以 `AxmolFighter-Client/` 为准。
+
 从本仓库根目录打开受信任的项目。先读根目录和目标路径各级 `AGENTS.md`，修改共享战斗核心时也要读 `AxmolFighter-Client/Source/mugen/AGENTS.md`。子模块单独打开时请核对根项目规则与技能是否已加载。专业角色定义在 `.codex/agents/`，沿用会话模型，按任务需要和可用并发分工。可选的 `SessionStart` 钩子只输出协作提醒，在 Codex CLI 通过 `/hooks` 审阅并信任后生效。
 
 | 任务 | 可直接输入的示例 |
@@ -68,6 +71,12 @@ AxmolFighter/
 | 取证与仓库状态 | `$reference-analysis` 按文档引用追溯行为，`$multi-repo-git` 盘点主仓、子模块与嵌套 Content |
 
 OpenCode 的 `.slim/deepwork/` 只用于读取指定任务的历史记录。Codex 将新检查点保存在 `reports/deepwork/<任务名>/progress.md`。两个会话并行时分开写入范围，生成物、构建目录和子模块指针也要分配给唯一负责人。
+
+### Council 专家会审
+
+例如输入 `$council 比较逐次补偿和首败补偿，评估玩家体验与奖励预算，只讨论`。主持人按议题选择玩法策划 `game_designer`、数值策划 `numerical_designer`、战斗策划 `combat_designer`、交互设计 `ui_designer` 和相关工程专家。先独立提案，随后由专家与 `critic` 交叉质疑，提案者回应并修订，`oracle` 与主持人综合决策，最后由独立的 `reviewer` 验收。详见 [Council 工作流](.agents/skills/council/SKILL.md)。
+
+单独会审默认在对话中返回结论。可写的 `$deepwork` 任务将会审报告放在 `reports/deepwork/<任务名>/council/<议题名>.md`，并从检查点链接。只读任务不写文件。
 
 ## 战斗核心（mugen）
 

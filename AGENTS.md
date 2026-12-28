@@ -1,5 +1,9 @@
 # AxmolFighter — Agent Guide
 
+**新客户端 Demo：默认不读取**
+
+只有用户明确要求当前会话参与 **Godot 新客户端 Demo** 时，才进入 `AxmolFighter-Godot/` 并按其 `AGENTS.md` 读取相关文档。其他会话及其子代理默认跳过整个子仓库：启动、上下文恢复、全仓搜索和文档索引时都要排除该目录，不读取其中的任何文档（包括 `AGENTS.md`、`README.md`、`docs/`）或该 Demo 的交接记录。普通“客户端”任务指 `AxmolFighter-Client/`。跨仓 Git 盘点可核对指针与状态，无需读取 Demo 文件内容。
+
 A fighting game. The client is C++ on the Axmol engine. The backend is Rust microservices plus a C++ battle server. One battle core, `AxmolFighter-Client/Source/mugen`, is compiled into both the client and the battle server.
 
 The main architecture doc is `README.md`, written in Chinese UTF-8. In PowerShell, read it with `Get-Content -Encoding utf8`. **Update README.md** when you change the directory layout, protocol constants, frame format, service_id, config pipeline or mugen architecture.
