@@ -16,3 +16,6 @@
 [submodule "AxmolFighter-Client"]
 	path = AxmolFighter-Client
 	url = git@github.com:tkzcfc/AxmolFighter-Client.git
+[submodule "AxmolFighter-Godot"]
+	path = AxmolFighter-Godot
+	url = git@github.com:tkzcfc/AxmolFighter-Godot.git
