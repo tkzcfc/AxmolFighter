@@ -32,6 +32,7 @@ AxmolFighter/
 │       ├── resource/ # 通用异步资源加载器（gameres 命名空间），见下
 │       └── io/      # VFS 与平台文件系统接入
 ├── AxmolFighter-Config/          # 自有源：table/ 配置表、ui/ 文本与开放规则、story/ 剧情、map_source/ 地图重建
+│   └── archive/legacy/           # 三份旧表原件，仅供历史查证，不参与重建
 ├── AxmolFighter-Server/
 │   ├── game/        # Rust workspace：gateway / game / town / protocol / backend-framework
 │   └── battle/      # C++ 战斗服（复用客户端 mugen）
@@ -88,7 +89,7 @@ OpenCode 的 `.slim/deepwork/` 只用于读取指定任务的历史记录。Code
 | `conf/` | 配置结构体、`Config` 加载、职业 id 换算（`TypeConversions`）、职业链与技能树归属（`ProfessionRules`） |
 | `avatar/` | 角色表现：逻辑侧（`MotionPlayer`、外观解析、`AvatarPaths`）在根目录，渲染侧在 `avatar/render/` |
 | `render/` | 仅客户端：Spine 后端、`LayerRuntimeLoader`、`VirtualCamera`；战斗表现在 `render/battle/`（`WorldPresenter` 与 `AvatarPresenter`/`MapPresenter`/`CameraDirector`/`DisplaySpinePresenter`/`BuffSpinePresenter`/`RoleBubble`/`SoundPlayer`/`HurtNumber`/`DebugDraw`）。角色/特效/宠物挂地图 `.layer` 的 entity 层，全屏 Spine 使用屏幕层，对话气泡、飘字与调试框使用表现 overlay |
-| `sim/` | 唯一 ECS 战斗与城镇模拟实现（命名空间 `mugen::sim`，设计见 `DESIGN.md`，S0–S8 全部完成）：`Schedule.h` 的 `kSchedule` 是唯一帧调度表（13 个阶段 P0–P12），系统为 `XxxSystem.cpp` 中的 `void runXxx(World&)`，系统间只通过组件与 `EventQueue` 单例通信。覆盖出生/房间进入（含 PVP 阵营左右出生与 `pvpHpScale` 血量倍率）、位移与地图钳制、类型化技能条目与时间轴（固定动作、装配栏、指令及怪物条目由 `SkillEntryKey` 标识；含取消窗口连招，PVP 按 `skill_leaf.pvpForbidden` 禁用条目，受击释放由 `castWhileHit` 配置，sorder/次数/链/模式、HoldRelease、特效全部寿命语义、召唤与攻击变身、定身 TimeStop、片段位移策略落地/撞墙/刹停 EndClip 与 Pass 穿墙）、3D 碰撞盒与命中微管线（伤害公式含 `pvpHurtRate`、顿帧、受击/受击恢复/死亡状态机、PVP 连击伤害保护 `hitProtect` 与英雄浮空保护、怪物尸体贴地销毁与缺失位移兜底、连击计数与评价等级 `ComboMeterComponent` + `ComboExpScale`、受击/命中 EP 回复、AI 仇恨累加）、PVE/PVP KO 慢放与超时结算、Buff op 解释器（`sim/buff/`：`BuffComponents.h` 持 `BuffListComponent`/`AbilityListComponent`/`ComboMeterComponent`；`BuffRules.h/.cpp` 准入/移除/触发/周期；`BuffEval.cpp` 求值 `ValueExpr`/`Predicate`；`BuffOps.cpp` 执行 op；技能目标由转换器降为类型化 `SkillEntryKey`；`BuffInternal.h` 解释器内部状态；`BuffTickSystem` 在 P2 推进，顿帧期间 buff tick 继续，DESIGN §3.4）、DebugSinkSystem 追踪行导出效果摘要。怪物 AI 在 `sim/ai/`，PVE/PVP 房间流程在 `sim/room/`（含跨房间 `CopyRunState`）。表现事件与只读视图层（`sim/present/PresentationEvent.h`、`sim/present/PresentationSystem.cpp`、`sim/view/{WorldView（含 BuffPresentationView、readProtectionOutline）,HudView,DebugView}`、`sim/input/InputSampler`、`sim/replay/Replay` v28；当前 snapshot32/setup4）。回滚与帧同步权威网络层（`sim/rollback/RollbackSession`、`sim/net/{NetCodec,LockstepAuthority,NetBattleSync}`）。客户端与战斗服都链接 `mugen::sim`（离线 `LocalBattleMode` + 联机 `NetBattleMode` + 城镇 `TownScreen`/`TownSync`，严守 P-7 边界）。变身按目标角色切换骨架与动作文件，变回原角色时恢复原有时装。有意未做：技能组/变化；部分晶体、神器冷却类 Buff 和可控特效仍为空操作 |
+| `sim/` | 唯一 ECS 战斗与城镇模拟实现（命名空间 `mugen::sim`，设计见 `DESIGN.md`，S0–S8 全部完成）：`Schedule.h` 的 `kSchedule` 是唯一帧调度表（13 个阶段 P0–P12），系统为 `XxxSystem.cpp` 中的 `void runXxx(World&)`，系统间只通过组件与 `EventQueue` 单例通信。覆盖出生/房间进入（含 PVP 阵营左右出生与 `pvpHpScale` 血量倍率）、位移与地图钳制、类型化技能条目与时间轴（固定动作、装配栏、指令及怪物条目由 `SkillEntryKey` 标识；含取消窗口连招，PVP 按 `skill_leaf.pvpForbidden` 禁用条目，受击释放由 `castWhileHit` 配置，sorder/次数/链/模式、HoldRelease、特效全部寿命语义、召唤与攻击变身、定身 TimeStop、片段位移策略落地/撞墙/刹停 EndClip 与 Pass 穿墙）、3D 碰撞盒与命中微管线（伤害公式含 `pvpHurtRate`、顿帧、受击/受击恢复/死亡状态机、PVP 连击伤害保护 `hitProtect` 与英雄浮空保护、怪物尸体贴地销毁与缺失位移兜底、连击计数与评价等级 `ComboMeterComponent` + `ComboExpScale`、受击/命中 EP 回复、AI 仇恨累加）、PVE/PVP KO 慢放与超时结算、Buff op 解释器（`sim/buff/`：`BuffComponents.h` 持 `BuffListComponent`/`AbilityListComponent`/`ComboMeterComponent`；`BuffRules.h/.cpp` 准入/移除/触发/周期；`BuffEval.cpp` 求值 `ValueExpr`/`Predicate`；`BuffOps.cpp` 执行 op；技能目标由转换器降为类型化 `SkillEntryKey`；`BuffInternal.h` 解释器内部状态；`BuffTickSystem` 在 P2 推进，顿帧期间 buff tick 继续，DESIGN §3.4）、DebugSinkSystem 追踪行导出效果摘要。怪物 AI 在 `sim/ai/`，PVE/PVP 房间流程在 `sim/room/`（含跨房间 `CopyRunState`）。表现事件与只读视图层（`sim/present/PresentationEvent.h`、`sim/present/PresentationSystem.cpp`、`sim/view/{WorldView（含 BuffPresentationView、readProtectionOutline）,HudView,DebugView}`、`sim/input/InputSampler`、`sim/replay/Replay` v29；当前 snapshot33/setup4）。回滚与帧同步权威网络层（`sim/rollback/RollbackSession`、`sim/net/{NetCodec,LockstepAuthority,NetBattleSync}`）。客户端与战斗服都链接 `mugen::sim`（离线 `LocalBattleMode` + 联机 `NetBattleMode` + 城镇 `TownScreen`/`TownSync`，严守 P-7 边界）。变身按目标角色切换骨架与动作文件，变回原角色时恢复原有时装。有意未做：技能组/变化；部分晶体、神器冷却类 Buff 和可控特效仍为空操作 |
 
 无头目标（`AxmolFighter-Client/TestsHeadless`）构建 `mugen_sim_tests`（覆盖 core 数学/反射/ECS、config/avatar、sim 系统、Buff、技能、输入/指令、AI、房间、连击、表现/视图/城镇、回滚/帧同步/网络）和 `mugen_sim_cli`（`run-summary`、`compare-summary`、`compare-scenario`、`run-ai-room`）。P2 阶段记录的历史契约为快照28/回放21/setup2：v28 在 v27 的 Ability 布局上追加反射的 `RoomEvent.portalEntity` 与 `PortalDenied.portalEntity`，分别保留实际传送门世代句柄和被拒绝角色身份，并使 PortalDenied 映射/快照/hash 可往返；v27 的 Ability 字段最初作为 INERT 前置布局引入，现已承载限定的准入/绑定、活动相位、根特效生命周期及持有者暴击作用域，规则与边界见 DESIGN §5.10。26/19 保留为 S4c/S4d 布局历史：在 v25/v18 F2a 布局上，既有 `BuffListComponent` 的 `summonDeathHook{holder, serial}` / `dummyRattleSerial` 已用于 S4c 限定的绑定/bye/rattle 归属；PlayerSetup.clickRunMode 保持 setup2，非完成 P3。父级 S4c 历史汇总为 focused17/9257、fullDebug924/392265、Releasebattle1034，rules 退出0；转换器全部 selftest 与 canonical pack/verify 已完成。当时 CLI 为72/74，仅保留已按源证据协调的 Mage min/max 例外；完整比较日志与两份 actual 导出均与已接受的 S4b 输出逐字节一致，不是74/74或 golden 一致。S4c 实施 Oracle2/3 已以 APPROVE WITH LIMITS 闭合。父级 S4d 早期验证为 Debug945/945 用例、397192/397192 断言；最终执行为 Debug946/946 用例、397303/397303 断言，Release battle1034 PASS/0 FAIL、rules 通过，转换器全部 selftest 与 canonical pack/verify 通过记录保留；显式重建 CLI 为72/74，仅有上述 Mage min/max 失败，完整比较日志与已接受的 S4c 逐字节一致。S4d 未重新导出 actual，不宣称新的 actual 或 golden 一致。S4d 实施 Oracle2/3 已 CLOSED APPROVE WITH LIMITS，S4e 初次实施 Oracle1/3 已 CLOSED APPROVE WITH LIMITS；P3 未完成，无 Gate3、本轮提交/推送或 golden 重写。P2 已交付（root `d92a43c8d458275bcbb524b27b16188a812b8008`，Client `015b1a52f9a2139649a559e94f756a5aa221f043`）；自动化验证结果如下；Gate2 与结构审查已通过并记录非阻塞限制，无推送，无实机视觉验收。
 
@@ -153,7 +154,19 @@ P2 已交付（root `d92a43c8d458275bcbb524b27b16188a812b8008`，Client `015b1a5
 
 2026-12-16 历史输入域升级：扩至 16 个普通技能键，`Hotbar13..16` 使用位 20..23，默认键为 U/I/O/P。回放因此从 v25 升为 v26，当时精确读取拒绝 v25 及更早版本；当时 snapshot30/setup3 的反射字段与既有向量编码不变，栏位数量取配置。快照恢复时须对照 setup 校验神器槽位身份，不增加布局版本。v25 随 snapshot30 终局哈希升级的记录为历史；当前配置与 Rust 验证见下，其他阶段的计数与归档指纹仍为历史记录。
 
-**C3 当前代码契约（未验收）**：setup4/snapshot32/replay28。snapshot31/replay27 是本次旧身份原子迁移前的契约；setup 仍为 4，回放 v28 的 `finalWorldHash` 包含快照版本 32。精确版本读取分别拒绝 setup3/snapshot31/replay27 及更旧版本，不兼容转换。战前冻结的 `PlayerSetup.currentWeaponId` 取代旧双槽选择。协议 `current_weapon_id` 使用 OPTIONAL presence：`CharacterInfo=20`、`TownAppearance=8`、`BattlePlayerSpec=13`；显式 0 为默认，缺失无效。`WeaponSelectReq/Resp` 为 **1516/1517**（请求字段 3、成功响应字段 5 均为 optional `current_weapon_id`）。`InputKey::WeaponSkill = 1u << 24` 为独立武器键，普通技能仍为 16 槽；玩家输入与确认帧沿用既有直接编码，不增加帧字段或外层帧头。61 个正式主动定义、61 个新叶与 244 个武器职业联合键已合表，其中 183 个开放组合涉及 60 技；职业 3 的 61 个组合保留但不开放，K10050 仅有闭源。真实 C3 包已产出并完成 pack/verify 与 Content 读回，证据见下；旧缺叶、未产包和旧 schema 阻断仅属历史，不等于运行时、生命周期或 Gate 已通过。以下 2026-12-16 的版本、产物与验证结果仅为历史证据。
+**MG-1/2 读写契约**：仅接受 **setup4/snapshot33/replay29**，各自拒绝所有其他版本，不做兼容转换。客户端和战斗服须同步升级，不混版、不承接旧局。回放 v29 的 `finalWorldHash` 包含快照版本 33 和新的反射布局；帧编码、协议、setup4 及[首轮正式配置](#config-round1)的 schema 均不因本次布局调整再变。
+
+<a id="mg12-validation"></a>
+
+**MG-1/2 第二轮验证（2026-12-28）**：setup4/snapshot33/replay29 通过离线及指定引擎回归，不代表发布、真实联网或全量玩法验收。G8（143028/K33000）仍冻结，未实发。
+
+- 规则检查通过。无头测试扣除重复和 G8 仅准备项后，1,508 例、2,345,366 条断言通过。战斗服主套 1,834 条、重入边界 35 条断言通过。
+- 100 条 CLI 子命令均退出 0。74 份原金样未改，结果逐字节一致。12 份非召唤候选在新版两次运行间逐字节一致；每次与旧版相比仅终局哈希因快照版本和反射布局而变化。严格比对 160 项相同、24 项不同，保留 `cli=1`、`finish=1`；差异符合本轮跨版验收条件。
+- 同一配置 schema 下，新版拒绝旧版实际写出的快照 32 和回放 28，不覆盖已有状态。新版 72 帧单人方向输入样本的同版回放、恢复、重同步及回滚纠正后，状态字节和哈希均与直推一致。
+- macOS arm64 Release 主程序和测试目标均构建成功。Unix Makefiles 原包缺 `soft_oal.framework`；仅在补装同批框架的测试副本上通过 A 组 12 套 181/181 例及另选的 B 组恢复用例 4/4。A 组轮询中含断言，断言总数不是固定验收标准；保留固定总数检查的 `results-A=1`。
+- 转换器 r05 与 r04 的配置包、报告及 `avatar.bin` 逐字节一致。严格文案导出仍因 56 处缺项失败。
+
+**C3 契约沿革**：snapshot31/replay27 是旧身份原子迁移前的契约；C3 和首轮改表使用 setup4/snapshot32/replay28，回放 v28 的 `finalWorldHash` 包含快照版本 32。战前冻结的 `PlayerSetup.currentWeaponId` 取代旧双槽选择。协议 `current_weapon_id` 使用 OPTIONAL presence：`CharacterInfo=20`、`TownAppearance=8`、`BattlePlayerSpec=13`；显式 0 为默认，缺失无效。`WeaponSelectReq/Resp` 为 **1516/1517**（请求字段 3、成功响应字段 5 均为 optional `current_weapon_id`）。`InputKey::WeaponSkill = 1u << 24` 为独立武器键，普通技能仍为 16 槽；玩家输入与确认帧沿用既有直接编码，不增加帧字段或外层帧头。61 个正式主动定义、61 个新叶与 244 个武器职业联合键已合表，其中 183 个开放组合涉及 60 技；职业 3 的 61 个组合保留但不开放，K10050 仅有闭源。真实 C3 包已产出并完成 pack/verify 与 Content 读回，证据见下；旧缺叶、未产包和旧 schema 阻断仅属历史，不等于运行时、生命周期或 Gate 已通过。以下 2026-12-16 的版本、产物与验证结果仅为历史证据。
 
 **2026-12-23 C3 合表与实包证据（主会话已核，本次文档轮未重跑）**：转换器 selftest **959 PASS**，真实 pack/verify 通过；schemaHash `5751911566684968788`，bin SHA256 `e7e3439bfd391f6e93f0efd03da803d475b8fc930f1b38b2558b9717e77daf76`。Content 的 `config.bin` / `lower_report.txt` 已更新，`verify-content` 与隔离读回一致，avatar 未变。日志 `/Volumes/Alice/OpencodeTmp/c3-verify.2PKDTpoK/` 的 `verify.log`、`verify-content.log` 均确认 `battle_skill=2224`、`battle_hit=2584`、`battle_skill_ai=3803`、`battle_buff=9329` 及 BossWarning。Game 真实 Lua 启动、保存前置和建房描述等相关离线用例 **27/27** 通过（含实表启动 1 项，不累加；`/Volumes/Alice/OpencodeTmp/c3-rust-access.IiSenh/suites-final.log`）；未连接数据库、未启动服务或操作账号，不代表持久化或 C++ 服务建房验收。实包 AI/普通栏/PvP 施放/例外效果、共享时序及恢复、召唤隔离探针、双端重建和完整回归仍待主会话核实；不宣称生命周期验收或 Gate 通过。
 
@@ -167,11 +180,17 @@ P2 已交付（root `d92a43c8d458275bcbb524b27b16188a812b8008`，Client `015b1a5
 - 客户端 Release 应用及测试目标构建通过；12 组相关引擎测试 **108 用例 / 23937 断言通过**，包括设置真实音频按钮持久化、城镇菜单、副本路由、职业外观及 HUD 提示。记录为 `/Volumes/Alice/OpencodeTmp/client-settings-final-rswz3j3c/final-validation.json`；最终 HUD 发布包 SHA256 为 `89edd9804499665bbded52c4def3879e5de5a056ef4c72f9413c90d1f6a0cbf3`。
 - 规则检查通过。CLI 场景仍为 **72/74**：既有 `class4_mage` min/max 各 136 处差异，首处为第 135 帧缺少 Buff 50081 事件；未修改 golden。自动布局与引擎检查不代表主观视觉验收，本轮未运行生产应用冒烟。
 
-`mugen::sim` 由客户端与战斗服共用。`World::tick` 按 `kSchedule` 的 13 个阶段 P0–P12 推进；组件与单例登记表在 `sim/Components.h` / `sim/Singletons.h`；`FrameInput` 包含玩家 `PlayerInput`、系统命令和 puppet 更新。`BattleBootstrap` 提供统一引导（`world.init + spawn + RoomDirector::enter`），离线客户端、战斗服与 `mugen_sim_cli` 复用同一路径。当前 C3 世界快照 `kWorldSnapshotVersion` 为 32、`.mgrp` 回放为 v28（`sim/replay/Replay`）、WorldSetup 封套为 4。`PlayerSetup.currentWeaponId` 替换历史 `artifactSlots`，旧双槽神器组件不再属于当前布局。历史 v30 将反射字段 `AiBrainComponent.ruleCooldownMs` 扩至 32 个分支冷却槽；历史快照30/setup3 包含双槽神器布局。replay24 在 `SystemCommand` 末尾追加标签 6 `RemoveParticipantCommand{uint32_t slot}`，作为权威确认帧与回放输入，既有标签 0–5 编码保持不变；成员移除不新增快照字段。历史回放 v25 随 v30 快照的终局哈希升级；历史 v26 因 16 栏输入域扩展而升级，当时 snapshot30/setup3 布局保持不变。以下保留 S4/P2 阶段历史：v28/replay21/setup2 当时追加反射的 `RoomEvent.portalEntity` 与 `PortalDenied.portalEntity`；v27 的 S4e 前置阶段追加的 `AbilityInstance{active=false, boundSkill=-1, target{}, spineElapsed{}, rootEffects{}}`、`AbilityListComponent.hitCritical=false`、`SpawnRequest.abilityRootCreator{holder, serial}` 及 SourceContext/EffectInfo 的 Ordinary/Capability 分类，最初只作惰性表示，现承载已实现的限定能力规则。`rootEffects` 是唯一有序实体化根归属历史（含失效世代）；AbilityRef 只用于排队登记，按实际队列逐项取值后实体化，在可重入出生回调前登记并在回调后复查归属。显式 stop 在回调前失活/取消待生工作，只清捕获根且禁止后继，并按 stop 调用目标移除配置 Buff；disposal 保留普通后继策略及配置 Buff；自然 spine 超时只失活/复位时钟，缺根恢复另有严格门控。后继与新建/复用命中特效继承 Capability 分类，不继承原根归属；实际攻击方 hit-ended 限定持有者 hitCritical 作用域，Capability 仅抑制 Ability AfterHit，Buff AfterHit 与同步嵌套 INIT 保留。准入/PvP/绑定/优先级、放置、恢复、中性逐接收者 Buff 准入及共享谓词详见 DESIGN §5.6/§5.10。此前26/19 的 S4c/S4d 布局中，既有 `BuffListComponent` 在召唤实体上保存远端 `summonDeathHook{holder, serial}`，在持有者上保存本地 `dummyRattleSerial`。S4c 一次绑定首个符合条件的真实 Entity，保留含世代的身份且不重绑；死亡实体的逻辑通知只读取当前已安装的钩子赢家。once-bye 仅撤销该实例序号来源的 AvoidHurt/HpLock，保留 Buff 与 bound；只分派当前能力键匹配的单个 rattle。受守卫的 Exit 清槽且不恢复旧回调；对已宣告死亡但实体仍在的安装同步补通知。接受的 Enter/Exit/FIRSTBegin 域内，已取得且未退休指 latched 且未 fired，真正 Exit 退休；基础推进后仍重试符合该条件的待绑定实例。v25/v18 保留为 F2a 惰性反射字段、DeathCompleted 队列与类型化表现载荷的历史；该阶段 setup 封套保持 2（PlayerSetup.clickRunMode），不是完成的 P3。当时回放 v21 随 v28 更新 world/hash 契约，v19 是 S4c/S4d 的先前契约；这些历史阶段均不新增事件流，setup、帧格式、protobuf、ConfigArchive 与归档当时不变。上述本地实现不宣称自然准入可达、源 RoleGroup/ECS 全遍历或挂起顺序等价、任意 release-mask、原始 Lua 查询/出生时序等价；Command 通配与触发范围限制保留。S4d 实施 Oracle2/3 已 CLOSED APPROVE WITH LIMITS，S4e 初次实施 Oracle1/3 已 CLOSED APPROVE WITH LIMITS；完成当前 S4e 交接后停在 S5a 前，后续 S5 死亡/HP/命中特效顺序、物理房间/视图与完整 P3 验收未完成。v24 追加跨房间 `CopyRunState`、放置/掉落可选元数据与传送门类型化 `limit`/`limitValue`。v23/v16 因 `PresentationPayload` 末尾追加 `HitImpact`、表现队列参与快照/hash 而升级 `finalWorldHash` 契约，该年表保留不变。客户端和战斗服必须一起重编。`MapRegion.enteredFrame` 初始为 0、成功换房时记下逻辑帧并进入快照/hash；`RoomState.warning` 保存 Boss 警告相位、起始帧、时长和绑定资源状态。初始 `WorldSetup` 仍携带 seed/mode/roomId/所选 copyId、玩家出生参数与装配、AI 开关及 scenario hooks；地图键在世界初始化与渲染边界由 RoomConfig/TownConfig 解析；关卡由纯查询 `room::rules::selectedStage(world)` 从不可变 `WorldSetup.copyId` 正向读取，HUD `BattleRoomView.stageId` 是只读别名，`RoomState` 不再保存 `stageId`/`copyId`；copyId=0 表示直接进入房间。PlotScene 胜利自动拾取仅用于非 PvP Battle 且 copyId!=0 的副本入口，延迟 2000ms 未缩放逻辑时间；直接房间、Town 与 PvP 不启用。真实副本入口保留选中的 copyId，不按 roomId 反查。`validateWorldSetup` 在初始化、网络解码、回放与快照恢复时拒绝非法 Copy/Stage/初始 Room 引用。WorldSetup 的当前网络字节封套为魔数 + 版本 4 + WorldSetup；此前版本 2 的 clickRunMode 阶段中，protobuf 仅追加 BattlePlayerSpec.click_run_mode=12。当前 canonical pack/verify 的整个归档与 S4e 前逐字节一致，沿用 S4d 配置 schemaHash `4170948001678182558`（config.bin 21466237 字节，SHA256 `b22ee96f9825a1b190c20061dbef5206a5a25a0d64006b8be4f2de9456e75842`）——该句自 2026-12-10 起为历史记录：当时的归档已含 P6 未提交表与新增 `BuffOp.inkSpineId`（schemaHash `7073513250190217224`，22133946 字节，SHA256 `2a9926dc63a2dff14043b40f3264ecb69d51de301055e26c13fb24beb53dfa62`，见「配置流水线」墨渍段），无新配置字段或载荷；布局沿用 `RoleDef.vertexPos`、`SkillDef.crazyVariantSkillId`、`BuffOp.summonRoleId` 三个既有打包字段，既有 `AddBaseRatio` 枚举成员与类型化谓词载荷在 S4d 只改内容。源表 `crazy_attack` 只提供降级输入，不进入序列化 schema。S4d 前的 S4c 历史归档为21466225 字节，SHA256 `88edf8d39ad99996d4cea4e4340133aee34a49f3b575b428ed2aa6c069d8af8c`；更早的 S4c 前归档 SHA256 `4303690c83c07515544d36b02c09eee898945acdff68ef900e34fe531a7513f4` 保留为历史。S4c 当时恰有三条配置的既有 `SummonLink.summonRoleId` 从0填为310348，相对该前基线仅九个归档字节变化，大小与 schema 不变；不据此归因 S4d 的载荷字节差异。P2 历史 schemaHash `897940254764509627` 仅随 `GoodsConfig.portalKey` 打包。PortalConfig 的 limit/value 已存在，类型化 `PortalLimitType`/`limitValue` 是快照 24/回放 17 的 sim 布局，不是新打包的传送门字段。setup、快照与回放读取要求完全匹配当前版本，分别拒绝 setup3、snapshot31、replay27 及更旧版本，不做兼容转换；26/19 为上述历史阶段的先前契约。`WorldSetup` / `PlayerSetup` 是公共 `struct`，字段用裸 `camelCase`（无 `m_class`；创角职业由 `roleId` 推出）；`players` 为 `std::vector<PlayerSetup>`（`slot`/`roleId`/`level`/`camp`/`aiDifficulty`/`isAi`/`professionId`/`hotbarLeafIds`/`clickRunMode`/`currentWeaponId`），`bootstrapBattle` 按该列表出生全部玩家并返回 `std::vector<Entity>`。
+`mugen::sim` 由客户端与战斗服共用。`World::tick` 按 `kSchedule` 的 13 个阶段 P0–P12 推进；组件与单例登记表在 `sim/Components.h` / `sim/Singletons.h`；`FrameInput` 包含玩家 `PlayerInput`、系统命令和 puppet 更新。`BattleBootstrap` 提供统一引导（`world.init + spawn + RoomDirector::enter`），离线客户端、战斗服与 `mugen_sim_cli` 复用同一路径。当前世界快照 `kWorldSnapshotVersion` 为 33、`.mgrp` 回放为 v29（`sim/replay/Replay`）、WorldSetup 封套为 4。`PlayerSetup.currentWeaponId` 替换历史 `artifactSlots`，旧双槽神器组件不再属于当前布局。历史 v30 将反射字段 `AiBrainComponent.ruleCooldownMs` 扩至 32 个分支冷却槽；历史快照30/setup3 包含双槽神器布局。replay24 在 `SystemCommand` 末尾追加标签 6 `RemoveParticipantCommand{uint32_t slot}`，作为权威确认帧与回放输入，既有标签 0–5 编码保持不变；成员移除不新增快照字段。历史回放 v25 随 v30 快照的终局哈希升级；历史 v26 因 16 栏输入域扩展而升级，当时 snapshot30/setup3 布局保持不变。以下保留 S4/P2 阶段历史：v28/replay21/setup2 当时追加反射的 `RoomEvent.portalEntity` 与 `PortalDenied.portalEntity`；v27 的 S4e 前置阶段追加的 `AbilityInstance{active=false, boundSkill=-1, target{}, spineElapsed{}, rootEffects{}}`、`AbilityListComponent.hitCritical=false`、`SpawnRequest.abilityRootCreator{holder, serial}` 及 SourceContext/EffectInfo 的 Ordinary/Capability 分类，最初只作惰性表示，现承载已实现的限定能力规则。`rootEffects` 是唯一有序实体化根归属历史（含失效世代）；AbilityRef 只用于排队登记，按实际队列逐项取值后实体化，在可重入出生回调前登记并在回调后复查归属。显式 stop 在回调前失活/取消待生工作，只清捕获根且禁止后继，并按 stop 调用目标移除配置 Buff；disposal 保留普通后继策略及配置 Buff；自然 spine 超时只失活/复位时钟，缺根恢复另有严格门控。后继与新建/复用命中特效继承 Capability 分类，不继承原根归属；实际攻击方 hit-ended 限定持有者 hitCritical 作用域，Capability 仅抑制 Ability AfterHit，Buff AfterHit 与同步嵌套 INIT 保留。准入/PvP/绑定/优先级、放置、恢复、中性逐接收者 Buff 准入及共享谓词详见 DESIGN §5.6/§5.10。此前26/19 的 S4c/S4d 布局中，既有 `BuffListComponent` 在召唤实体上保存远端 `summonDeathHook{holder, serial}`，在持有者上保存本地 `dummyRattleSerial`。S4c 一次绑定首个符合条件的真实 Entity，保留含世代的身份且不重绑；死亡实体的逻辑通知只读取当前已安装的钩子赢家。once-bye 仅撤销该实例序号来源的 AvoidHurt/HpLock，保留 Buff 与 bound；只分派当前能力键匹配的单个 rattle。受守卫的 Exit 清槽且不恢复旧回调；对已宣告死亡但实体仍在的安装同步补通知。接受的 Enter/Exit/FIRSTBegin 域内，已取得且未退休指 latched 且未 fired，真正 Exit 退休；基础推进后仍重试符合该条件的待绑定实例。v25/v18 保留为 F2a 惰性反射字段、DeathCompleted 队列与类型化表现载荷的历史；该阶段 setup 封套保持 2（PlayerSetup.clickRunMode），不是完成的 P3。当时回放 v21 随 v28 更新 world/hash 契约，v19 是 S4c/S4d 的先前契约；这些历史阶段均不新增事件流，setup、帧格式、protobuf、ConfigArchive 与归档当时不变。上述本地实现不宣称自然准入可达、源 RoleGroup/ECS 全遍历或挂起顺序等价、任意 release-mask、原始 Lua 查询/出生时序等价；Command 通配与触发范围限制保留。S4d 实施 Oracle2/3 已 CLOSED APPROVE WITH LIMITS，S4e 初次实施 Oracle1/3 已 CLOSED APPROVE WITH LIMITS；完成当前 S4e 交接后停在 S5a 前，后续 S5 死亡/HP/命中特效顺序、物理房间/视图与完整 P3 验收未完成。v24 追加跨房间 `CopyRunState`、放置/掉落可选元数据与传送门类型化 `limit`/`limitValue`。v23/v16 因 `PresentationPayload` 末尾追加 `HitImpact`、表现队列参与快照/hash 而升级 `finalWorldHash` 契约，该年表保留不变。客户端和战斗服必须一起重编。`MapRegion.enteredFrame` 初始为 0、成功换房时记下逻辑帧并进入快照/hash；`RoomState.warning` 保存 Boss 警告相位、起始帧、时长和绑定资源状态。初始 `WorldSetup` 仍携带 seed/mode/roomId/所选 copyId、玩家出生参数与装配、AI 开关及 scenario hooks；地图键在世界初始化与渲染边界由 RoomConfig/TownConfig 解析；关卡由纯查询 `room::rules::selectedStage(world)` 从不可变 `WorldSetup.copyId` 正向读取，HUD `BattleRoomView.stageId` 是只读别名，`RoomState` 不再保存 `stageId`/`copyId`；copyId=0 表示直接进入房间。PlotScene 胜利自动拾取仅用于非 PvP Battle 且 copyId!=0 的副本入口，延迟 2000ms 未缩放逻辑时间；直接房间、Town 与 PvP 不启用。真实副本入口保留选中的 copyId，不按 roomId 反查。`validateWorldSetup` 在初始化、网络解码、回放与快照恢复时拒绝非法 Copy/Stage/初始 Room 引用。WorldSetup 的当前网络字节封套为魔数 + 版本 4 + WorldSetup；此前版本 2 的 clickRunMode 阶段中，protobuf 仅追加 BattlePlayerSpec.click_run_mode=12。当前 canonical pack/verify 的整个归档与 S4e 前逐字节一致，沿用 S4d 配置 schemaHash `4170948001678182558`（config.bin 21466237 字节，SHA256 `b22ee96f9825a1b190c20061dbef5206a5a25a0d64006b8be4f2de9456e75842`）——该句自 2026-12-10 起为历史记录：当时的归档已含 P6 未提交表与新增 `BuffOp.inkSpineId`（schemaHash `7073513250190217224`，22133946 字节，SHA256 `2a9926dc63a2dff14043b40f3264ecb69d51de301055e26c13fb24beb53dfa62`，见「配置流水线」墨渍段），无新配置字段或载荷；布局沿用 `RoleDef.vertexPos`、`SkillDef.crazyVariantSkillId`、`BuffOp.summonRoleId` 三个既有打包字段，既有 `AddBaseRatio` 枚举成员与类型化谓词载荷在 S4d 只改内容。源表 `crazy_attack` 只提供降级输入，不进入序列化 schema。S4d 前的 S4c 历史归档为21466225 字节，SHA256 `88edf8d39ad99996d4cea4e4340133aee34a49f3b575b428ed2aa6c069d8af8c`；更早的 S4c 前归档 SHA256 `4303690c83c07515544d36b02c09eee898945acdff68ef900e34fe531a7513f4` 保留为历史。S4c 当时恰有三条配置的既有 `SummonLink.summonRoleId` 从0填为310348，相对该前基线仅九个归档字节变化，大小与 schema 不变；不据此归因 S4d 的载荷字节差异。P2 历史 schemaHash `897940254764509627` 仅随 `GoodsConfig.portalKey` 打包。PortalConfig 的 limit/value 已存在，类型化 `PortalLimitType`/`limitValue` 是快照 24/回放 17 的 sim 布局，不是新打包的传送门字段。setup、快照与回放读取要求完全匹配当前版本，拒绝任何其他版本，不做兼容转换；26/19 为上述历史阶段的先前契约。`WorldSetup` / `PlayerSetup` 是公共 `struct`，字段用裸 `camelCase`（无 `m_class`；创角职业由 `roleId` 推出）；`players` 为 `std::vector<PlayerSetup>`（`slot`/`roleId`/`level`/`camp`/`aiDifficulty`/`isAi`/`professionId`/`hotbarLeafIds`/`clickRunMode`/`currentWeaponId`），`bootstrapBattle` 按该列表出生全部玩家并返回 `std::vector<Entity>`。
 
-`CopyRunState` 保存副本全局 `elapsedSeconds`、`usedRevives`、`visitedRooms`、`portalKeys` 与 `releasedPlacements`（房间、种类、零基配置下标）；新世界初始化清空，普通成功进房不重置。仅 `room::rules` 写入，查询函数无副作用。配置放置物品在准入 Collect 起始记录并授予 `GoodsConfig.portalKey`；运行时掉落不登记。障碍在完成死亡时记录；换房拆除未完成体不计入。到达 Process 才记 visited。PvE 时钟跨房间累计：普通房间从 Process 起（含胜利后），其他类型仅 Process，复活等待停表。钥匙门对未访问目标使用配置值，已访问目标成本为 0；P12 先校验再拆除，`enter` 成功后一次性扣钥匙。初始怪与波次共用规则房间的难度、等级和掉率。本地选中角色 PvE 使用存档正等级；显式角色、职业预热与纯网络默认仍为 1。召唤物原样继承主人 `aiDifficulty`（含 0）。AI 攻击中按当前条目续接，不重置选择间隔；游走用同一对 X/Z 抽样作为目标。召唤正寿命到期写入负哨兵并绕过减伤/锁血/BeforeDeath，普通 Cost/死亡、Boss 门控与顿帧语义保持。有意保留 3D 碰撞几何与 P1 保护/短闪决定；P3–P6 与副本 FGUI 不在本轮。
+快照 33 中，`StatsComponent` 只反射 `base` 和按来源登记的 `mods`，两者均参与世界哈希。基础属性为底值加对应修正，扩展属性只取对应修正之和，不再保存空的 `overlay`、`extend` 数组。`HealthComponent` 去掉 `shieldConsumeScale`、`hpLock` 两个影子字段，实际护盾仍用 `shield` 吸收伤害，锁血下限仍由 `BuffStat::HpLock` 修正决定。
 
-技能条目与装配：`skill_leaf` 每行是一个技能条目（`activation` 主动/被动、`castMode` 按下/蓄力松开、`basicAction` 固定动作、`passiveBuffIds` 被动 Buff、`command`/`commandPriority` 指令、`pvpForbidden` 对局禁用、`baseSkill` 基础技能归属、`castWhileHit` 受击释放许可），`skill_tree` 按 `(professionId, category)` 唯一确定一棵树。职业链与已学条目由 `conf/ProfessionRules.h` 统一给出，转换器复用同一规则。玩家装配为 `PlayerSetup.professionId`、`hotbarLeafIds`（按 `hotbar_slot` 顺序的稠密数组，0 为空）及冻结的 `currentWeaponId`。`mugen::loadout::validate` 是 `BattleBootstrap` 与战斗服 `BattleRoom` 共用的准入入口：普通栏要求叶子存在、主动、非固定动作、具有 `SkillDef` 且叶子不重复，不要求已学或持有当前武器；武器映射技能还须至少有一个开放职业来源，按 SkillId 封闭仅闭源技能的全部叶别名，非武器技能沿用原资格。客户端目录/赋槽/回填与 C++ setup 共用 `weapon::allowsHotbarSkill`；Game 保存前置、存档读取、转职默认栏与建房描述执行同一授权规则。换武器不清普通栏。武器入口仍经 `weapon::resolve` 核当前基础职业、职业链及精确变体。普通栏与武器均不在装配时预拒 PvP 禁用叶，由施放门控处理。非法输入不回退默认装配；`defaultSetup(roleId)` 取基础职业默认装配，`classRoleLoadout` 为无玩家装配输入的职业角色取默认值。
+`CopyRunState` 保存副本全局 `elapsedSeconds`、`usedRevives`、`visitedRooms`、`portalKeys` 与 `releasedPlacements`（房间、种类、零基配置下标）；新世界初始化清空，普通成功进房不重置。仅 `room::rules` 写入，查询函数无副作用。配置放置物品在准入 Collect 起始记录并授予 `GoodsConfig.portalKey`；运行时掉落不登记。障碍在完成死亡时记录；换房拆除未完成体不计入。到达 Process 才记 visited。PvE 模拟用时跨房间累计（与胜后留场期限无关）：普通房间从 Process 起（含胜利后），其他类型仅 Process，复活等待停表。钥匙门对未访问目标使用配置值，已访问目标成本为 0；P12 先校验再拆除，`enter` 成功后一次性扣钥匙。初始怪与波次共用规则房间的难度、等级和掉率。本地选中角色 PvE 使用存档正等级；显式角色、职业预热与纯网络默认仍为 1。召唤物原样继承主人 `aiDifficulty`（含 0）。AI 攻击中按当前条目续接，不重置选择间隔；游走用同一对 X/Z 抽样作为目标。召唤正寿命到期写入负哨兵并绕过减伤/锁血/BeforeDeath，普通 Cost/死亡、Boss 门控与顿帧语义保持。有意保留 3D 碰撞几何与 P1 保护/短闪决定；P3–P6 与副本 FGUI 不在本轮。
+
+技能条目与装配：`skill_leaf` 每行是一个技能条目（`activation` 主动/被动、`castMode` 按下/蓄力松开、`basicAction` 固定动作、`passiveBuffIds` 被动 Buff、`command`/`commandPriority` 指令、`pvpForbidden` 对局禁用、`baseSkill` 基础技能归属、`castWhileHit` 受击释放许可），`skill_tree` 按 `(professionId, category)` 唯一确定一棵树。职业链与已学条目由 `conf/ProfessionRules.h` 统一给出，转换器复用同一规则。玩家装配为 `PlayerSetup.professionId`、`hotbarLeafIds`（按 `hotbar_slot` 顺序的稠密数组，0 为空）及冻结的 `currentWeaponId`。
+
+客户端目录、赋槽、回填与 C++ 装配校验共用 `weapon::hotbarEligibility(config, leaf)` 判断普通栏单叶资格：叶须存在、主动、非固定动作，`skillId` 为正且有 `SkillDef`。武器映射技能须至少有一个开放职业来源，否则该技能的全部叶别名均不可用；非武器技能不受来源限制。不要求已学或持有当前武器。非空叶号为正是客户端的额外要求。`BattleBootstrap` 与战斗服 `BattleRoom` 共用 `mugen::loadout::validate`，按栏位顺序校验、查重并可通过 `badSlot` 返回首个违规栏位 ID。
+
+Game 保存前置、存档读取、转职默认栏与建房描述执行同一授权规则。换武器不清普通栏。武器入口仍经 `weapon::resolve` 核当前基础职业、职业链及精确变体。装配校验不再透传 `pvp`；施放时仍按 `WorldSetup.pvp` 检查共享实例的所有实际叶绑定，任一禁用即拒绝所有别名。非法输入不回退默认装配；`defaultSetup(roleId)` 取基础职业默认装配，`classRoleLoadout` 为无玩家装配输入的职业角色取默认值。
 
 技能簿由 `buildSkillBook(World&, Entity, const PlayerSetup&, conf::SkillLeafId weaponLeafId)` 构建，`loadoutEntries` 与资源预热共用固定动作 → 普通装配栏 → 已学栏外指令 → Weapon 的顺序。`SkillBookComponent::hotbar` 记录普通栏位 → 条目下标（`kNoSlot` 为空），`entries` 保存 `SkillEntryKey{kind, value}`。种类为 `BasicAction`、`Hotbar`、`Command`、`Monster`、`MonsterSpecial` 及 `Weapon`；前五种摘要为 `basic:attack|sprint|dodge|crazy`、`hotbar:N`、`command:<leafId>`、`monster:N|wake|backup|idle`，`Weapon` 为 kind 6/value 0（`weaponEntryKey()`，摘要 `weapon`），不占普通栏，也不匹配 Command 通配。武器选择本身不授予指令，指令候选仍须已学且使用非 Weapon 入口。`skills` 保存 `SkillBinding{slot, runtimeIndex, configId, leafId, step, stepCount, link, mode, finally}`；`runtimes` 对每实体/configId 仅保留一个 `SkillRuntime`，普通栏与 Weapon 的同配置别名共享 CD、充能及 AI 尝试状态，不因入口重复初始化。`SkillRuntime` 不再持有 slot/leaf/link/mode。已学被动在出生时接入 `passiveBuffIds`。HUD 只读 `hotbarRows`、`basicActionRows` 与独立 `readWeaponSkill`。
 
@@ -179,7 +198,7 @@ P2 已交付（root `d92a43c8d458275bcbb524b27b16188a812b8008`，Client `015b1a5
 
 联机回滚由 `sim/rollback/RollbackSession` 提供（编译进客户端与战斗服，无引擎依赖）。会话持有 `World`、按固定深度 `kMaxRollbackFrames` 保存每帧快照，按槽位维护已确认/预测输入：本地槽位用 `addLocalInput` 提交预测；远端槽位或没有本地输入的帧，从当前世界的 `PlayerInputStateComponent` 取方向和 held，pressed/released 清零、lateSteps 为空，即预测「状态不变」，不复制旧边沿或迟到步骤。`addConfirmedInput` 接收服务器确认（乱序、重复幂等、冲突记错误），确认与已用预测不一致时回滚到最早不一致帧之前的快照并重推；`samePlayerInput` 比较也包含有序 `lateSteps`。预测帧数超过窗口深度时 `advanceTo/tick` 返回 false 停止推进（stall），避免快照被覆盖。`resync(frame, snapshot)` 采用服务器快照复位并丢弃旧历史。会话累计 `rollbacks/maxDepth/resimFrames/stalls/mispredictions` 统计。
 
-联机同步的服务器权威侧由 `sim/net/` 提供：`NetCodec` 用 `BinaryArchive` 将 `WorldSetup` / `PlayerInput` / `FrameInput` 编解码为确定性字节串（承载在 protobuf `bytes` 字段），解码拒绝非法方向、未知键位、不自洽的边沿或越界/矛盾的步骤序列。`LockstepAuthority::submitInput` 按槽位要求来源帧严格递增，拒绝重复或非单调提交、超前 `kMaxInputLead`(90) 帧、客户端注入非空 `lateSteps`，以及相对上一份已接受输入 held 无法合法执行的边沿。返回 true 表示接受（包括只保留电平），false 才表示拒收；窗口外的过旧递增来源帧仍接续提交 frame/held 并保留电平。首次到达时目标帧已 tick 的输入，迟到不足 `kMaxLateCarryFrames`(12) 帧时按来源帧升序写入下一帧的 `PlayerInput.lateSteps`（`InputStep{direction, pressed, released}`）；消费时从世界上一帧 held 逐步校验，无法执行的步骤只留最终电平、边沿计入 droppedInputs，方向不变且无边沿的步骤省略。`InputSystem` 先逐步回放方向与按放边沿，再处理本帧主体；按住重复与普攻连发相位每世界帧只在主体推进一次，不按位 OR 或修补边沿。迟到 ≥12 帧只更新最新方向/held，丢弃过期边沿。`needsInput` 供调用方在解码前跳过重发与非递增帧，`inputStats` 给出迟到 / 顺延 / 丢弃累计与「到达富余帧数」窗口统计。`step()` 推进下一帧并返回确认 `FrameInput`，缺失槽位沿用状态且清空边沿/步骤；每 `kHashInterval`(30) 帧记录确定性哈希，`outcome()` 返回 `BattleOutcome`，`serializeWorld` 产出重同步快照。`releaseSlot` 清除该槽位待处理输入、把提交帧基线重置为当前已推进帧，并向下一帧注入 Neutral、held=0、released=上次 held。服务端每次发送快照前调用 `rebaseSlot`，以当前世界 held/帧重建接收槽位的提交基线并清除其未来帧与补发队列；对账重同步与重连都与客户端 `NetBattleSync::resync` 的采样基线一致。`NetBattleSync` 把权威确认接入客户端回滚会话。回放 `.mgrp` 当前格式 v28（快照32/setup4）：`MGRP` 魔数 + 版本 28 + schemaHash + `WorldSetup`（含 seed、roomId 与所选 copyId）+ 连续帧输入（含 lateSteps 和权威系统命令）+ 终局 `finalWorldHash`（含快照版本 32）；`RemoveParticipantCommand` 使用追加的系统命令标签 6，保留标签 0–5，精确版本读取拒绝 v27 及更早版本，成员移除不新增快照字段；`lateSteps` 不直接进入组件或世界快照，表现事件由同版本模拟重建，不新增回放事件流。
+联机同步的服务器权威侧由 `sim/net/` 提供：`NetCodec` 用 `BinaryArchive` 将 `WorldSetup` / `PlayerInput` / `FrameInput` 编解码为确定性字节串（承载在 protobuf `bytes` 字段），解码拒绝非法方向、未知键位、不自洽的边沿或越界/矛盾的步骤序列。`LockstepAuthority::submitInput` 按槽位要求来源帧严格递增，拒绝重复或非单调提交、超前 `kMaxInputLead`(90) 帧、客户端注入非空 `lateSteps`，以及相对上一份已接受输入 held 无法合法执行的边沿。返回 true 表示接受（包括只保留电平），false 才表示拒收；窗口外的过旧递增来源帧仍接续提交 frame/held 并保留电平。首次到达时目标帧已 tick 的输入，迟到不足 `kMaxLateCarryFrames`(12) 帧时按来源帧升序写入下一帧的 `PlayerInput.lateSteps`（`InputStep{direction, pressed, released}`）；消费时从世界上一帧 held 逐步校验，无法执行的步骤只留最终电平、边沿计入 droppedInputs，方向不变且无边沿的步骤省略。`InputSystem` 先逐步回放方向与按放边沿，再处理本帧主体；按住重复与普攻连发相位每世界帧只在主体推进一次，不按位 OR 或修补边沿。迟到 ≥12 帧只更新最新方向/held，丢弃过期边沿。`needsInput` 供调用方在解码前跳过重发与非递增帧，`inputStats` 给出迟到 / 顺延 / 丢弃累计与「到达富余帧数」窗口统计。`step()` 推进下一帧并返回确认 `FrameInput`，缺失槽位沿用状态且清空边沿/步骤；每 `kHashInterval`(30) 帧记录确定性哈希，`outcome()` 返回 `BattleOutcome`，`serializeWorld` 产出重同步快照。`releaseSlot` 清除该槽位待处理输入、把提交帧基线重置为当前已推进帧，并向下一帧注入 Neutral、held=0、released=上次 held。服务端每次发送快照前调用 `rebaseSlot`，以当前世界 held/帧重建接收槽位的提交基线并清除其未来帧与补发队列；对账重同步与重连都与客户端 `NetBattleSync::resync` 的采样基线一致。`NetBattleSync` 把权威确认接入客户端回滚会话。回放 `.mgrp` 当前格式 v29（快照33/setup4）：`MGRP` 魔数 + 版本 29 + schemaHash + `WorldSetup`（含 seed、roomId 与所选 copyId，不带网络 setup4 封套）+ 连续帧输入（含 lateSteps 和权威系统命令）+ 终局 `finalWorldHash`（含快照版本 33）；`RemoveParticipantCommand` 使用追加的系统命令标签 6，保留标签 0–5，回放只读 v29，成员移除不新增快照字段；`lateSteps` 不直接进入组件或世界快照，表现事件由同版本模拟重建，不新增回放事件流。
 
 ### 输入、指令与默认键位
 
@@ -191,11 +210,11 @@ P2 已交付（root `d92a43c8d458275bcbb524b27b16188a812b8008`，Client `015b1a5
 
 C3 三路 AI 独立：普通 AI 使用标准 `skillAiId` / `SkillDef.aiGate`，`normalAiDisabled` 在 `AiDirect` 的零门槛放行前拒选，不能被槽位覆盖绕过；玩家自动使用 `autoAiGate`；`arenaAiGate` 仅保存竞技数据，当前无独立竞技运行入口，不以 PvP 模式代替竞技开关。K33000 原普通 AI 302200 缺失，显式 `skillAiId=0` 且 `normalAiDisabled=true`，只禁普通 AI，不禁手动或玩家自动，也不借用自动 322015 或竞技 312140。
 
-中间房胜利后，`sim/view/AutoPortalView` 先寻可拾取钥匙，再从移动范围内能接触的门中选择允许进入的新房间。没有直接出口时，可经已探索房间折返，找回漏捡的钥匙。防守房指向本房波次模板的门不参与选路和下一房判定。移动会参考障碍命中盒绕行，实际拾取、门接触和钥匙扣费仍走原规则。若开门前已在门内则先走出再进入。换房时清理锁定目标并保留自动状态，最终胜利或失败后停止。
+中间房胜利后，`sim/view/AutoPortalView` 先寻可拾取钥匙，再从移动范围内能接触的门中选择允许进入的新房间。没有直接出口时，可经已探索房间折返，找回漏捡的钥匙。防守房指向本房波次模板的门不参与选路和下一房判定。移动会参考障碍命中盒绕行，实际拾取、门接触和钥匙扣费仍走原规则。若开门前已在门内则先走出再进入。换房时清理锁定目标并保留自动状态，失败或[正式终房锁胜](#pve-victory)时停止。锁胜后不再开门、接受传送接触或自动选路；即使已有传送请求，P12 也在加载、拆房和扣钥匙前取消。
 
 M06 指令编译器归 `AxmolFighter-Tools/config_converter/command/CommandCompiler.h/.cpp` 所有，命名空间为 `mugen::tools::command`，由转换器显式编译。无头构建仅 `mugen_sim_tests` 为构造测试配置而编入该 `.cpp`，并私有包含 converter 根目录；`mugen_base`、`mugen_sim`、`mugen_sim_cli`、客户端应用与战斗服不编入指令编译器。运行时只消费 `CommandDef`，不解析指令字符串。
 
-`sim/net/ProtocolLimits.h` 是 `mugen::sim::net` 四个协议常量的唯一声明源：`kMaxInputLead=90`、`kHashInterval=30`、`kReceivedWindowFrames=64`、`kHashHistoryFrames=900`；`LockstepAuthority.h` 与 `NetBattleSync.h` 直接包含它。当前格式为 setup4/snapshot32/replay28、成员移除标签 6。
+`sim/net/ProtocolLimits.h` 是 `mugen::sim::net` 四个协议常量的唯一声明源：`kMaxInputLead=90`、`kHashInterval=30`、`kReceivedWindowFrames=64`、`kHashHistoryFrames=900`；`LockstepAuthority.h` 与 `NetBattleSync.h` 直接包含它。当前格式为 setup4/snapshot33/replay29、成员移除标签 6。
 
 `sim/net/LocalInputSchedule` 持有本地已排程输入、最近输入和排程前沿，按原顺序提交回滚会话并保留冗余发送历史；`InputTiming` 持有配置、时钟估计、领先量、输入延迟及反馈窗口，只接收调用方传入的时间和排程前沿。`NetBattleSync` 保留会话、采样与启动/重同步协调，启动时在快照探针前后分阶段更新时钟状态。`sim/rollback/SnapshotHistory` 持有固定深度的快照环和保留下界，使用 `World::clone` 存储；`PresentationDelivery` 持有表现去重键环和待交付事件，清空待交付列表不会清除去重键。`RollbackSession` 保留输入预测、统计、回滚与重置次序及克隆探针，在原调用位置包围快照存储。
 
@@ -232,9 +251,11 @@ M06 指令编译器归 `AxmolFighter-Tools/config_converter/command/CommandCompi
 
 `AudioManager` 分别持久化音乐与音效开关（`audio.musicEnabled` / `audio.effectsEnabled`）。地图 `soundId` 只在 `WorldPresenter` 成功发布候选地图时提交，Preparing/Failed 保留原曲；音量与循环读取 `res_sound` 作者值，同曲更新增益/循环且不重播。地图音乐使用带代次的所有权，旧表现层析构不能停止新地图已认领的曲目。静音与后台切换保存作者增益，恢复时按对应开关还原。
 
-房间候选 `PendingEntry` 持有目的地 `MapPresentationView{mapKey, roomId, enteredFrame}`、`MapPresenter::Prepared`（同图时使用分离的 entity 根）及独立 `AvatarPresenter`；候选相机、普通角色与头顶生命条资源包通过就绪检查后才提交，准备或失败期间保留已发布房间。`loadMap` 同样先 prepare 成功再释放旧房间。静态城镇 NPC 不由候选持有，而在提交后经 `reconcileTownNpcs` 重新装配；城镇远端不阻塞候选就绪。
+房间候选 `PendingEntry` 持有目的地 `MapPresentationView{mapKey, roomId, enteredFrame}`、`MapPresenter::Prepared`（同图时使用分离的 entity 根）及独立 `AvatarPresenter`；候选相机、普通角色与头顶生命条资源包通过就绪检查后才提交，准备或失败期间保留已发布房间。`loadMap` 同样先 prepare 成功再释放旧房间。城镇先预检 NPC 配置，`commitPending` 在候选角色层上创建全部静态 NPC，成功后才替换旧房间；远端角色不阻塞就绪。首次发布失败不揭盖，确认重建时沿用尚未消费的 1424 返城数据，取消则返回登录。
 
-交付确认与 `presentationReady()` 分开：后者描述已发布画面的就绪状态，用于揭盖和打开 HUD，不能据此清空事件。`LocalBattleMode` / `NetBattleMode` 在每次 `Presented` 后克隆当前世界与本地角色身份供 `hudWorld()` / `hudLocalPlayer()` 读取，普通 tick 也刷新；已有发布后遇到 `Preparing` / `Failed` 则保留上一份 HUD 事实并冻结玩法控制。`publishedRevision()` 不是 HUD 刷新的唯一触发器。联网对战因 KO 或超时结束时，客户端须等权威 `end_frame` 对应的世界返回 `Presented` 后再显示结算。无法取得该帧时明确报错，禁止用当前世界代替。已确认的投降或断线按原因立即结算。
+交付确认与 `presentationReady()` 分开：后者描述已发布画面的就绪状态，用于揭盖和打开 HUD，不能据此清空事件。`LocalBattleMode` / `NetBattleMode` 在每次 `Presented` 后克隆当前世界与本地角色身份供 `hudWorld()` / `hudLocalPlayer()` 读取，普通 tick 也刷新；已有发布后遇到 `Preparing` / `Failed` 则保留上一份 HUD 事实并冻结玩法控制。`publishedRevision()` 不是 HUD 刷新的唯一触发器。20016 报告 KO 或超时终局时，客户端须等权威 `end_frame` 对应的世界返回 `Presented` 后再显示结算。无法取得该帧时明确报错，禁止用当前世界代替。Duel 已确认的投降或断线判负立即结算。组队[锁胜窗口](#victory-window)不是终局通知。
+
+技能按钮避让仅在 `Presented` 时一起更新相机可见区域和本机角色的插值原点 `{x, y+z}`，准备或失败时保留上一份投影。原点不叠加受击抖动或骨架偏移；避让只调整透明度，不改变点击和施法。
 
 战斗文本由 `WorldPresenter` 在既有事件接受过滤之后，按原序复制 `FightTip`、`SceneTitle`、`PortalDenied` 到专用待交付批次；`takeTextBatch()` 一次转交并清空，`textEpoch()` 标识文本入口。换房、同地图新入口或帧号倒退触发的候选在提交时先重置旧文本入口，再消费本次确认批次；`Preparing` / `Failed` 不把供给事件送入文本队列。成功的网络快照重同步和退出仍经既有显式重置清理文本；这些客户端状态不进入模拟、快照或 hash。
 
@@ -257,7 +278,9 @@ Ghost 捕获只含主身体及已嫁接槽，不含独立挂件；位置用插�
 
 连击与评价由 `ComboMeterComponent` 提供：命中时累加连击数并结算评价经验，超时（`kComboTimeMs` 2000ms）清零，并按评价等级每帧衰减。评价经验按 `kComboStageExp` 阈值（200/500/1000/1700/2500）映射为评价等级，封顶 2500；击杀与眩晕各额外增加 `kComboKillExp`/`kComboStunExp`（50），首领（roleType 4）按 `kComboBossExpRate`（3）倍率结算，击杀奖励按目标去重。评价等级供 Buff/能力条件读取；连击规则按评价等级写入 `ComboExpScale` 倍率。
 
-连击数 250 归入最后一档（M=3、N=1.5）。特效最后一个片段因撞墙 EndClip 结束时不生成后继特效，退出片段清理位移策略前保留该结束原因。变身表现事件携带本次实际替换的旧、新实体句柄。`bootstrapBattle` 失败后清空世界，包括未序列化的临时状态；配置重载则先完整校验归档及两个派生索引，失败保留此前已加载的数据和借用存储。
+连击数 250 归入最后一档（M=3、N=1.5）。特效最后一个片段因撞墙 EndClip 结束时不生成后继特效，退出片段清理位移策略前保留该结束原因。变身表现事件携带本次实际替换的旧、新实体句柄。`bootstrapBattle` 失败后清空世界，包括未序列化的临时状态。
+
+`Config::loadBytes` 校验候选归档后，从该归档重建受击保护角色到 Buff、随机掉落角色到物品、仅有未开放武器来源的技能 ID 集合三项索引。最后一项按技能合并来源，不缓存叶属性。全部成功才连同归档一起替换；失败时原加载状态、行存储、借用指针和索引均保留。
 
 `AvatarAssetArchive` 是头像资源的构建与归档数据，按原顺序保存 `aniDatas`、`combatTimelines`、`motionMaps`；`AvatarAssetCache` 只持有加载、绑定、清理和只读查询，转换器直接写归档，保持既有字节与 schema。配置转换在索引前要求配对数组长度相等，并拒绝无效模式、目标、观察器容量和非正缩放；运行时 `ConfigSemantics` 校验归档仍保留的语义，再发布配置与索引。源表中已被转换丢弃的信息必须在转换端校验。
 
@@ -279,13 +302,22 @@ Ghost 捕获只含主身体及已嫁接槽，不含独立挂件；位置用插�
 
 所有树共用 `BehaviorTree` 遍历逻辑和 `AgentDecision` 的条件与动作。根 `Selector` 的子节点顺序决定分支优先级，失败时同帧继续，成功或运行中则停止遍历。树 1 的八个分支依次处理激怒警觉、视野警觉、巡逻后尝试待机技能、巡逻、普通技能、追击、游走和待机。进入警戒后即使警觉技能失败，也保留警戒并解除旧移动的抢占限制。玩家输入路径不变。
 
-`AiSystem` 在 AI 阶段按优先级降序、原配置索引升序，通过纯 `queryCastAvailability` 筛选并依次调用 `prepareCast`，完成准备 Buff、概率抽样、检查冷却与次数消耗；全部失败时同帧继续追击/游走。首个成功请求写入 `IntentComponent.aiCastCandidates` 首项（count 为 0 或 1），并经 `completeCastSelection` 更新共享间隔。Wake/Idle 同样在选择阶段准备。`SkillRequestSystem` 仅调用唯一提交入口 `commitCast`，不重复准备；待处理受击可以阻止提交，但不跳过已完成的 AI 尝试消耗。Wake/Idle 未绑定 SkillAi 配置时直接通过该闸门。移动仍共用 `RoleFsmSystem` / `LocomotionSystem`；攻击中跳过行为树，同条目续接仍允许；移动中只允许更高优先级的分支抢占。`WorldSetup::aiEnabled` 可整体关闭怪物决策，并随回放/快照归档，保证跨端重放一致。自动战斗、走向传送门不在此实现范围。
+`AiSystem` 在 AI 阶段按优先级降序、原配置索引升序，通过纯 `queryCastAvailability` 筛选并依次调用 `prepareCast`，完成准备 Buff、概率抽样、检查冷却与次数消耗；全部失败时同帧继续追击/游走。首个成功请求的绑定下标写入反射字段 `IntentComponent.preparedAiSkill`（`SkillBindingIndex`，`kNoSkill=-1` 表示无请求，0 合法），并经 `completeCastSelection` 更新共享间隔。该字段与直发 `presetSkillIndex` 独立，不再保存候选数组和计数。Wake/Idle 同样在选择阶段准备。`SkillRequestSystem` 先处理直发，再对已准备的 AI 请求调用唯一提交入口 `commitCast`，不重复准备；待处理受击可以阻止提交，但不跳过已完成的 AI 尝试消耗。Wake/Idle 未绑定 SkillAi 配置时直接通过该闸门。移动仍共用 `RoleFsmSystem` / `LocomotionSystem`；攻击中跳过行为树，同条目续接仍允许；移动中只允许更高优先级的分支抢占。`WorldSetup::aiEnabled` 可整体关闭怪物决策，并随回放/快照归档，保证跨端重放一致。自动战斗、走向传送门不在此实现范围。
 
-`sim/room` 装配战斗房间的门、障碍和物品：门采用 Close/Active/Transfer 三阶段，Fight_End 开放 Room 类型门；碰撞请求延迟到帧尾换房，保留玩家与 `isPassRoom` 角色句柄和池状态。障碍按受击次数销毁，死亡掉落接入命中结算，物品抛射完成后可拾取并施加 Buff。
+`sim/room` 装配战斗房间的门、障碍和物品：门采用 Close/Active/Transfer 三阶段，未锁胜时 Fight_End 才开放 Room 类型门；碰撞请求延迟到帧尾换房，保留玩家与 `isPassRoom` 角色句柄和池状态。障碍按受击次数销毁，死亡掉落接入命中结算，物品抛射完成后可拾取并施加 Buff。
 
 房间原型装配与初始/波次生成由 `RoomSpawnRules` 持有；`RoomRules` 保留进入顺序、副本状态、掉落和传送规则。`GoodsRules` 中的 `acceptGoodsCollect` 是唯一收集准入事务：校验阶段和钥匙余额后，依次锁定拾取者、记录放置释放、写入余额并重置动作与音效。物理接触的奖励仍由 `InteractSystem` 在准入成功后执行；自动拾取保留自己的阶段与奖励策略。
 
-`RoomDirectorSystem` 推进 PVE 房间状态机（清场、Clear/Defense/Survive、波次、复活、KO 慢放）与 PVP 决斗（按 `WorldSetup::pvp` 分支，不按房间类型猜测：禁用复活，出生位置不读房间 `actorPos*`，而按阵营分左右两队；玩家阵营不得为中立 1，`bootstrapBattle` 会拒绝中立玩家；一方被清空判 KO，超时按剩余生命比例判定）。复活和返回城镇通过 `FrameInput.systemCommands`；房间提示与胜负只发出表现事件。限时与出生生命倍率来自 `WorldSetup::pvpTimeLimit`（默认 100 秒）与 `pvpHpScale`。
+`RoomDirectorSystem` 推进 PVE 房间状态机（清场、Clear/Defense/Survive、波次、复活、KO 慢放）与 PVP 决斗（按 `WorldSetup::pvp` 分支，不按房间类型猜测：禁用复活，出生位置不读房间 `actorPos*`，而按阵营分左右两队；玩家阵营不得为中立 1，`bootstrapBattle` 会拒绝中立玩家；一方被清空判 KO，超时按剩余生命比例判定）。模拟内的复活和回城命令走 `FrameInput.systemCommands`；胜负读房间事实，不以表现事件交付为准。锁胜后的个人返城由外层处理。限时与出生生命倍率来自 `WorldSetup::pvpTimeLimit`（默认 100 秒）与 `pvpHpScale`。
+
+<a id="pve-victory"></a>
+
+**正式主线终房与胜后留场**
+
+- 单人和组队共用[模拟判据](AxmolFighter-Client/Source/mugen/DESIGN.md#final-victory)：可见章 `mainCopys` 的非 PvP Battle，在 `FinalBoss` 房实际进入胜利且未失败才锁胜。清敌、胜利排队或没有可走的门都不算。锁胜前（含同帧）先处理守护目标死亡、清怪超时和团灭；团灭有共享次数则等复活后重查，无次数则失败。锁胜后不再改判。
+- 存活者可继续移动、战斗和拾取。锁胜时或之后阵亡者留在原镜头观战或返城，不可操控、拾取或复活，不提示、不扣次数。终房自动拾取仍按未缩放的模拟时间延迟 2000 ms，按槽位升序选首位存活队员；拾取和 Collect 尾段都不决定关房。
+- 单人由 `LocalBattleMode`、组队由 Battle 在首次锁胜时各为本局启动一次 `VictoryDeadline`：按包含睡眠的连续时钟计时 60 秒，后台和卡顿不延时。到期先于新请求和追帧，恢复时已超时就立即按胜利收尾并进入返城流程。权威端读时失败须报错并按胜利正常收尾一次，不换时基。期限不进模拟、快照、哈希或回放；联网客户端只[估算剩余时间](#victory-window)。
+- 交互约定：原 HUD 非模态显示胜利、倒计时与个人返城，收起暂停和自动；返回键与按钮同路。单人按锁胜时冻结的用时、最高连击和评价展示，组队不推算成绩。单人导航明确失败后只手动重试，不重开、不重置期限；组队按[离席与返城](#party-departure)处理。
 
 `sim/room/CampHealthSummary` 为房间判定和表现事件共用的纯查询：按实体创建顺序汇总带玩家槽位的活动英雄（含已死亡英雄），排除回收中实体，再按阵营总生命与总上限求比例；总上限非正时比例为零。存活人数、阵营是否在场和胜负规则仍由房间导演持有。
 
@@ -321,15 +353,21 @@ python3 -B AxmolFighter-Tools/config_converter/script/validation/validate_layers
   --layer-dir "$TMPDIR/rebuilt/Content/mugen/map" --all
 ```
 
-C6 隔离重建的自有输入接替验证已通过。**`config.bin` 与 C4/D27 基线不同**：11 张表共 891 行有变化，行身份不变；SHA-256 从 `c6bb037d…` 变为 `6c418a88…`，正式 `config.bin` 已更新为新包。`avatar.bin` 与正式 B 逐字节一致；11 份 UI JSON（含剧情）与本地已更新版本一致；924 份地图剔除 `_gen_meta_` 后正文一致。此结论不替代实机验收。
+**C6 隔离重建（历史记录）**：当时通过自有输入接替验证。与 C4/D27 基线相比，11 张表共 891 行有变化，行身份不变；`config.bin` 的 SHA-256 从 `c6bb037d…` 变为 `6c418a88…`，后者为当时的正式包。`avatar.bin` 与正式 B 逐字节一致；11 份 UI JSON（含剧情）与当时本地已更新版本一致；924 份地图剔除 `_gen_meta_` 后正文一致。此结论不替代实机验收。
+
+<a id="config-round1"></a>
+
+**首轮改表后的正式配置**：`AxmolFighter-Client/Content/mugen/config/config.bin` 为大端 MGCF v1，`schemaHash=7905952562687231088`，21,493,719 B，SHA-256 `9b3dae69a115e553f1bebb2c52b39df326410fca9683616c5418b937950e2292`。正式 Content 的 `verify` 读回成功；51 张表中 47 张字节不变，Stage、Town、Weapon、`battle_ai` 共净减 116,641 B。正式 B `avatar.bin` 未变。
+
+首轮验收使用 setup4/snapshot32/replay28，格式升级另见 [MG-1/2 第二轮验证](#mg12-validation)。严格文案导出仍因 56 处缺项失败；macOS 原包缺 `soft_oal.framework`，定向测试只在补装框架的隔离副本运行。G8（143028/K33000）仍冻结，未实发。
 
 `pack <ConfigDir> <ContentDir>` 与 `publish-data <ConfigDir> <ContentDir>` 都接受 `[--workspace <Workspace.json>] [--official]`，各选项最多一次。省略项目文件时用编译时默认值（通常为 `AxmolFighter-Editor/Workspace.json`），指定项目加载失败不回退。AI 树只读所选项目文件所在目录下的 `Assets/mugen/ai_trees/*.btree`，不递归，不由 `ConfigDir` 或个人挂载决定。`--official` 忽略个人挂载，不切换资源版本。
 
 在[独立 Editor](AxmolFighter-Editor/README.md#怪物行为树) 中的 `/mugen/ai_trees/` 新建或编辑 Behavior Tree。每个 `.btree` 文件用 JSON v1 定义一棵树，见[怪物通用行为树](AxmolFighter-Editor/Assets/mugen/ai_trees/monster.btree)。树的 `id` 必须是正整数，在所有文件中唯一。`config_converter` 按树 ID 排序，每棵树生成一行 `battle_ai_tree`（`AiTreeDef`）。`SubTree` 只能是根的直接子节点。打包时按序插入被引用树的根分支，每次展开独立分配节点 ID 和分支冷却。展开后每树 1 到 32 个根分支、最多 256 个节点、深度上限 16。循环引用、缺失引用或超限均报错。根下标为 0，`children` 按执行顺序保存本树的零基下标。树名、注释和画布坐标不写入 `config.bin`。转换器和归档语义校验共用 `validateAiTree`，逐树检查。新增和选用行为树的示例见[怪物 AI 配置指南](AxmolFighter-Config/AI.md#编辑怪物行为树)。
 
-1. **`AxmolFighter-Config/table/*.lua` 是 Pack、Game、Town 所用 Lua 表的唯一维护源**，三者各自按需直接读取。项目注解、增删行与顺序已落实到表中。直接维护 `skill_tree` 的职业、类别和 `leafIds` 顺序（树 11 含 11012）、`skill_leaf` 的输入与许可、`attribute` 的逐级属性、资源筛选后的有效行与路径，以及 `town`、`camp`、`room` 各自的传送门和 NPC 槽位与 X/Z 坐标。地图重建不回填这些摆放值。
-2. 原 Import 的 42 张表、D14 移除 `skill_change_system` 后的 41 个登记项都是历史迁移统计，不是当前打包清单。旧注解、旧映射不参与维护或重建，不重导覆盖 Config。
-3. 纯 C++ 打包工具 `config_converter` 使用两层登记：`AxmolFighter-Tools/config_converter/source/SourceTables.h`（`MG_SOURCE_TABLES` — 17 张仅转换器读取的 Lua 表：11 张源战斗表 `skill`、`skill_hit`、`skill_ai`、`action`、`action_effect`、`role`、`effect`、`ai`、`buff`、`buff_rule`、`special_ability`，独立 `skill_cue`，两张编码映射表 `skill_slot_code`、`skill_judge_slot_code`，以及 `boss_warning`、`ghost_color`、`crazy_attack`；配 `SourceRefs.h` 与 `BuffRules.h`，不直接写入 `config.bin`）+ `conf/ConfigTables.h`（`MG_CONFIG_TABLES` — 38 张共享表，含 `weapon`、`profession`、`hotbar_slot`、`default_loadout`、`input_rule`、`fashion_phantom`，加 13 张 `MG_DERIVED_TABLES`：`SkillDef`、`ClipDef`、`EffectClipDef`、`EffectDef`、`HitDef`、`RoleDef`、`BuffDef`、`AbilityDef`、`AiDef`、`AiTreeDef`、`SkillAiDef`、`CommandDef`、`BossWarningDef`）。C3 已退休 `armament`/`artifact` 登记；`weapon` 用 `WeaponKey{WeaponId, CharacterClass}` / `KeyByWeaponAndClass` 解析主动叶、固定挂件与显示元数据，主动叶引用标准 `SkillDef`。施法走 PlayerIntent → SkillRequest → query/prepare/commit，CD/充能属于共享技能实例，不存在独立双槽 CD。
+1. **`AxmolFighter-Config/table/*.lua` 是已登记配置表的唯一维护源**，Pack、Game、Town 各自按需直接读取。项目注解、增删行与顺序已落实到表中。直接维护 `skill_tree` 的职业、类别和 `leafIds` 顺序（树 11 含 11012）、`skill_leaf` 的输入与许可、`attribute` 的逐级属性、资源筛选后的有效行与路径，以及 `town`、`camp`、`room` 各自的传送门和 NPC 槽位与 X/Z 坐标。地图重建不回填这些摆放值。
+2. `table/` 的 **55 份 Lua 输入 = 38 张共享表 + 17 张转换器源表**，不含派生表。原 `table/` 下的 `armament.lua`、`artifact.lua`、`dungeon_entry.lua` 已原样移至 `archive/legacy/`，见[新旧路径对照](AxmolFighter-Config/README.md#未登记文件与旧映射)。保留历史记录中的旧路径和行号；归档原件不得删除、移回或重新登记。原 Import 的 42 张表、D14 移除 `skill_change_system` 后的 41 个登记项都是历史迁移统计，不是当前打包清单。旧注解、旧映射不参与维护或重建，不重导覆盖 Config。
+3. 纯 C++ 打包工具 `config_converter` 使用两层登记：`AxmolFighter-Tools/config_converter/source/SourceTables.h`（`MG_SOURCE_TABLES` — 17 张仅转换器读取的 Lua 表：11 张源战斗表 `skill`、`skill_hit`、`skill_ai`、`action`、`action_effect`、`role`、`effect`、`ai`、`buff`、`buff_rule`、`special_ability`，独立 `skill_cue`，两张编码映射表 `skill_slot_code`、`skill_judge_slot_code`，以及 `boss_warning`、`ghost_color`、`crazy_attack`；配 `SourceRefs.h` 与 `BuffRules.h`，不直接写入 `config.bin`）+ `conf/ConfigTables.h`（`MG_CONFIG_TABLES` — 38 张共享表，含 `weapon`、`profession`、`hotbar_slot`、`default_loadout`、`input_rule`、`fashion_phantom`，加 13 张 `MG_DERIVED_TABLES`：`SkillDef`、`ClipDef`、`EffectClipDef`、`EffectDef`、`HitDef`、`RoleDef`、`BuffDef`、`AbilityDef`、`AiDef`、`AiTreeDef`、`SkillAiDef`、`CommandDef`、`BossWarningDef`）。C3 已退休 `armament`/`artifact` 登记；`weapon` 用 `WeaponKey{WeaponId, CharacterClass}` / `KeyByWeaponAndClass` 解析职业变体，保留武器本体图文与品质、固定挂件和预览视频。武器主动技能的名称、说明、详情图来自 `activeLeafId` 绑定的 `skill_leaf`（`nameId`、`descId`、`icon`），战斗图标来自首段 `SkillDef.icon`。`weapon` 不再存 `skillNameId`、`skillDescId`、`skillIcon`、`skillSceneIcon`。施法走 PlayerIntent → SkillRequest → query/prepare/commit，CD/充能属于共享技能实例，不存在独立双槽 CD。
 
    C3 的 61 个标准技能及对应叶子直接维护在 `skill.lua` / `skill_leaf.lua`：树外 Active/Press、单次、无后继、一个空方向列 `{{}}`，基础 MP/EP/晶体为 0，PvE CD 20 秒、PvP 开场 30 秒/施后 60 秒。D08 移除技能升级成长链，普通槽位装配仍按叶子和职业授权规则校验。独立 `skill_cue` 现有 61 行，schema 为 `{id, pvpInitialCdMs, normalAiDisabled, arenaAiGate, autoAiGate, cues}`，按序保存前置 10、主体 108、后置 3 项尝试；`SkillLower` 要求扩展行的自动/竞技 AI 为存在的正引用，普通 AI 禁选时 `skillAiId` 恰为 0，否则为存在的正引用。数据与产包不证明实际效果；拒绝/排队不扣费、不起 CD、不发 cue，以及共享打断、延迟、暂停/命停与恢复仍须逐帧验证，不据此声称生命周期验收。
 
@@ -341,9 +379,11 @@ C6 隔离重建的自有输入接替验证已通过。**`config.bin` 与 C4/D27 
 pwsh -NoProfile -File AxmolFighter-Tools/config_converter/run_config_converter.ps1 --skip-configure
 ```
 
-运行时配置有两个消费面：game/town 启动时通过 mlua 直接读取各自需要的 Lua 源表；客户端和 battle 读取打包后的 `config.bin` 并校验 `schemaHash`。修改源表后必须运行转换器重新打包，按项目规则重编客户端与 battle，并重启 game/town 以重新加载 Lua。只更新其中一侧会造成装配/养成判断不一致；当前阶段有意不增加运行时 schema 握手。
+运行时配置有两个消费面：game/town 启动时通过 mlua 直接读取各自需要的 Lua 源表。Game 直读 `table/` 下的 16 张表（含 `pet`、`fashion`、`fashion_suit`），另读 `story/other_story.lua`。Game 在启动时从 `chapter`、`copy`、`stage` 派生组队副本目录：只取可见章节（`isHide == 0`）的 `mainCopys`，沿 `Copy.stageId → Stage.roomId` 建立副本到首房 ID 的映射，不读房间表或地图。客户端和 battle 读取打包后的 `config.bin` 并校验 `schemaHash`。修改源表后必须运行转换器重新打包，按项目规则重编客户端与 battle，并重启 game/town 以重新加载 Lua。只更新其中一侧可能导致装配、养成或副本准入判断不一致；当前阶段有意不增加运行时 schema 握手。
 
 直接在 `action.lua` 和 `action_effect.lua` 维护修正后的时间轴，`effectIds` 与 `effectFrames` 按下标配对，`-1` 占位也消耗一帧记录。打包器严格校验特效和镜头两组平行数组。
+
+`ai.lua` 的 `skillPriorityLevel`（优先级）与 `skillPriorityLevelCd`（间隔）是按下标配对的等长一维整数数组。打包拒绝嵌套或两列不等长，但不要求与 `skillIds` 等长。`skillIds` 的普通技能槽上限 `kMaxAiSkillSlots=32` 与行为树根分支上限 `kMaxAiBranches=32` 相互独立；计时器按间隔数组的原长建立，不按技能槽数截断或补齐。没有计时器的尾部槽不参加普通选招；多出的计时器仍倒计时、参与 `SkillReady` 和同级重置，不增加技能槽。详见[怪物 AI 槽位规则](AxmolFighter-Config/AI.md#先按槽位读表)。
 
 `pack` 在源表降级后、写入归档前调用与运行时加载相同的 `validateConfigSemantics`。语义错误写入 `lower_report.txt`，报告写入失败也会阻止发布归档。需要绑定的规则不能使用表示“未绑定”的编号 0。`BuffAddByDetector` 的首参数在转换为定点数前就必须是整数选择器 1–10，10 表示范围内除自身外的敌方。此范围只适用于区域目标选择，不扩大普通子 Buff 准入选择器或 Ability 的支持域。
 
@@ -371,7 +411,16 @@ F08、F09 已交付本地文案与导出，未实机验收。F08 修正 `text_co
 
 NPC 界面数据由 `export_skill_text.lua` 导出：`--npc-output <文件>` 对应 `AxmolFighter-Client/Content/UI/npc_text.json`（VFS `/UI/npc_text.json`），包含 `names`（NPC id → `text_name` 名称）、`speech`（`sayText` 引用的 `text_content`）和 `chat`（`chatText` 引用的 `text_content`，每项是独立对话候选）。`--npc-function-output <文件>` 对应 `AxmolFighter-Client/Content/UI/npc_functions.json`（VFS `/UI/npc_functions.json`），按源功能码导出 `functions{code: {name, openLevel, subsystems}}`；来源为 `open_function` 的 `nameId`、`openLevel` 与 `subsystems`。两份 JSON 由客户端 `NpcInteractionData` 校验并消费，不加入 `config.bin`，不改变其 schema。
 
-副本目录与文案由同一脚本分别用 `--dungeon-entries-output <文件>`、`--dungeon-text-output <文件>` 导出至 VFS `/UI/dungeon_entries.json`、`/UI/dungeon_text.json`，均不进 `config.bin`。C4 PRAC-01B 只取可见章节（`isHide == 0`）的 `chapter.mainCopys`，不读 `chapter.copys` 或旧清单 `table/dungeon_entry.lua`。目录按章节 id 升序、章内原序导出 **640** 条正式 `Stage/Copy`。主线 `systemId=14`，`openLevel` 取 `open_function[14].openLevel`（当前为 1，0 表示关闭）；缺行、行 ID 不符或等级不是非负 int32 时拒绝导出。文案含 53 个 `chapters`、相同的 640 个 `copies` 和 9 个名称可解析的 `stages`；缺失阶段名称只告警，不替换文案或删掉副本。客户端 `DungeonEntryStore` 与 `DungeonText` 分别校验整份文件，主线目录或文案无效时禁用开战。
+**副本入口与地图**：沿 `Copy.stageId → Stage.roomId → Room.mapKey` 取首房和地图。Pack 要求非零 `roomId` 指向已有房间，主线入口首房的 `mapKey` 不得为空。保留 4 个 `roomId=0` 的阶段；只有未被任何 Copy 引用的阶段可以不绑定首房。
+
+**副本目录与文案（C4 PRAC-01B）**：`export_skill_text.lua` 只取可见章节（`isHide == 0`）的 `chapter.mainCopys`，不读 `chapter.copys` 或归档清单 `archive/legacy/dungeon_entry.lua`。脚本一次读取副本归属、关名和首房 ID，供两份输出共用。即使只导出文案，引用的 Stage 缺失或首房 ID 不是正 int32 也拒绝导出。两份输出均不进 `config.bin`。
+
+- `--dungeon-entries-output <文件>`：`export_dungeon_entries.lua` 只校验开放规则并将共享数据投影为 `/UI/dungeon_entries.json`，按章节 ID 升序、章内原序输出 **640** 条正式 `Stage/Copy`。主线 `systemId=14`，`openLevel` 取 `open_function[14].openLevel`（当前为 1，0 表示关闭）；缺行、行 ID 不符或等级不是非负 int32 时拒绝导出。
+- `--dungeon-text-output <文件>`：`/UI/dungeon_text.json` 各组按自身 ID 升序输出，含 53 个 `chapters`、相同的 640 个 `copies` 和 9 个名称可解析的 `stages`。缺失阶段名称只告警，不替换文案或删掉副本。客户端 `DungeonEntryStore` 与 `DungeonText` 分别校验整份文件，主线目录或文案无效时禁用开战。
+
+选关页只公开「主线」和「狩猎」两个标签。探索、挑战、活动仍可按类别直入；城镇 44 经传送门 150 进入狩猎（功能 19）的路径也保留。
+
+城镇传送门按 `Town.portalIds` 的原数组下标对齐 `Town.portalDestRoomIds` 和 `portalDestType`，保留占位，不以槽号重新索引。每个门只取目标数组首项，按类型解释为功能码（1）或城镇 ID（5），不跳到后续目标。目标城镇无效时提示，未知功能码或不支持的类型记录日志并拒绝跳转。
 
 同一脚本提供三个须显式指定文件路径的可选开关：`--fight-tips-output <文件>`、`--scene-names-output <文件>`、`--content-text-output <文件>`，预期 VFS 名分别为 `/UI/fight_tips.json`、`/UI/scene_names.json`、`/UI/content_text.json`；省略开关不生成对应文件。三者均为裸 JSON 对象，分别保存 `tipID → {textContentId,text,type,priority,time,nextTips,image}`、`sceneNameID → 原文`、`contentTextID → 原文`，原样保留 UTF-8、标记、空白、占位符和字面转义。既有五份输出的纯文本化与告警策略保持原有规则。
 
@@ -390,7 +439,7 @@ Buff 的 `CoolingSlots` / `CoolingSlotTable` 按正在冷却的基础装配栏�
 
 按[五条能力的周期裁定](Reference/黑月切割验收/C2/五条能力越界.md)，`Config/table/special_ability.lua` 为 210830、210840、210850、210860、210870 显式设置 `interval=-1` 秒。它们只订阅初始化事件，不累计周期；两列 CD、概率及独立的 2 秒结束倒计时不变。无周期不等于禁用。当时 Debug 和 Release 均可打包，854 条能力全部入包。
 
-`MG_CONFIG_REFS` 登记的引用按字段区分禁止空值、允许 0、允许 −1、允许两者及 AI 槽位规则。非法占位或缺目标会写入降级错误并阻止发布；`validateStageBindings` 单独校验可见章节、Copy、Stage 与房间绑定。这不代表已覆盖所有动态资源或 UI 文本引用。
+源表和非派生共享表仍按 `MG_CONFIG_REFS` 检查。`conf/validation/PackedRefs.h` 的 `MG_PACKED_REFS` 统一登记 35 项无条件归档引用的目标表和空值规则。空值按字段区分禁止、允许 0、允许 −1、允许两者及 AI 槽内位置。降级时按字段遍历各行，汇总全部引用错误，数组下标从 1 开始；打包与加载共用的 `validateConfigSemantics` 按行依语义顺序检查，首错即停，下标从 0 开始。非法占位或缺目标阻止发布；`validateStageBindings` 单独校验可见章节、Copy、Stage 与房间绑定。这不代表已覆盖所有动态资源或 UI 文本引用。
 
 运行时派生表放 `conf/battle/`（命名空间 `mugen::conf::battle`，见 `Source/mugen/DESIGN.md` §9）：`SkillDef`/`ClipDef`/`EffectClipDef`/`EffectDef`/`HitDef`/`RoleDef`/`BuffDef`/`AbilityDef`/`AiDef`/`AiTreeDef`/`SkillAiDef`/`CommandDef`/`BossWarningDef`。`RoleDef` 同时保留角色名称（`nameId`）、分层血条（`hpBarCount`）、脚底缩放（`shadow`）、对白气泡位置（`dialogPos`）、Buff 表现锚点（`buffPos`/`buffScale`）及恰好两个作者偏移的 `vertexPos`（`FixedVec2`，空或缺项不回退）等表现数据，转换器打包后由只读视图、HUD 和客户端表现层消费。它们是**派生表**（登记在 `MG_DERIVED_TABLES`，是 `MG_CONFIG_TABLES` 的子集），其中 `AiTreeDef` 单独编译自所选项目的 `Assets/mugen/ai_trees/*.btree`，其余由 `config_converter` 在读完全部源表后、写盘前，用 `AxmolFighter-Tools/config_converter/lower/` 的纯函数（每族一个 `.cpp`：`SkillLower`/`ClipLower`/`EffectLower`/`HitLower`/`RoleLower`/`BuffLower`/`AbilityLower`/`AiLower`，条件编号共用 `LowerBuffShared`；指令由 `lower/Lower.cpp` 调用工具侧 `mugen::tools::command::build`（`command/CommandCompiler.h/.cpp`）编译）计算并按 `id`（`KeyById`）排序，随归档一起进 `schemaHash`。Boss 警告由独立手工表 `boss_warning.lua` 提供 `{id=1, resourceId, animation}` 单例绑定，转换器读取 `res_spine` 指向的 Spine 资源及动画原始时长，编译为 `BossWarningDef{id, resourceId, animation, durationFrames}`。sim 固定按绑定 id 1 查找；资源编号、动画名和编译帧数只作为配置值。房间 `isWarning[1]` 的 Boss 角色 Spine 是另一项资源，不属于共享背景绑定。数据流：源表 `buff`/`buff_rule`/`special_ability` → 转换器降级 → `conf/battle` 的 `BuffDef`/`AbilityDef` → `config.bin` → 运行时解释器（op / 谓词 / `ValueExpr`）；指令为 `skill_leaf.command`/`commandPriority` → `CommandDef` → sim 匹配。`input_rule` 和技能条目的项目字段均由 Config 直接维护。
 
@@ -435,8 +484,10 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
   - `client_game.proto`（PB.Game）/ `client_battle.proto`（PB.Battle）/ `client_town.proto`（PB.Town）
   - 内部协议：`game_battle.proto`（PB.BattleInternal）/ `game_town.proto`（PB.TownInternal）
   - 纯类型统一放 `game_types.proto`（PB.Types）
-- 生成：`AxmolFighter-Tools/protoc/run_proto_gen.ps1`。客户端协议输出到 `AxmolFighter-Client/Source/net/`，服务器内部协议输出到 `AxmolFighter-Server/battle/src/protocol/`（当前 `game_town.proto` 在忽略列表）。
-- 组队协议使用 game 1320–1343 与 push 1420–1425：支持命名队伍、revision/inDungeon、稳定有序 slot、opaque invitation_id/request_id、浏览/查看/同城无队伍玩家、邀请接受/拒绝、主动申请与队长审批/拒绝、队长转让、主动离队及队长副本入口。game 维护最多 4 人的易失权威队伍状态与 30 秒请求。主动退队移除成员；异常掉线保留离线成员的稳定槽位、姓名、基础职业与转职资料并更新 online 状态，全部成员离线才解散队伍。普通离城与 town 实例丢失的在场复核规则独立保留，协调的副本往返不等同于退队。
+- C++ 生成：`AxmolFighter-Tools/protoc/run_proto_gen.ps1`。客户端协议输出到 `AxmolFighter-Client/Source/net/`，服务器内部协议输出到 `AxmolFighter-Server/battle/src/protocol/`（当前 `game_town.proto` 在忽略列表）。
+- Rust 生成：`AxmolFighter-Server/game/protocol/build.rs` 在 Debug 等非 Release 构建中只读 `.proto`，拒绝旧自动编号注释标记 `//@build_automatically_generate_message_id@` 和重复消息号。先在临时目录生成，再逐件替换 `src/` 中字节有变化的输出；发布出错时尝试回滚，不保证整批原子性或崩溃恢复。Release 直接使用已提交的 `src/*.rs`，不重新生成。
+- 组队协议使用 game 1320–1343 与 push 1420–1425：支持命名队伍、revision/inDungeon、稳定有序 slot、opaque invitation_id/request_id、浏览/查看/同城无队伍玩家、邀请接受/拒绝、主动申请与队长审批/拒绝、队长转让、主动离队及队长副本入口。game 维护最多 4 人的易失权威队伍状态与 30 秒请求。三种离席意图中，仅普通退队和已确认的胜前主动退出移除成员，胜后个人返城不退队；异常掉线保留离线成员的稳定槽位、姓名、基础职业与转职资料并更新 online 状态，全部成员离线才解散队伍。普通离城与 town 实例丢失的在场复核规则独立保留，协调的副本往返不等同于退队。
+- 1326/1327、60007/60008 的意图与身份回显、60002 的退队证据、20013/20015 的锁胜窗口须随客户端、Game 和 Battle 同步部署；消息号和战斗帧编码不变，不兼容旧空请求，不设降级路径。
 - 登录 1000/1001 只认 `LoginResp.account_info=6`、`server_config=5` 和 `result=7`。旧字段 3、4 及名称已保留禁用。注册 1002/1003 与创角 1200/1201 明示 `CommitStatus`。创角成功使用 `summary=4` 和 `player_id=5`，角色列表 1202/1203 使用 `roster=4`，包含玩家 ID 和摘要。两个响应均禁用原字段 3 及名称。始终区分缺失列表和已确认的空列表。
 - 选角 1204/1205 使用 `result=8` 区分普通进入、决斗重入、明确拒绝和需要重新同步。`snapshot=7` 一次返回玩家归属、角色和背包。`CharacterInfo` 禁用旧字段 9、10，装备和时装只在 `InventoryInfo` 中出现。`active_pet_id=15` 必须显式存在，0 表示不跟随。普通选角附带队伍时，本人必须在线，玩家 ID、基础职业、转职均须与快照相符。重读 1206/1207 只允许当前绑定角色，取回完整快照后只更新仍待核对的域。
 - 换装 1500/1501 声明目标角色，每个部位选择已持有实例或首次穿戴的配置。空方案表示全脱。确认后整批回传衣橱，包含未穿实例。旧实例不会因换装重新编号。已发请求结果未知时先核对，禁止依靠重发判断是否成功。
@@ -462,7 +513,7 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 | 1320/1321 | C↔game | `PartyCreateReq/Resp` | 创建队伍并返回队伍快照 |
 | 1322/1323 | C↔game | `PartyInviteReq/Resp` | 邀请同场景在线玩家 |
 | 1324/1325 | C↔game | `PartyRespondReq/Resp` | 接受/拒绝邀请；接受必须回显 party_id |
-| 1326/1327 | C↔game | `PartyLeaveReq/Resp` | 主动离队；PvE 中仅本人移出地图并返城，队友继续 |
+| 1326/1327 | C↔game | `PartyLeaveReq/Resp` | [普通退队、胜前退出并退队、胜后仅个人返城](#party-departure)；原样回显意图与身份 |
 | 1328/1329 | C↔game | `PartyKickReq/Resp` | 当前队长仅可踢离线成员；target_player_id 指定目标 |
 | 1330/1331 | C↔game | `PartyBrowseReq/Resp` | 浏览当前 game 实例的队伍 |
 | 1332/1333 | C↔game | `PartyInspectReq/Resp` | 查看队伍名、队长、revision、inDungeon 与有序成员 |
@@ -471,9 +522,9 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 | 1338/1339 | C↔game | `PartyJoinRespondReq/Resp` | 队长审批/拒绝入队申请 |
 | 1340/1341 | C↔game | `PartyTransferCaptainReq/Resp` | 队长转让 |
 | 1342/1343 | C↔game | `PartyEnterDungeonReq/Resp` | 队长发起全队副本进入；失败回滚 |
-| 1420/1421 | game→C | `PartyInvitePush/PartyStatePush` | 邀请通知 / 成员与队长状态 |
+| 1420/1421 | game→C | `PartyInvitePush/PartyStatePush` | 邀请通知 / 队籍、队长、版本及已发布的副本占用；退队发空成员墓碑 |
 | 1422 | game→C | `PartyJoinRequestPush` | 队长收到入队申请 |
-| 1423/1424 | game→C | `PartyDungeonStartPush/PartyDungeonReturnPush` | 副本开始与结果后返回城镇通知 |
+| 1423/1424 | game→C | `PartyDungeonStartPush/PartyDungeonReturnPush` | 全员占用 1421 后开局 / 个人返城凭据，可早于整局结束和 1327 |
 | 1425 | game→C | `PartyActionResultPush` | 经有效邀请/入队申请编号关联的接受或拒绝结果 |
 | 30000 | C→town | `TownMoveReport` | 本地预测移动样本（含 30 Hz 本地逻辑帧 `sample_frame=6`，移动逐步采样；停止与纠正确认也采样） |
 | 30001 | town→C | `ScenePlayerEnterPush` | AOI 内玩家进入（外观 + 运动状态） |
@@ -491,15 +542,31 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 
 ### 组队流程
 
-重连选回保留角色时，Game 在选角确认路径恢复该成员的在线状态，并通过 `SelectCharacterResp.party`（字段 6）返回权威队伍快照；客户端先初始化新的角色会话身份再采用该快照，不依赖可能先于选角响应到达的推送。选角会话的 TownInbox 统一订阅 30001–30004。返城窗口内可按连接代次和入场号暂存早到消息。PartyDungeonFlow 通过场次和水位校验后才接收 1424，城镇加载完成后按快照、增量的顺序交付。缺口或溢出会阻止交付并触发恢复。离队墓碑仍保留 revision 水位，但空成员关系不阻止后续单人入本；进行中的副本状态仍禁止重复入本。
+重连选回保留角色时，Game 在选角确认路径恢复该成员的在线状态，并通过 `SelectCharacterResp.party`（字段 6）返回权威队伍快照；客户端先初始化新的角色会话身份再采用该快照，不依赖可能先于选角响应到达的推送。选角会话的 TownInbox 统一订阅 30001–30004。返城窗口内可按连接代次和入场号暂存早到消息。客户端独立核对队籍与返城：1421 更新队籍；`PartyDungeonFlow` 仅接收匹配选角身份、原场次、副本和入场水位的 1424，城镇加载完成后按快照、增量的顺序交付。缺口或溢出会阻止交付并触发恢复。离队墓碑仍保留 revision 水位，但空成员关系不阻止后续单人入本；进行中的副本仍禁止重复入本，个人早返不解除原队伍的副本占用。
 
 1. game 会话必须已登录、选角并在 town；队长创建队伍后可邀请同一场景的在线玩家。
 2. game 在发送邀请和接受邀请前，通过 `TownSameScenePlayersReq` 复核场景归属，并再次检查 session、战斗和 town 实例，避免邀请期间离开城镇或换号。
 3. 队员接受时必须回显 `party_id` 和 `invitation_id`；game 以邀请记录和队伍 id 原子确认加入。拒绝不需要保持同场景，但邀请仍会被消费。主动申请由队长回显 `request_id` 审批；1425 将有效结果通知邀请者或申请者，过期与重放不产生结果提示。
 4. 当前队长异常离线时，按稳定槽位顺序选最早在线成员接任；普通成员离线不换队长，原队长重连也不自动夺回队长。显式队长转让与队长主动离队后的接任保留各自权限规则，继任者必须在线；全部成员离线或最后一人主动离队时解散。异常掉线保留成员槽位、姓名、class_id、profession_id，重连仅恢复普通在线成员身份。队长可通过 `PartyKickReq` 踢离线成员，不能踢在线成员。交接向新队长重推仍有效的待审批申请，沿用原申请编号与剩余有效期；申请提交时再次核对查询场景前记录的队长和 revision，拒绝跨交接提交的旧请求。成员或在线状态变动递增 revision；退队推送保留原 `party_id` 和新 revision、使用空成员列表，客户端保留该墓碑以拒绝迟到快照。
-5. 只有队长可发起副本，允许 1–4 人；队内有离线槽位时拒绝下次进入，须等待该成员回来或由队长踢出。副本运行中禁止重返当前战斗、招募和新增席位。Game 复核全队场景与会话、预留全员迁移状态，先通过 gateway 选定具体 battle 实例，再只向该实例创建带有 `copy_id` 与独立 `party_dungeon_id` 的房间。预选前记录服务生命周期代际，预选后登记房间意图与下线处理互斥；收到下线通知后不会遗漏恢复记录，也不会向同实例的新进程重发旧房间的创建或撤销。全员绑定并离开城镇后才发送 1423，无需队员确认。创建响应丢失时，保留迁移锁并向同一实例确认撤销，再确认解绑和恢复城镇，完成后才解除预留；battle 实例下线则由返回恢复任务接管。Battle 按配置正向校验 Copy→Stage→初始 Room；Game 要求调用方同时提交 `copy_id` 与 `room_id`，不会从 id 内容推断关系。
-6. `BattleResultReq` 必须匹配来源实例、battle/copy/partyDungeon/开局冻结的完整参与者后才消费一次；中途减员不修改该结果 roster 或重算开局怪物参数。每个副本的返回任务独立运行，重试不会阻塞其他房间结果的接收；battle 实例下线也会恢复仍在线的原会话。Game 为成员重新进入原 town scene，个性化 1424 携带 town 接受的 `enter_id` 和玩家快照；客户端采用该快照并更新入场编号，不再重复发送 `EnterSceneReq`。个人返城与全队结果恢复的架构约束是按每成员 Active/Removing/Returning/Returned 状态协调，跳过已返城者，并以 battle/run/玩家/原 session 约束解绑和索引清理，防止重复返城或旧组清理覆盖离队者后来的新副本。正常副本往返保留队伍，异常掉线保留离线 party 资料但不保留当前地图席位。队伍和进行中的恢复记录均只存于内存，不支持跨 game 实例迁移或 game 进程重启恢复。
-7. PvE 内主动退队走 Game `PartyLeaveReq`：Game 向原 battle 实例发送精确关联当前 battle/run/player/原 session 的 60007 请求，Battle 在下一确认帧移除该英雄；Game 从 party 移除该成员，只为原离队者执行返城并发送个性化 1424，其余成员继续。异常断线同样移除 sim 英雄，但保留离线 party 槽位与资料；重连走普通登录/城镇路径，不重新加入当前副本。
+5. 只有队长可发起副本，须同时提交 `copy_id` 和 `room_id`。Game 检查队长权限和副本状态后先以 400 拒绝非正 ID，再检查人数（1–4 人）和离线成员。队内有离线槽位时，须等待该成员回来或由队长踢出。两个 ID 均为正但副本不在正式目录或首房不匹配时，同样返回 400 `invalid dungeon selection`，不发起 Town RPC，也不预留队伍。目录检查不涉及副本开放等级。副本运行中禁止重返当前战斗、招募和新增席位。
+
+   通过后，Game 复核全队场景与会话、预留全员迁移状态，先通过 gateway 选定具体 battle 实例，再只向该实例创建带有 `copy_id` 与独立 `party_dungeon_id` 的房间。预选前记录服务生命周期代际，预选后登记房间意图与下线处理互斥；收到下线通知后不会遗漏恢复记录，也不会向同实例的新进程重发旧房间的创建或撤销。预留即阻止准入，但摘要与详情仍显示未入本。全员绑定并离开城镇后，按原预留 ID 发布开局，版本再加一；先向全员发完占用为真的 1421，再发任何 1423，无需队员确认。失败不发布占用或开局。建房被拒或未获确认时，Game 沿用 503 `battle creation was not confirmed` 和原回滚流程：保留迁移锁并向同一实例确认撤销，再确认解绑和恢复城镇，完成后才解除预留；battle 实例下线则由返回恢复任务接管。
+6. `BattleResultReq` 必须匹配来源实例、battle/copy/partyDungeon/开局冻结的完整参与者后才消费一次；中途减员不修改该结果 roster 或重算开局怪物参数。每个副本的返回任务独立运行，重试不会阻塞其他房间结果的接收；battle 实例下线也会恢复仍在线的原会话。Game 为成员重新进入原 town scene，个性化 1424 携带 town 接受的 `enter_id` 和玩家快照；客户端采用该快照并更新入场编号，不再重复发送 `EnterSceneReq`。个人与整局恢复按成员状态协调（含待确认意图及胜前退队佐证），跳过已返城者，并以 battle/run/玩家/原 session 约束解绑和索引清理，防止重复返城或旧组清理覆盖离队者后来的新副本。个人恢复不释放预留；整局恢复或回滚完成时仅按原 `PartyReservationId` 释放，不得清除同队长的新预留。正常副本往返保留队伍，异常掉线保留离线 party 资料但不保留当前地图席位。队伍和进行中的恢复记录均只存于内存，不支持跨 game 实例迁移或 game 进程重启恢复。
+7. 主动离席按下述意图区分。异常断线只移出本局，不证明退队；重新登录走普通选角和城镇流程，不重返本局。
+
+<a id="party-departure"></a>
+
+**离席与返城**（`PartyDepartureIntent`）
+
+| 1326 意图 | 仅填写的正值身份 | Game 的处理 |
+|---|---|---|
+| 1 `LeaveParty` | `party_id`、`party_revision` | 核当前会话、队伍版本及本人无战斗索引，再移除队籍。断线重登后不再持有原局者也可主动普通退队。 |
+| 2 `WithdrawDungeon` | 原 `battle_id`、`party_dungeon_id` | 胜前退出并退队；须有 Battle 受理证据才删队籍，恢复本人。 |
+| 3 `ReturnAfterVictory` | 同上 | 锁胜后仅本人返城，保留队籍、队长和共同预留，其余成员继续。 |
+
+另两个身份字段须为零。拒绝未指定、未知、缺失、混用或过期身份；副本操作须核本人及原会话，不能降级为普通退队。胜前请求迟至锁胜被拒后，由玩家重新选择，不自动改为返城。
+
+1327 原样回显意图与四个身份字段。客户端先核当前选角、请求和完整回显：`0` 仅表示受理；`400/401/404/409/503` 分别为参数、会话、无队籍、状态冲突和 Battle 明确拒绝；`202`、其他码、错回显或传输不确定均按未知恢复，不重发、不改队籍、不自行返城。仅明确未发、确认未转发或明确拒绝后，才可按当前身份与阶段手动重试。同选角、同队同版本的普通退队在已发、未知或受理待 1421 时也不可重复发送；旧回调不能解除新请求。1424 可先于 1327，收到后只重试返城导航，不重发离席。见 [Battle 回执与结果证据](#party-evidence)。
 
 邀请与入队申请的有效期由 game 提供：`PartyInviteResp.remaining_ms=4`、`PartyInvitePush.remaining_ms=6`、`PartyJoinResp.remaining_ms=4`、`PartyJoinRequestPush.remaining_ms=7`。成功创建或推送的有效动作携带正剩余毫秒数；重发待审批申请沿用原申请编号与剩余时间，不重新计时。客户端按会话推进剩余时间，弹窗和按钮读取统一状态，动作到期后可重新发起；这些字段不改变消息 id 或战斗帧格式。
 
@@ -507,7 +574,7 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 
 客户端入口位于 `Source/ui/party/TeamPanel`，由城镇主菜单的组队按钮打开；`PartyCommands` 接收页面命令，`net/party/PartyGateway` 负责网络请求和推送，`PartyNavigation` 管理权威入战及返城票据，`PartySession` 按登录和选角身份隔离消息，`PartyStore` 按队伍维护 revision 和墓碑。创建、浏览详情、申请与审批、同场景邀请、转让和离队均读取服务端事实。FGUI 源组件在 `AxmolFighter-UI/assets/Screen_Town`，发布到客户端 `Content/UI/Screen_Town`；`Screen_Battle` 的 `PartyHud` 最多显示三位队友的姓名、血量与队长标记，位于左侧摇杆上方。联网副本复用 `NetBattleMode`，每位成员使用 `BattleStartPush.local_slot` 控制自己的英雄。
 
-组队副本中，`PartyMotionPlayback` 只对远端队友的人类角色播放已确认的移动历史，并限于 Idle 与自由 walk/run 动作；追赶速度最多为实时的 3 倍。实时交互、房间切换/重入和战斗结束会使播放历史失效。本地角色、Duel、模拟状态及事件权威结果不延迟。
+组队副本中，`PartyMotionPlayback` 只对远端队友的人类角色播放已确认的移动历史，并限于 Idle 与自由 walk/run 动作；追赶速度最多为实时的 3 倍。锁胜留场的走跑播放须同时有权威窗口和已确认的终房锁胜事实。实时交互、房间切换/重入和战斗结束会使播放历史失效。本地角色、Duel、模拟状态及事件权威结果不延迟。
 
 `PartyMemberInfo` 位于 `client_game.proto`（PB.Game）：`player_id=1`、`name=2`、`class_id=3`、`level=4`、稳定 `slot=5`、`captain=6`、`profession_id=7`、`online=8`。离线 party 展示读取这些保留资料，不依赖已从地图销毁的英雄。
 
@@ -628,29 +695,41 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 | 20010 | C→battle | `BattleReadyReq` | 客户端进入战斗界面后通知准备就绪 |
 | 20011 | battle→C | `BattleStartPush` | 战斗开始参数（mugen `WorldSetup` + 帧参数 + 玩家列表含外观）；`resume=true` 表示战斗已在进行，紧随一条快照 |
 | 20012 | C→battle | `BattleInputPush` | 本地预测输入帧（mugen `PlayerInput`）+ 客户端帧哈希 |
-| 20013 | battle→C | `BattleFramesPush` | 广播已确认帧输入（mugen `FrameInput`）+ 服务器帧哈希 |
+| 20013 | battle→C | `BattleFramesPush` | 确认帧输入与帧哈希；组队锁胜后附 `victory_window=11` |
 | 20014 | C→battle | `BattleResyncReq` | 按帧号请求快照重同步 |
-| 20015 | battle→C | `BattleSnapshotPush` | 当前帧世界快照（帧号 + `server_time_ms`）；重同步与断线重连共用 |
-| 20016 | battle→C | `BattleEndPush` | 战斗结束结果（胜者阵营/原因/玩家结果） |
-| 20017 | C→battle | `BattleLeaveReq` | 仅 Duel 投降；PartyDungeon 直接请求忽略，主动退队走 Game 1326 |
-| 20018 | C→battle | `BattleReviveReq` | 组队副本全灭等待时申请共享复活；携带当前 battle_id |
+| 20015 | battle→C | `BattleSnapshotPush` | 当前帧世界快照与 `server_time_ms`；组队锁胜后附 `victory_window=6`；仅 Duel 可断线重入 |
+| 20016 | battle→C | `BattleEndPush` | 最终结束（阵营、原因、`end_frame`、原玩家结果），不是锁胜或个人返城凭据 |
+| 20017 | C→battle | `BattleLeaveReq` | 仅 Duel 投降；PartyDungeon 忽略，副本离席走 Game 1326 |
+| 20018 | C→battle | `BattleReviveReq` | 仅锁胜前组队全灭等待时申请共享复活，携带当前 battle_id |
 | 1411 | game→C | `DuelStartPush` | 决斗成立（`battle_id`/`room_id`/对手信息/`class_ids`：全部参战者职业 id，按槽位升序，供客户端预加载技能特效），客户端切换到联网战斗界面并发 `BattleReadyReq` |
 | 60000/60001 | game↔battle | `BattleCreateReq/Resp` | 创建战斗（房间/种子/pvp/玩家描述，`mode`、`copy_id`、`party_dungeon_id`） |
-| 60002 | battle→game | `BattleResultReq` | 战斗结果上报（含模式、副本运行关联及类型化 PvE 结果；单向推送） |
+| 60002 | battle→game | `BattleResultReq` | 单向上报原全员结果、模式、副本运行及 `pve_result`，附 `withdrawn_player_ids=10` |
 | 60003/60004 | game↔battle | `BattleRejoinReq/Resp` | 仅 Duel 重连改绑；PartyDungeon 含 WaitingReady 均拒绝（RPC；code 0 成功 / 1 不存在 / 2 已结束 / 3 无可重返席位 / 4 非 game） |
 | 60005/60006 | game↔battle | `BattleCancelReq/Resp` | 创建后的编排失败时撤销等待就绪的房间（RPC；code 0 成功 / 1 房间不存在 / 2 已运行或结束 / 3 请求解析失败 / 4 来源不是 game） |
-| 60007/60008 | game↔battle | `BattleRemovePartyMemberReq/Resp` | 仅 Game 可调用的 PvE 单成员移除；精确关联 battle_id/party_dungeon_id/player_id/原 session_id，重复匹配幂等 |
+| 60007/60008 | game↔battle | `BattleRemovePartyMemberReq/Resp` | 仅 Game，核原局、运行、玩家、原会话和意图；[回显与幂等](#party-evidence) |
 | 1205 | game→C | `SelectCharacterResp.rejoin`（`BattleRejoinInfo{battle_id, room_id, class_ids, seat}`） | 决斗重入时必须携带原局席位和冻结装配，组队副本重连走普通登录和城镇 |
 
 关键类型在 `game_types.proto`（PB.Types）：`BattlePlayerSpec`（`session_id`/`player_id`/`character_id`/`name`/`class_id`/`slot`/`camp`/`level`/`appearance`/`profession_id`(10)/`hotbar`(11)/`click_run_mode`(12，0=Run、1=WalkThenRun)；`appearance` 由 game 服用 `town_appearance_from_character` 从角色构造，与城镇外观同一份）、`SkillSlotInfo`（`slot` 是 `HotbarSlotId`，即 `hotbar_slot` 表 id；`leaf_id` 是 `skill_leaf` id，0 为空）、`BattlePlayerResult`（`player_id`/`slot`/`camp`/`win`）。
 
-`game_battle.proto` 的 `BattleMode`：Duel=0、PartyDungeon=1。`BattleCreateReq` 追加 `mode=6`、`copy_id:int32=7`、`party_dungeon_id:uint64=8`；`pvp=4` 必须与模式一致（Duel=true，PartyDungeon=false）。Duel 的 copy/party 关联必须为 0。PartyDungeon 必须给出正 copy id 与非零副本运行标识，并按 Copy→Stage→初始 Room 正向校验；玩家阵营只能为 Our/OurFriend。`BattleResultReq` 原样回报 `mode=6`、`copy_id=7`、`party_dungeon_id=8`，追加 `pve_result=9`：NONE=0（Duel）、VICTORY=1、FAILURE=2、ABORTED=3。PvE 的 `winner_camp=0`，队伍胜利时所有玩家 `win=true`；组队结算使用类型化结果，不借用队友阵营作为胜方。
+`game_battle.proto` 的 `BattleMode`：Duel=0、PartyDungeon=1。`BattleCreateReq` 追加 `mode=6`、`copy_id:int32=7`、`party_dungeon_id:uint64=8`；`pvp=4` 必须与模式一致（Duel=true，PartyDungeon=false）。Duel 的 copy/party 关联必须为 0。PartyDungeon 必须给出正 `copy_id` 与非零副本运行标识，玩家阵营只能为 Our/OurFriend。Battle 依据 `config.bin` 独立正向校验 Copy→Stage→首房，再核对副本是否属于可见章节的 `mainCopys`；共用首房不代表副本可互换。这项目录限制不适用于开发直进、回放或 Duel。`BattleResultReq` 原样回报 `mode=6`、`copy_id=7`、`party_dungeon_id=8`，追加 `pve_result=9`：NONE=0（Duel）、VICTORY=1、FAILURE=2、ABORTED=3。PvE 的 `winner_camp=0`，队伍胜利时所有玩家 `win=true`；组队结算使用类型化结果，不借用队友阵营作为胜方。
 
-PartyDungeon 的既有 `reason` 仅作粗粒度结束通知：权威 FinalBoss 胜利为 Ko，权威失败及空活动参与者的 ABORTED 结果使用 Abort；单个成员退队或掉线不结束队友副本，也不套用 Duel 的 Disconnect 宽限判负。具体胜负以 `pve_result` 为准。当前 setup4/snapshot32/replay28；`RemoveParticipantCommand{slot}` 在回放 v24 追加为 `SystemCommand` 标签 6，属于权威确认帧与 replay 输入，旧标签 0–5 不变，精确回放读取拒绝 v27 及更旧版本，成员移除不新增快照字段。共享 PvE 判定按所有人类英雄槽位处理敌对关系、死亡与现有共享复活预算：部分成员倒下继续战斗，团灭时等待复活选择，无复活次数则失败。终点自动拾取选择按槽位升序的第一位存活成员，不再依赖槽位 0；AI 槽位不计入队伍存活人数。FinalBoss 胜利后，battle 继续推进确认帧，直到共享模拟的自动拾取期限结束、奖励准入提交且有逻辑动作的 Collect 尾段完成，才发出一次胜利结果。上述行为修复不增加 snapshot 字段，单人仍走相同规则，PvP 保留原有独立判定。
+PartyDungeon 以 60002 的 `pve_result` 区分结果，`reason` 只粗分胜利 Ko 与失败或中止 Abort。中途离席不套用 Duel 断线宽限。共享 PvE 按全部人类英雄槽位判定敌对关系和存活，AI 槽位不计入队伍存活人数。当前 setup4/snapshot33/replay29；`RemoveParticipantCommand{slot}` 在回放 v24 追加为 `SystemCommand` 标签 6，属于权威确认帧与 replay 输入，旧标签 0–5 不变，只接受 v29 回放，成员移除不新增快照字段。
+
+<a id="victory-window"></a>
+
+**锁胜窗口与终局**：仅在 PartyDungeon [正式终房锁胜](#pve-victory)后，20013 和 20015 携带 `VictoryWindow{lock_frame=1, remaining_ms=2}`。`lock_frame` 为首次锁胜确认帧（非追帧批尾），须为正且不晚于消息所报帧，局内不变；剩余值为 0–60000 毫秒。客户端只取本地连续时钟估算与新权威值的较小者，不比较跨机时钟；迟包不能延长，估算失效或归零仍接收权威更新，不自行结束。锁后不挂回锁前、缺窗口或锁胜帧冲突的快照。本人状态待确认时暂缓操作，继续同步并保留返城，只按已确认世界判定观战，不以预测头锁胜或判死。20016 只表示整局最终结束，不替代 1424。
+
+<a id="party-evidence"></a>
+
+**Battle 回执与结果证据**：Game 向原实例发送 60007（`battle_id`、`party_dungeon_id`、`player_id`、原 `session_id`、`intent=5`，仅意图 2/3）。60008 回显这五项（`intent=6`）。房间保留期间按首次受理原因幂等，原身份同意图可跨阶段确认，断线或其他原因不是同意图。仅完整匹配的 `0` 是受理回执。
+
+- `2` 成员无效、`4` 命令拒绝、`5` 来源未授权对应 1327 的 `503`；`6` 尚未锁胜、`7` 已锁胜、`8` 离席原因冲突对应 `409`。超时、错回显或未知码且原局仍可操作时，仅 Game 向 Battle 重试原操作，不是客户端重发 1326。
+- 收到 `1`（房间不存在）或 `3`（已结束）且无佐证，未决请求被结果或实例下线接管但无证，或发送后原局、路由、预留变更而不能安全提交，返回 `202`。不凭房间消失、离线或胜负删队籍。
+- 60002 的 `withdrawn_player_ids` 仅列 Battle 已受理的胜前退队者，须为原名单中不重复的正 ID，Duel 必为空。Game 只在首次合法结果认领时为原席位待决的 `WithdrawDungeon` 补证，提交仍核原局、会话和预留。原局仍在时，收到 1/3 后释放个人迁移锁，保留胜前退队待办以核验迟到结果；重复结果不能补证，胜后返城和断线均不算主动退队。
 
 多人 PvE 的房间出生位置由共享规则确定：单个作者锚点按槽位顺序展开为确定性队形，完整多锚点配置保留各槽位作者位置；入口校验目标地图的移动范围与角色脚印，拒绝缺失或无法容纳队伍的落点。经传送门换房时，以传送门实际目的地计算队形，在拆除旧房间和扣钥匙前完成校验，失败则取消本次传送、保留旧房间与余额。单人保留作者首位置及传送落点，PvP 保留既有阵营出生与精确传送位置；不增加快照字段或修改配置格式。
 
-团灭等待时任一队员可发送 `BattleReviveReq`（20018）。Battle 校验运行中的 PartyDungeon、当前 battle id、在线且就绪的调用者及权威 `reviving/canRevive` 事实后，在下一确认帧提交既有 `ReviveCommand`；同帧多人的请求只扣一次共享复活次数。客户端通过确认帧与快照同步全员复活，不直接改写本地生命值。主动离队使用 Game `PartyLeaveReq`，经 Game-only `BattleRemovePartyMemberReq` 移除本人；直接 PvE `BattleLeaveReq` 忽略。个人返城和正常副本结束都由 game 代办并向各原会话发送个性化 1424，客户端采用其中的入场编号与玩家快照。
+锁胜前，部分成员倒下不打断战斗；团灭等待时任一队员可发送 `BattleReviveReq`（20018）。Battle 校验运行中的 PartyDungeon、当前 battle id、在线且就绪的调用者及权威 `reviving/canRevive` 事实后，在下一确认帧提交既有 `ReviveCommand`；同帧多人的请求只扣一次共享复活次数。客户端通过确认帧与快照同步全员复活，不直接改写本地生命值。锁胜后禁止复活；[副本离席](#party-departure)不走复活或投降。
 
 Game 从 `create_role.hairLooks` 和 `clothLooks.skinId` 校验创角选择与默认皮肤，并用 `res_fashion` 校验资源。角色列表只批量读取已穿时装，按 `fashion.lua` 的 `id`、`occupation` 和 `position` 复核预览。Game 另读 `fashion_suit.lua` 校验可穿套装，并从 `pet.lua` 取得首次宠物目录及等级、星级上限。启动时还需要 `[tables].dir` 同级的 `story/other_story.lua` 来验证剧情 ID。
 
@@ -664,34 +743,34 @@ game 服装配：启动时用 mlua 读取 `hotbar_slot`/`profession`/`default_lo
 4. **开始**：game 向双方下发 `DuelStartPush`（battle_id + 房间 id + 对手信息），客户端切换到联网战斗界面。
 5. **准备**：客户端发 `BattleReadyReq`；全部就绪后 battle 向各就绪槽位发 `BattleStartPush`（WorldSetup/帧参数/玩家列表+外观）。
 6. **帧循环**：客户端 `BattleInputPush` 预测输入 ↔ battle `BattleFramesPush` 确认帧，按帧哈希对账，不一致走 `BattleResyncReq`/`BattleSnapshotPush`。
-7. **结束**：battle 下发 `BattleEndPush`，并单向通知 game `BattleResultReq`；game 解绑仍在线的 battle 绑定、清理会话与玩家战斗记录，客户端回城镇重新 `EnterSceneReq`。
+7. **决斗结束**：battle 下发 `BattleEndPush`，并单向通知 game `BattleResultReq`；game 解绑仍在线的 battle 绑定、清理会话与玩家战斗记录，客户端回城镇重新 `EnterSceneReq`。
 
 ### 战斗服房间状态机（battle）
 
-`BattleRoom` 由 `BattleCreateReq` 构造：按 room_id 查询房间配置以解析 `mapKey`；Duel 使用 `WorldSetup.copyId=0`，PartyDungeon 原样保留所选 copyId 并启用 AI，不由房间反查 stage/copy。按 `BattlePlayerSpec` 构造 `WorldSetup`（`class_id → character_class::defaultRoleId` 映射 roleId、槽位/阵营/等级、`isAi=false`、`profession_id → professionId`，`hotbar` 按 `hotbar_slot` 表顺序展开为 `hotbarLeafIds`，`click_run_mode` 原始 int32 经 `PlayerSlot.clickRunModeCode` 准入，仅 0/1 可转 `PlayerSetup.clickRunMode`），每个玩家先过 `mugen::loadout::validate`：栏位 id 越界/重复或装配非法时记录错误（含出错栏位）并拒绝建房，不回退默认装配。`BattleRoom::create` 是建房校验边界，在此之前还拒绝：玩家列表为空、槽位不是 `[0, 人数)` 的排列（越界或重复）、`session_id` / `player_id` 重复、阵营不是单个非中立阵营位（2/4/8/16）、Duel 时只有一方阵营有人、PartyDungeon 时有敌方玩家。模式与副本关联由 Manager/Room 共用校验入口。之后交给 `LockstepAuthority` 引导权威世界，引导失败（`bootstrapped()==false`）同样拒绝。`BattleRoomManager::createRoom` 另外拒绝：`battle_id` 为 0 或已存在（不复用已有房间）、房间数达 `max_battles`、会话数将超过 `max_sessions`、某会话已在其他战斗中。`BattleCreateResp.code`：0 成功；1 请求解析失败；2 `battle_id` 为 0；3 `battle_id` 已存在；4 房间数满；5 会话数满；6 会话已在其他战斗中；7 创建参数非法（含未知模式、pvp/模式冲突、副本关联错误）；8 来源不是 game。`BattleReadyReq` / `BattleLeaveReq` / `BattleResyncReq` / `BattleInputPush` 的 `battle_id` 与会话所在房间不符时忽略。房间状态：
+`BattleRoom` 由 `BattleCreateReq` 构造：按 room_id 查询房间配置以解析 `mapKey`；Duel 使用 `WorldSetup.copyId=0`，PartyDungeon 原样保留所选 copyId 并启用 AI，不由房间反查 stage/copy。按 `BattlePlayerSpec` 构造 `WorldSetup`（`class_id → character_class::defaultRoleId` 映射 roleId、槽位/阵营/等级、`isAi=false`、`profession_id → professionId`，`hotbar` 按 `hotbar_slot` 表顺序展开为 `hotbarLeafIds`，`click_run_mode` 原始 int32 经 `PlayerSlot.clickRunModeCode` 准入，仅 0/1 可转 `PlayerSetup.clickRunMode`），每个玩家先过 `mugen::loadout::validate`：栏位 id 越界/重复或装配非法时记录错误（含出错栏位）并拒绝建房，不回退默认装配。`BattleRoom::create` 是建房校验边界，在此之前还拒绝：玩家列表为空、槽位不是 `[0, 人数)` 的排列（越界或重复）、`session_id` / `player_id` 重复、阵营不是单个非中立阵营位（2/4/8/16）、Duel 时只有一方阵营有人、PartyDungeon 时有敌方玩家。`BattleRoomManager::createRoom` 和 `BattleRoom::create` 共用 `validateBattleModeAndCopy` 校验模式与副本关联。之后交给 `LockstepAuthority` 引导权威世界，引导失败（`bootstrapped()==false`）同样拒绝。`BattleRoomManager::createRoom` 另外拒绝：`battle_id` 为 0 或已存在（不复用已有房间）、房间数达 `max_battles`、会话数将超过 `max_sessions`、某会话已在其他战斗中。`BattleCreateResp.code`：0 成功；1 请求解析失败；2 `battle_id` 为 0；3 `battle_id` 已存在；4 房间数满；5 会话数满；6 会话已在其他战斗中；7 创建参数非法（含未知模式、pvp/模式冲突、副本关联错误、组队副本不在正式目录或首房不匹配）；8 来源不是 game。`BattleReadyReq` / `BattleLeaveReq` / `BattleResyncReq` / `BattleInputPush` 的 `battle_id` 与会话所在房间不符时忽略。房间状态：
 
 | 状态 | 行为 |
 |---|---|
 | `WaitingReady` | 等待各槽位 `BattleReadyReq`；仅此状态接受 game 的 `BattleCancelReq`，直接移除房间与会话路由，不发送 `BattleResultReq`。Duel 全部就绪开始，20s 后有任一人就绪也照常开始，否则 Abort。PartyDungeon 跳过已移除席位，其余活动成员须全部在线且各自显式就绪；不接受新 session rejoin 或新增席位。保留 20s 就绪超时的 ABORTED 启动失败路径 |
-| `Running` | 以 30 Hz 墙钟累加器推进目标帧（`target = elapsed / 33ms`，落后时每 tick 最多追赶 5 帧）；每个 tick 把新确认帧与新增服务器哈希打包成一次 `BattleFramesPush` 发给每个已同步且在线的会话（断线或尚未收到开始参数的槽位不发）；不保留已确认帧历史，重同步只发当前帧快照 |
-| `Ended` | Duel 由权威世界 `outcome()` 或主动终结结算。PartyDungeon 由权威 `RoomState.failure`、FinalBoss 胜利且自动拾取与 Collect 尾段完成、或回城事实结算；Normal/StageBoss 的单房胜利不结束整个副本。单个队员主动离开或掉线不终结副本；运行中活动参与者全空才因减员产生 ABORTED，既有权威失败与启动失败路径独立保留。开局冻结结果 roster 不随减员改变。进入 `Ended` 时立即释放本房仍持有的会话路由和会话名额，再广播 `BattleEndPush` 并单向上报 game `BattleResultReq`。房间对象、`battle_id` 和房间名额保留 3 秒，期间按旧 ID 重连返回 `Ended`；销毁不影响新局路由。产出结果的那一帧即最后一帧：先发包含该帧的 `BattleFramesPush`，再发结束推送，`end_frame` 等于最后广播帧 |
+| `Running` | 以 30 Hz 墙钟累加器推进目标帧（`target = elapsed / 33ms`，落后时每 tick 最多追赶 5 帧）；每个 tick 把新确认帧与新增服务器哈希打包成一次 `BattleFramesPush` 发给每个已同步且在线的会话（断线或尚未收到开始参数的槽位不发）；不保留已确认帧历史，重同步只发当前帧快照。组队锁胜后仍为 Running，阵亡观战者仍占活动席并接收同步；每次追帧前先核实际期限 |
+| `Ended` | Duel 由权威世界 `outcome()` 或主动终结结算。PartyDungeon 启动超时中止；运行中锁前按权威失败、全员离席或回城事实收尾，中间房胜利不结束副本。锁胜后仅到期（含权威时钟故障）或末席离开才按开局原名单和顺序结算一次胜利。立即释放仍持有的会话路由和名额；已有确认帧先发，再向仍在线席位发 20016 并向 Game 上报 60002。`end_frame` 为最后确认帧，无新帧不补造；末席离开时 60002 可先于 60008。房间对象、ID 和房间名额保留 3 秒，期间按旧 ID 重连返回 `Ended`；销毁不影响新局路由 |
 
 关键机制：
 
 - **哈希对账**：客户端在 `BattleInputPush` 里回带 `client_hashes`，battle 每条消息最多比对 `kMaxClientHashesPerPush`(4) 条，只查 `LockstepAuthority::recordedHashAt`（已记录的间隔哈希，不为客户端请求现算世界哈希）。权威侧只保留最近 `kHashHistoryFrames`(900) 帧的哈希。不一致仅记 warn，按槽位限频（`kHashMismatchLogIntervalFrames`=300 帧一条，期间的不一致计数随下一条告警输出）；客户端自行发 `BattleResyncReq`。
-- **重同步**：`BattleResyncReq`（`battle_id` 须匹配）→ `BattleSnapshotPush{frame=当前帧, world=serializeWorld, server_time_ms}`；快照即当前状态。同一槽位 `kResyncCooldownFrames`(30) 帧内的重复请求忽略。
-- **断线**：Duel 的 gateway `SessionOfflinePush` 标记离线并保留重连宽限，`BattleLeaveReq` 判负 Surrender。PartyDungeon 在下一确认帧移除该英雄，剩余成员继续；Game 保留离线 party 槽位和资料，当前副本不允许 rejoin。详见下「断线重连」。
+- **重同步**：`BattleResyncReq`（`battle_id` 须匹配）→ `BattleSnapshotPush{frame=当前帧, world=serializeWorld, server_time_ms}`；快照即当前状态，组队锁胜后还须核对[锁胜窗口](#victory-window)。同一槽位 `kResyncCooldownFrames`(30) 帧内的重复请求忽略。
+- **断线**：Duel 的 gateway `SessionOfflinePush` 标记离线并保留重连宽限，`BattleLeaveReq` 判负 Surrender。PartyDungeon 断线与主动离席通常都在下一确认帧移除英雄，锁胜后末席直接收胜；Game 保留离线 party 槽位和资料，当前副本不允许 rejoin。详见下「断线重连」。
 
 ### 断线重连
 
 以下重连宽限、原地待机、BattleRejoin 和 resume 快照流程仅适用于 Duel。PartyDungeon 的掉线英雄从当前地图移除，party 离线资料保留；重连恢复普通在线队员身份，不抢回队长，不重返本次战斗。当前队长离线才按稳定槽位选择最早在线成员；全部离线解散。离线成员须回来或被队长踢出后才能进入下一次副本。
 
-**为什么以前关闭 Duel 客户端会让对手直接获胜**：关闭应用时 `AppContext::destroy → ScreenManager 析构 → GameScreen::onExit → NetBattleMode::onExit` 会调用 `requestLeave()`，把「离开界面」当成投降发出 `BattleLeaveReq`，battle 立即判 `Surrender`（而不是 Duel 的断线重连宽限）。现在 `onExit` 不再发送；只有玩家明确点击 Duel 投降按钮才发。PartyDungeon 主动离队走 Game `PartyLeaveReq`，其直接 `BattleLeaveReq` 被忽略。
+**为什么以前关闭 Duel 客户端会让对手直接获胜**：关闭应用时 `AppContext::destroy → ScreenManager 析构 → GameScreen::onExit → NetBattleMode::onExit` 会调用 `requestLeave()`，把「离开界面」当成投降发出 `BattleLeaveReq`，battle 立即判 `Surrender`（而不是 Duel 的断线重连宽限）。现在 `onExit` 不再发送；只有玩家明确点击 Duel 投降按钮才发。PartyDungeon 胜前退队或胜后个人返城走 Game `PartyLeaveReq`，其直接 `BattleLeaveReq` 被忽略。
 
 **语义**
 
 - Duel：关闭客户端 / 断线 / 切屏**都不是投降**。battle 服收到 `SessionOfflinePush` 后保留席位：战斗照常推进；`LockstepAuthority::releaseSlot` 清空该槽位待处理输入，下一帧注入 direction=Neutral、held=0、released=上次 held，之后缺失输入保持这个已松开的状态——角色原地待机而不会保持断线前的跑动。Duel 重连宽限 `reconnect_grace_seconds`（`battle.toml` 的 `[server]`，默认 60）；宽限耗尽仍未回来才判负 `Disconnect`，对手获胜。重连成功清零计时。
-- PartyDungeon：异常掉线由 battle 在下一确认帧移除该玩家英雄，剩余成员继续；Game 保留 offline party slot/name/class/profession，原会话重连后仅恢复普通 online party 身份，不重返当前战斗。只有当前 captain 离线才按稳定槽位选择最早在线成员接任；全员离线解散。离线槽位须回来或由 captain 踢出后，party 才可发起下一副本。
+- PartyDungeon：异常掉线按上述离席规则处理，其余成员继续；Game 保留 offline party slot/name/class/profession，重新登录后仅恢复普通 online party 身份，不重返当前战斗。只有当前 captain 离线才按稳定槽位选择最早在线成员接任；全员离线解散。离线槽位须回来或由 captain 踢出后，party 才可发起下一副本。
 - Duel 对手不收专门通知；断线者原地待机即可见。PartyDungeon 结果仍按开局冻结 roster 上报；中途离队或掉线不会重算怪物参数或从结果 roster 删除成员。
 
 **game 服（Duel）** 的 `GameShared.domain.battle.player_battles`（`player_id → ActivePlayerBattle{battle_id, battle_instance_id, room_id, character_id, class_ids}`）独立于 session。`start_duel_battle` 成功后写入，接受 `BattleResultReq` 或 battle 实例下线时清除。客户端 session 断开或 game 自身 gateway 断连时**不清**，`active_battles` 同样保留。PartyDungeon 使用独立的 frozen run/roster 记录，不通过 `player_battles` 恢复参战席位。Duel 结果接受后删除 `battle_id` 记录去重，即使玩家没有在线 session，也会清除对应玩家战斗记录。`handle_select_character` 仅对可重返的 Duel 通过 `resolve_select_character` 强制选回参战角色并重连。PartyDungeon 再登录按普通选角/城镇流程处理，不做 BattleRejoin。
@@ -710,11 +789,11 @@ game 服装配：启动时用 mlua 读取 `hotbar_slot`/`profession`/`default_lo
 
 | 值 | 枚举 | 含义 |
 |---:|---|---|
-| 0 | `Ko` | 一方阵营被清空 |
+| 0 | `Ko` | Duel 一方阵营被清空；PartyDungeon 锁胜留场结束 |
 | 1 | `Timeout` | 决斗限时到达（按剩余生命比例判定） |
 | 2 | `Surrender` | 仅 Duel：客户端 `BattleLeaveReq` 投降 |
 | 3 | `Disconnect` | 仅 Duel：断线后 `reconnect_grace_seconds` 内未重连判负 |
-| 4 | `Abort` | 启动失败，或 PvE 权威失败/活动参与者全空；具体结果见 pve_result |
+| 4 | `Abort` | 启动失败，或 PartyDungeon 权威失败、锁前全员离席或中止回城；具体结果见 60002 `pve_result` |
 
 ## Avatar 模型
 
@@ -794,14 +873,14 @@ game 服装配：启动时用 mlua 读取 `hotbar_slot`/`profession`/`default_lo
 - `UIManager::requestBack()` 优先处理最上层正在显示的控件，只有 `Visible` 且所属页未离场时才调用 `onBack()`。开合动画和连接遮罩都阻止返回穿透。无控件遮挡时才交给可见栈顶页，加载遮盖期间须同时满足 `canPop()` 和 `allowsLoadingBack()` 才能退栈，否则由未遮盖的 `Active` 页处理 `onBack()`。
 - `ui/core/UIWindow` 通过 `UIManager::openFor` 指定页面或全局流程归属。`WindowStack` 计算显示与交互顺序，`ComponentBinding` 在挂载前验证关键导出、子控件和控制器。`app/FeatureEntry` 路由功能入口，`SettingsPanel` 继续使用原有 `ClickRunModePanel` 导出名。
 - `ui/input/InputFocus` 由应用持有，页面以 `InputLease` 接收输入。旧租约无法释放新页面按键。平台失焦、转后台和会话失效会释放按住状态。
-- 离线副本 `LocalBattleMode`、联机 PvP `NetBattleMode` 与 `TownScreen` 都跑在 `mugen::sim` 上。
+- 离线副本 `LocalBattleMode`、联机决斗与组队副本 `NetBattleMode`、`TownScreen` 都跑在 `mugen::sim` 上。
 
 ### 城镇、队伍和战斗入口
 
 - `Source/town/TownEntry` 记录普通入城尝试和错误，城镇被选关页盖住时保留失败。`TownInbox` 负责订阅和排队，`TownSync` 负责快照、远端运动和外观。位置校正单独校验本人已上报的序号。
 - `Source/party/PartySession` 复用选角身份。`PartyStore` 管理当前队伍与版本，`PartyActions` 管理邀请和申请，`PartyDungeonLedger` 按场次核对参与和返城。`Source/ui/dungeon/DungeonStart` 对绘制与点击使用同一判定，队伍变化会让旧触点失效。
 - `Source/battle/BattleLaunch` 在单人入口冻结已确认的装配、跟随和外观，联网入口接收已授权的场次。页面预检拒绝时，服务器已接受的场次仍保留占用。决斗重入授权在排入导航时一次性消费，原局持有的对手资料须与实际开局匹配。`BattleScreen` 在切页后向对应模式移交一次租约。开发离线使用显式角色，不依赖在线会话。
-- `Source/battle/BattleExit` 区分加载期间的离场意图、投降、组队等待返城和本地退出。组队只能由匹配的 1424 返城。单人副本仅在返城时取整来源坐标，重开被拒后可用原结算再次选择。离线结束回到 `OfflineEntry`。
+- `Source/battle/BattleExit` 区分加载期间的离场意图、投降、组队等待返城和本地退出。组队只能由匹配的 1424 返城。单人副本仅在返城时取整来源坐标，正式锁胜走[胜后留场](#pve-victory)，其他允许重开的结算在重开被拒后可再次选择。离线结束回到 `OfflineEntry`。
 - `NetBattleStart` 复核冻结的席位，`NetBattleRecovery` 控制等待快照和追帧，`BattleEndingFlow` 等待实际终局画面。`BattleHudPanel` 将操作区和队友显示分别交给 `BattleControls`、`PartyHud`。
 
 ### 角色编辑与保存
