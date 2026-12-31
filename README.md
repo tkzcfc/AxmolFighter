@@ -532,6 +532,7 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 | 30003 | town→C | `ScenePlayerAppearancePush` | 玩家外观变化（换装/切宠物） |
 | 30004 | town→C | `ScenePlayerStatesPush` | 固定 tick 批量广播有序运动样本（不含自己；`tick_ms` 为广播周期） |
 | 30005 | town→C | `TownPositionCorrectionPush` | 仅发给发送者：权威位置校正 + 序号 |
+| 30006 / 30007 | C→town→C | `TownPingReq` / `TownPingResp` | 经网关的已绑定 Town 路由独立测量往返；静止也能测，不改变移动状态或入场编号 |
 | 1302/1303 | C↔game | `EnterSceneReq/Resp` | 进入城镇；Resp 携带场景内玩家快照（外观+运动） |
 | 1308/1309 | C↔game | `LeaveSceneReq/Resp` | 离开城镇（进入本地副本等离线战斗时调用，town 据此刻推送 `ScenePlayerLeavePush`） |
 | 61000/61001 | game↔town | `TownEnterSceneReq/Resp` | 进入场景编排（携带外观） |
@@ -539,6 +540,10 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 | 61004 | game→town | `TownUpdateAppearanceReq` | 外观变化单向通知 |
 | 61010/61011 | game↔town | `TownSameScenePlayersReq/Resp` | game 在组队邀请/接受前复核所有相关玩家仍在同一 town 场景 |
 | 61012/61013 | game↔town | `TownScenePlayersReq/Resp` | 默认查询同场景全员。副本返城以 `subscribed_only=true` 查询本人及当前 AOI 订阅玩家，关闭 AOI 时仍返回全员。Game 与 Town 需配套更新 |
+
+**常驻 Ping 的测量终点。** 城镇使用上述业务请求；有在线会话的单人本地副本使用 `CMD_GATEWAY_MESSAGE` 下的 `GatewayPingReq` / `GatewayPingResp`（4 / 5），网关在认证后直接回答，不转发至 Game。两组消息均为空体，用现有帧头的请求/响应序号配对，不改帧格式。客户端按本机单调时间测量，每 2 秒至多发起一次，同一时间只保留一个请求；3 秒未返回即失效，样本最多保留 5 秒。切换连接、场景或测量终点时不沿用旧值。探测不占用业务忙状态。
+
+组队副本与决斗复用 `BattleInputPush.client_time_ms` → `BattleFramesPush.echo_client_time_ms`，显示经网关到战斗服的往返时间，包含等待战斗服广播的时间，不是玩家之间的延迟。显示采样不改变输入调度或预测。没有有效样本时显示 `--`；战斗调试信息可在设置中单独开关，不控制常驻 Ping。
 
 ### 组队流程
 
@@ -574,7 +579,11 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 
 客户端入口位于 `Source/ui/party/TeamPanel`，由城镇主菜单的组队按钮打开；`PartyCommands` 接收页面命令，`net/party/PartyGateway` 负责网络请求和推送，`PartyNavigation` 管理权威入战及返城票据，`PartySession` 按登录和选角身份隔离消息，`PartyStore` 按队伍维护 revision 和墓碑。创建、浏览详情、申请与审批、同场景邀请、转让和离队均读取服务端事实。FGUI 源组件在 `AxmolFighter-UI/assets/Screen_Town`，发布到客户端 `Content/UI/Screen_Town`；`Screen_Battle` 的 `PartyHud` 最多显示三位队友的姓名、血量与队长标记，位于左侧摇杆上方。联网副本复用 `NetBattleMode`，每位成员使用 `BattleStartPush.local_slot` 控制自己的英雄。
 
-组队副本中，`PartyMotionPlayback` 只对远端队友的人类角色播放已确认的移动历史，并限于 Idle 与自由 walk/run 动作；追赶速度最多为实时的 3 倍。锁胜留场的走跑播放须同时有权威窗口和已确认的终房锁胜事实。实时交互、房间切换/重入和战斗结束会使播放历史失效。本地角色、Duel、模拟状态及事件权威结果不延迟。
+组队副本中，`PartyMotionPlayback` 只为远端真人队友回放已确认的待机和自由走跑。优化模式把同点的末步与待机合并；缺少后继样本时，末步默认最多延长 1 个逻辑帧，积压时最多以 3 倍速追赶。停止确认未到时不猜待机，也不补预测步。锁胜留场须同时有权威窗口和已确认的终房锁胜事实。实时交互、切房、重入和结算使旧队列失效。符合条件的地面普攻可在 65 ms 内消去位置来源切换产生的差值，动作立即接管；跑动中按攻击键实际触发的冲刺不做该过渡。
+
+PK 默认保留原版实时轨迹，不回放组队队列。面板可单独启用实验策略：`DuelMotionGuidance` 读取远端真人的连续确认与预测位移，`DuelMotionFilter` 只调整原 `PoseTrack` 采样后的地面显示位置。仅在起步确认零位移且预测已停、或连续及时确认后短时断供时限制新增超前。确认缺口窗口不是模拟预测帧数上限。缺确认时无法区分对手已经停步还是继续移动，后者可能显示偏慢；攻击、受击、闪避等交互立即使用实时轨迹，接管时可能多跳一段。位置调整不能撤销已交付的预测命中。两种模式都不延迟本地输入，不改变判定、快照、哈希或结算。
+
+开发期间 Debug 和 Release 都提供联网战斗 ImGui 面板。组队默认「优化」，可切换「原版」或调确认缓冲、追赶上限和接管过渡；PK 默认「原版」，切换「实验」后可调起步预测比例、确认缺口窗口和纠正消退。「恢复默认」只重置当前模式。移动参数只对本场生效，与输入延迟、网络模拟、常驻 Ping 和持久化的战斗信息文字开关相互独立。
 
 `PartyMemberInfo` 位于 `client_game.proto`（PB.Game）：`player_id=1`、`name=2`、`class_id=3`、`level=4`、稳定 `slot=5`、`captain=6`、`profession_id=7`、`online=8`。离线 party 展示读取这些保留资料，不依赖已从地图销毁的英雄。
 
