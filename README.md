@@ -35,6 +35,7 @@ AxmolFighter/
 │   └── archive/legacy/           # 三份旧表原件，仅供历史查证，不参与重建
 ├── AxmolFighter-Server/
 │   ├── game/        # Rust workspace：gateway / game / town / protocol / backend-framework
+│   │   └── result_store/  # 战果留证命令库，独立迁移集，不是可启动的服务
 │   └── battle/      # C++ 战斗服（复用客户端 mugen）
 ├── AxmolFighter-Tools/           # 协议生成、配置转换、Spine 导出等工具
 ├── AxmolFighter-UI/              # FairyGUI 工程
@@ -154,7 +155,9 @@ P2 已交付（root `d92a43c8d458275bcbb524b27b16188a812b8008`，Client `015b1a5
 
 2026-12-16 历史输入域升级：扩至 16 个普通技能键，`Hotbar13..16` 使用位 20..23，默认键为 U/I/O/P。回放因此从 v25 升为 v26，当时精确读取拒绝 v25 及更早版本；当时 snapshot30/setup3 的反射字段与既有向量编码不变，栏位数量取配置。快照恢复时须对照 setup 校验神器槽位身份，不增加布局版本。v25 随 snapshot30 终局哈希升级的记录为历史；当前配置与 Rust 验证见下，其他阶段的计数与归档指纹仍为历史记录。
 
-**MG-1/2 读写契约**：仅接受 **setup4/snapshot33/replay29**，各自拒绝所有其他版本，不做兼容转换。客户端和战斗服须同步升级，不混版、不承接旧局。回放 v29 的 `finalWorldHash` 包含快照版本 33 和新的反射布局；帧编码、协议、setup4 及[首轮正式配置](#config-round1)的 schema 均不因本次布局调整再变。
+**第一阶段源码读写契约**：当前实现使用 **setup6/snapshot35/replay31**，仅接受各自精确版本。序章的中间源码基线 5／34／30 未发布；新布局将序章预设和原席 `PlayerSetup.confirmedProfessionSkillRuleIds` 冻结进模拟输入。帧包编码和成员移除标签不变；客户端和战斗服必须同版，不承接旧局。协议已生成；本地验证使用隔离包，不代表正式 Content 已发布。Game 的 `[tables.prologue]` 缺省关闭；显式配置时 `enabled`、`base_class`、`preset_id` 须完整并与源表匹配，仅在新建匹配角色的事务中登记，不回填旧档。
+
+**MG-1/2 历史读写契约**：以下验收记录只适用于当时的 **setup4/snapshot33/replay29**，各读端拒绝其他版本，不做兼容转换。回放 v29 的 `finalWorldHash` 含快照版本 33；当时帧编码、协议、setup4 及[首轮正式配置](#config-round1)的 schema 未变。
 
 <a id="mg12-validation"></a>
 
@@ -366,8 +369,8 @@ python3 -B AxmolFighter-Tools/config_converter/script/validation/validate_layers
 在[独立 Editor](AxmolFighter-Editor/README.md#怪物行为树) 中的 `/mugen/ai_trees/` 新建或编辑 Behavior Tree。每个 `.btree` 文件用 JSON v1 定义一棵树，见[怪物通用行为树](AxmolFighter-Editor/Assets/mugen/ai_trees/monster.btree)。树的 `id` 必须是正整数，在所有文件中唯一。`config_converter` 按树 ID 排序，每棵树生成一行 `battle_ai_tree`（`AiTreeDef`）。`SubTree` 只能是根的直接子节点。打包时按序插入被引用树的根分支，每次展开独立分配节点 ID 和分支冷却。展开后每树 1 到 32 个根分支、最多 256 个节点、深度上限 16。循环引用、缺失引用或超限均报错。根下标为 0，`children` 按执行顺序保存本树的零基下标。树名、注释和画布坐标不写入 `config.bin`。转换器和归档语义校验共用 `validateAiTree`，逐树检查。新增和选用行为树的示例见[怪物 AI 配置指南](AxmolFighter-Config/AI.md#编辑怪物行为树)。
 
 1. **`AxmolFighter-Config/table/*.lua` 是已登记配置表的唯一维护源**，Pack、Game、Town 各自按需直接读取。项目注解、增删行与顺序已落实到表中。直接维护 `skill_tree` 的职业、类别和 `leafIds` 顺序（树 11 含 11012）、`skill_leaf` 的输入与许可、`attribute` 的逐级属性、资源筛选后的有效行与路径，以及 `town`、`camp`、`room` 各自的传送门和 NPC 槽位与 X/Z 坐标。地图重建不回填这些摆放值。
-2. `table/` 的 **55 份 Lua 输入 = 38 张共享表 + 17 张转换器源表**，不含派生表。原 `table/` 下的 `armament.lua`、`artifact.lua`、`dungeon_entry.lua` 已原样移至 `archive/legacy/`，见[新旧路径对照](AxmolFighter-Config/README.md#未登记文件与旧映射)。保留历史记录中的旧路径和行号；归档原件不得删除、移回或重新登记。原 Import 的 42 张表、D14 移除 `skill_change_system` 后的 41 个登记项都是历史迁移统计，不是当前打包清单。旧注解、旧映射不参与维护或重建，不重导覆盖 Config。
-3. 纯 C++ 打包工具 `config_converter` 使用两层登记：`AxmolFighter-Tools/config_converter/source/SourceTables.h`（`MG_SOURCE_TABLES` — 17 张仅转换器读取的 Lua 表：11 张源战斗表 `skill`、`skill_hit`、`skill_ai`、`action`、`action_effect`、`role`、`effect`、`ai`、`buff`、`buff_rule`、`special_ability`，独立 `skill_cue`，两张编码映射表 `skill_slot_code`、`skill_judge_slot_code`，以及 `boss_warning`、`ghost_color`、`crazy_attack`；配 `SourceRefs.h` 与 `BuffRules.h`，不直接写入 `config.bin`）+ `conf/ConfigTables.h`（`MG_CONFIG_TABLES` — 38 张共享表，含 `weapon`、`profession`、`hotbar_slot`、`default_loadout`、`input_rule`、`fashion_phantom`，加 13 张 `MG_DERIVED_TABLES`：`SkillDef`、`ClipDef`、`EffectClipDef`、`EffectDef`、`HitDef`、`RoleDef`、`BuffDef`、`AbilityDef`、`AiDef`、`AiTreeDef`、`SkillAiDef`、`CommandDef`、`BossWarningDef`）。C3 已退休 `armament`/`artifact` 登记；`weapon` 用 `WeaponKey{WeaponId, CharacterClass}` / `KeyByWeaponAndClass` 解析职业变体，保留武器本体图文与品质、固定挂件和预览视频。武器主动技能的名称、说明、详情图来自 `activeLeafId` 绑定的 `skill_leaf`（`nameId`、`descId`、`icon`），战斗图标来自首段 `SkillDef.icon`。`weapon` 不再存 `skillNameId`、`skillDescId`、`skillIcon`、`skillSceneIcon`。施法走 PlayerIntent → SkillRequest → query/prepare/commit，CD/充能属于共享技能实例，不存在独立双槽 CD。
+2. Pack 登记 **57 份 Lua 输入 = 38 张共享表 + 19 张降级源表**，不含派生表，也不计仅由服务端读取的主线、准入等业务表。原 `table/` 下的 `armament.lua`、`artifact.lua`、`dungeon_entry.lua` 已原样移至 `archive/legacy/`，见[新旧路径对照](AxmolFighter-Config/README.md#未登记文件与旧映射)。保留历史记录中的旧路径和行号；归档原件不得删除、移回或重新登记。旧注解、旧映射不参与维护或重建，不重导覆盖 Config。
+3. `config_converter` 使用两层登记：`AxmolFighter-Tools/config_converter/source/SourceTables.h` 的 `MG_SOURCE_TABLES` 登记降级源表；`conf/ConfigTables.h` 的 `MG_CONFIG_TABLES` 登记 38 张共享表和 15 张派生表。第一阶段新增 `prologue_preset.lua`、`profession_skill_access.lua`，生成 `battle_prologue_preset` 与 `battle_profession_skill_access`；Game 亦读取相关 Lua，但任务交付事实不进 `config.bin`。转换器按实际战斗键核基础默认栏、序章临时武器及玩家可达链。C3 已退休 `armament`/`artifact` 登记；`weapon` 用 `WeaponKey{WeaponId, CharacterClass}` / `KeyByWeaponAndClass` 解析职业变体。武器主动技能的名称、说明、详情图来自 `activeLeafId` 绑定的 `skill_leaf`，战斗图标来自首段 `SkillDef.icon`。施法走 PlayerIntent → SkillRequest → query/prepare/commit，CD/充能属于共享技能实例，不存在独立双槽 CD。
 
    C3 的 61 个标准技能及对应叶子直接维护在 `skill.lua` / `skill_leaf.lua`：树外 Active/Press、单次、无后继、一个空方向列 `{{}}`，基础 MP/EP/晶体为 0，PvE CD 20 秒、PvP 开场 30 秒/施后 60 秒。D08 移除技能升级成长链，普通槽位装配仍按叶子和职业授权规则校验。独立 `skill_cue` 现有 61 行，schema 为 `{id, pvpInitialCdMs, normalAiDisabled, arenaAiGate, autoAiGate, cues}`，按序保存前置 10、主体 108、后置 3 项尝试；`SkillLower` 要求扩展行的自动/竞技 AI 为存在的正引用，普通 AI 禁选时 `skillAiId` 恰为 0，否则为存在的正引用。数据与产包不证明实际效果；拒绝/排队不扣费、不起 CD、不发 cue，以及共享打断、延迟、暂停/命停与恢复仍须逐帧验证，不据此声称生命周期验收。
 
@@ -379,7 +382,7 @@ python3 -B AxmolFighter-Tools/config_converter/script/validation/validate_layers
 pwsh -NoProfile -File AxmolFighter-Tools/config_converter/run_config_converter.ps1 --skip-configure
 ```
 
-运行时配置有两个消费面：game/town 启动时通过 mlua 直接读取各自需要的 Lua 源表。Game 直读 `table/` 下的 16 张表（含 `pet`、`fashion`、`fashion_suit`），另读 `story/other_story.lua`。Game 在启动时从 `chapter`、`copy`、`stage` 派生组队副本目录：只取可见章节（`isHide == 0`）的 `mainCopys`，沿 `Copy.stageId → Stage.roomId` 建立副本到首房 ID 的映射，不读房间表或地图。客户端和 battle 读取打包后的 `config.bin` 并校验 `schemaHash`。修改源表后必须运行转换器重新打包，按项目规则重编客户端与 battle，并重启 game/town 以重新加载 Lua。只更新其中一侧可能导致装配、养成或副本准入判断不一致；当前阶段有意不增加运行时 schema 握手。
+运行时配置有两个消费面：Game/Town 启动时通过 mlua 读取各自需要的 Lua 源表。Game 另读 `story/other_story.lua`，第一阶段还用 `mainline_task`、`pve_first_steps` 和 `town` 核任务目标、普通两关及 NPC 放置。从 `chapter`、`copy`、`stage` 派生的旧组队目录仍只取可见章节（`isHide == 0`）的 `mainCopys`，沿 `Copy.stageId → Stage.roomId` 建立副本到首房 ID 的映射，并不代表个人正式准入已启用。客户端和 Battle 读取打包后的 `config.bin` 并校验 `schemaHash`。共享输入变更后须重新打包、重编客户端与 Battle，并重启直接读 Lua 的服务；不能凭 schema 相同或只替换其中一侧判断发布输入一致。
 
 直接在 `action.lua` 和 `action_effect.lua` 维护修正后的时间轴，`effectIds` 与 `effectFrames` 按下标配对，`-1` 占位也消耗一帧记录。打包器严格校验特效和镜头两组平行数组。
 
@@ -539,7 +542,41 @@ Buff 规则类、条件编号与空作用（神器、晶体、可控特效）的
 | 61002/61003 | game↔town | `TownLeaveSceneReq/Resp` | 离开场景 |
 | 61004 | game→town | `TownUpdateAppearanceReq` | 外观变化单向通知 |
 | 61010/61011 | game↔town | `TownSameScenePlayersReq/Resp` | game 在组队邀请/接受前复核所有相关玩家仍在同一 town 场景 |
-| 61012/61013 | game↔town | `TownScenePlayersReq/Resp` | 默认查询同场景全员。副本返城以 `subscribed_only=true` 查询本人及当前 AOI 订阅玩家，关闭 AOI 时仍返回全员。Game 与 Town 需配套更新 |
+| 61012/61013 | game↔town | `TownScenePlayersReq/Resp` | 默认查询同场景全员。副本返城以 `subscribed_only=true` 查询本人及当前 AOI 订阅玩家，关闭 AOI 时仍返回全员。响应 `scene_id=8` 为实际内部实例内场景，`standing_enter_id=9` 只证明查询本人当前可信入场；匹配已接受号，不以最近耗号代替。Game 与 Town 需配套更新 |
+| 61014/61015 | game↔town | `TownNpcPresenceReq/Resp` | 首期协议源：核当前已接受入场、实际场景、NPC 放置和可信站位。仅合资格或已核实超距返回同一次检查所得的实际场景 ID；缺失或不匹配不证明明确拒绝。客户端不可调用 |
+| 61016/61017 | game↔town | `TownEnterStandingSceneReq/Resp` | 首期协议源：从服务端地图锚入场，或从精确原入场的可信站位返回，不收客户端坐标 |
+
+**第一阶段协议与启用边界**：1205/1207 的 `CharacterSnapshot.prologue=4` 显式区分不适用、待体验（携带冻结的预设 ID）、已结束（携带原终态）。1208/1209 只确认引导结束，不是正式通关。1520/1521 查询主线或原操作回执；1522/1523 办理接取、交付及追踪。NPC 办理必须由 Town 按本次确认复核；关页、到达交互区及打开关卡详情都不提交。当前普通客户端只读；Game 未取得发布健康证明时不将未知历史解释为空，写入依赖未满足时不办理。原键回执查询独立于当前进度和奖励配置。
+
+`MainlineView.current.clear` 是任务实际目标；仅在此步骤，Game 还须按同一份个人历史给出 `next_clear=6` 作为导航目的地。普通 101 未过时先引导 101，过后引导 102；101 不抵任务 2。`ledger=7` 仅列独立核实的已入账经验：关卡按普通目标汇总笔数和总额，任务按已交接取号列原回执。缺字段表示账目未核实，空列表不表示奖励为零。导航与通关不依赖入账，历史回执不能覆盖当前角色快照。旧 Stage 奖值不参与准入或原单定价。
+
+主线写入或原回执确认后，由选角会话补读当前任务，关页不取消这次刷新。首次取得视图、入账证据变化或确认有经验奖励时，客户端通过 1206 核实当前等级、经验和职业技能授权。没有 `ledger` 时每次刷新都核对，不按相同任务列表去重。出发确认等待本次成长核对，之后再查原点击条件；失败后可刷新主线重新核实。待核期间暂停新局，不修改已冻结的战斗。1206 本身不能解封未决写入。
+
+具备独立核验能力的 Game 在装配保存及副本、决斗新开局前核对当前成长。只有同一选角代次和同一份原档案才能采纳成长及相应授权变化。队伍占用和本局参战等级随同一次修订发布，1421、1423 和 1343 与建房描述一致。若主线原单冻结后独立关卡经验到账，恢复时仍须确定原单未提交、无未决操作，且除合法成长外原档案不变，才可按未提交证明处理。
+
+一人队同镇重入时，原站位在申请可信出生前失效。若回复中断，Game 留下本次尝试的关联信息，不授予 NPC 办理或返城权限。后续须核对原选角、队伍修订、场景及 Town 实例代次：61013 证实原尝试已受理，或有匹配的 61017 明确拒绝且 61013 证实恰好消耗该号、原可信入场仍在，才可用更高号重新申请。新站位仍需新 61017 和网关绑定确认；不复用旧坐标。
+
+从主线进入选关页时，无队只能手动创建一人队，收到权威队伍状态后再单独确认出发。两次操作前都刷新主线，核对选角、规则版本、接取号、目标关卡和队伍版本。目标变化或多人在队时不代为调整队伍，也不改走本地战斗。普通选关保留本地和组队入口；本地挑战不写个人通关。
+
+1342 `PartyEnterDungeonReq.mainline_departure=3` 仅用于主线定向一人队，携带原点击时的队伍号、修订号及角色号。Game 必须匹配原队和本人；请求在途期间入队、换队或变更修订时拒绝该次出发，不改走普通多人局。未携带该字段的普通选关沿用原选路：配置内一人队仍走受控准入，普通多人局不写正式个人进度。
+
+1521 原操作查询有两种专用结果，均须完整回显原键、`code=409` 且不带 `view`。`ORIGINAL_CLOSED=15` 表示独立核实原操作未提交、且已永久封闭，不能再生效；`RETRY_ORIGINAL=16` 仅表示独立确认未提交并重新授权，保留原单，须手动复核条件并以同一操作号、同一载荷重试。两者都不是发奖凭据，不得用于普通视图或 1523。仅 `RECEIPT_NOT_FOUND`、超时或缺证均不得清单或重发。
+
+`player/reward/inputs.rs` 定义尚未发布的经验输入格式。受信适配器须按原发布组合分别提供升级阈值、各普通目标的固定经验奖行，不从 `Stage`、当前等级或测试数据推算。缺一关奖单只停该关新入账；缺必要阈值时，任务 2 的 1000 经验和交付同笔停止，任务 1 无奖交付不依赖阈值。已提交原单只核对原件和独立回执，不按新价重算。未提供正式奖单或阈值。
+
+`game_battle.proto` 中 `PhaseOneOpening` 及 `PhaseOneOriginals` 是隔离核验的内部数据载荷，不分配消息号，不是网关路由或正式收妥 ACK。判胜、逐席末笔与封账、全队收尾、关权、条件释放、收妥、个人通关及经验入账分别核实；旧 60002 和 1424 不授通关或奖励。消息头与服务号不变。
+
+按账号和角色找回持久占用时，须核原开局字节、发布和输入摘要，不能据此推定 Create 已送达或未送达。找回不自动重发、恢复裁决权或释放占用。历史原单按原发布核验；跨发布承接规则未定，新准入仍要求同发布的有效前驱。Game 投影中的战斗代次、终局号和封账号使用非零 8 字节大端值，保留无符号原件号全域。
+
+`game/result_store` 提供 Battle 留证域的 SQLx 命令及独立迁移源，不由 Game 启动执行，也不允许 Battle 直接访问 Game 业务表。留证原件和待交内容同笔保存；新事实和关权按原局同锁互斥。占用方只能核有限关闭证明，不能提前查到胜负。交付方按原件查询，发送成功不消除待交。身份、授权和逐笔耐久证明没有默认提供者，SQL 提交成功、单机文件或隔离测试均不能授予正式权限。主线原单查询不依赖当前经验配置，但仍须核原角色、原键、原回执及其耐久证明。
+
+受控入口由 `GameShared::with_mainline` 在构造时注入，选角、重登和普通一人队开局共用独立角色读回。默认 `GameShared::new` 未安装该能力，配置内一人队在预绑定前拒绝，不改走普通 Create。受控 `BattleRoomManager::createIsolated` 的 `ResultDelivery` 只向留证端口交件：终局及本人封账读回后，才发带原锁胜帧、`remaining_ms=0` 的胜利窗口，供玩家主动返城，不启动普通组队倒计时。缺证不补零。收尾核实后的旧通知只负责原局生命周期。
+
+`Store::courier_step` 对每个原件先核 Game 原键；仅明确未写且重新取得授权时投递一次。Game 收件、个人通关、封账、因果首通和经验入账分开确认。重读原件不授予重启后的裁决权。以上端口尚无正式部署、授权与介质损毁恢复实证。
+
+`World::goodsAudit()` 提供从开局第 0 帧开始的逐帧只读记录，包括预置和动态出生、实际接纳的物理或自动拾取、常规回收及换房清理。按原事件的房间、入房帧和实体世代判断，不从帧末是否存在反推。它不参与模拟决策、快照、回放或哈希；克隆、恢复、换流或缺帧不得用于连续审核。没有观察到地物不等于经济末笔为 0。
+
+`ProfessionSkillAuthorization` 只由 Game 确认并下发，分别位于 `CharacterSnapshot=5`、`BattlePlayerSpec=14`、`FrozenDuelSeat=9` 及成功的 `ProfessionChangeResp (1509)=8`。确认规则 ID 必须为正且严格升序，显式空列表表示未授予，缺字段不等于空列表。剑士受控转职须达到 20 级并完成独立的 `swordman_transfer` 交付；1509 的 `code=10` 表示未满足该门槛。成功响应将授权与转职、技能栏和武器一同确认；正式施放还须匹配当前分支。重入沿用原席冻结事实，序章试用不签发正式资格。
 
 **常驻 Ping 的测量终点。** 城镇使用上述业务请求；有在线会话的单人本地副本使用 `CMD_GATEWAY_MESSAGE` 下的 `GatewayPingReq` / `GatewayPingResp`（4 / 5），网关在认证后直接回答，不转发至 Game。两组消息均为空体，用现有帧头的请求/响应序号配对，不改帧格式。客户端按本机单调时间测量，每 2 秒至多发起一次，同一时间只保留一个请求；3 秒未返回即失效，样本最多保留 5 秒。切换连接、场景或测量终点时不沿用旧值。探测不占用业务忙状态。
 
